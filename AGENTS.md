@@ -16,6 +16,9 @@ Cursor skills are canonical; keep matching `.agents/skills/` copies identical. p
 
 Validation: activate `.venv`, then run `./run_checks.sh` for chart behaviour and metadata checks. Generated artifacts belong under `build/`.
 
+For remote GitHub operations, prefer the GitHub plugin over `gh`. Use the
+`github-plugin` skill; ordinary local Git work still uses `git`.
+
 ## Where things live
 
 | Kind | Location |
@@ -34,6 +37,7 @@ Validation: activate `.venv`, then run `./run_checks.sh` for chart behaviour and
 
 | Skill | Use when |
 |-------|----------|
+| `github-plugin` | Remote GitHub operations and publishing local commits |
 | `di-config-ownership` | Settings/provider knobs in pyiv DI projects |
 | `project-docs` | Writing or syncing `docs/` + README |
 | `data-driven-tests` | Fixture matrices instead of clone tests |
