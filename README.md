@@ -5,7 +5,7 @@ renderers, composed with **pyiv**.
 
 The first implementation supports grouped, stacked, and percentage-share bars;
 line, area, and scatter charts; numeric X coordinates; titles, axis labels,
-legends, and custom skins. SVG requires only pyiv; PNG uses the Pillow extra.
+legends, and custom skins. SVG uses the core font and shaping dependencies; PNG uses the Pillow extra.
 This is an early development version, not yet published on PyPI.
 
 ## Install from this checkout
@@ -18,6 +18,13 @@ python -m pip install -e '.[dev]'
 ```
 
 For SVG-only use, install `-e .`; for PNG, install `-e '.[pillow]'`.
+
+## Static chart windows
+
+Compose charts with `Figure`, `Window`, `Column`, and `TerminalView`. Neutral and
+Aqua-inspired skins render through SVG or transparent Pillow PNG.
+Run `python examples/render_windows.py` for the gallery.
+See [static widgets](docs/architecture/static-widgets.md) for usage and limits.
 
 ## Use
 
@@ -46,3 +53,18 @@ Build distributions with `python -m build --outdir build/dist`.
 
 The original `chart.py` and `svg.py` remain historical reference only. They are
 excluded from the installed package; their API is not a compatibility contract.
+
+## Fonts and dependency management
+
+Dependencies live in `pyproject.toml`; setuptools builds the package and pip
+installs it. Poetry and requirements.txt are not used. `fontpkg==0.2.2`,
+`fontpkg-inter==4.1.post1` and `fontpkg-roboto-mono==3.1` supply pinned font
+assets within the Python environment, without system-wide installation or
+runtime downloads. Font wheels carry their own licences. Pillow uses Inter
+for proportional text and Roboto Mono for terminals. Override
+`ChartConfig.get_font_provider_class()` for a custom provider.
+SVG exports text as self-contained vector paths. Both backends use shared
+HarfBuzz shaping and fontTools outlines; Pillow rasterises those outlines with
+aggdraw. No viewer fonts or font downloads are needed at render time.
+Run `python examples/compare_renderers.py` with the dev extra installed to create
+a side-by-side PNG from Pillow and independently rasterised SVG.

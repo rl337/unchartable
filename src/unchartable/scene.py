@@ -10,6 +10,7 @@ class Rectangle:
     height: float
     fill: str
     role: str = ''
+    radius: float = 0
 
 
 @dataclass(frozen=True)
@@ -38,13 +39,22 @@ class Text:
     fill: str
     size: int = 14
     anchor: str = 'start'
+    family: str = 'sans-serif'
+
+
+@dataclass(frozen=True)
+class Group:
+    children: tuple
+    x: float = 0
+    y: float = 0
+    clip: tuple[float, float, float, float] | None = None
 
 
 @dataclass(frozen=True)
 class Scene:
     width: int
     height: int
-    items: tuple[Rectangle | Polyline | Circle | Text, ...]
+    items: tuple[Rectangle | Polyline | Circle | Text | Group, ...]
 
 
 @dataclass(frozen=True)

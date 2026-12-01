@@ -3,22 +3,39 @@ from pyiv import Config, get_injector
 from .chart_layout import ChartLayout
 from .chart_service import ChartService
 from .scene import Skin
+from .font_provider import FontProvider
+from .text_layout import TextLayout
+from .widget_skin import WidgetSkin
+from .figure_service import FigureService
 from .renderers.base import Renderer
 from .renderers.svg_renderer import SVGRenderer
 
 
 class ChartConfig(Config):
+    def get_font_provider_class(self):
+        return FontProvider
+
+    def get_text_layout_class(self):
+        return TextLayout
+
     def get_renderer_class(self):
         return SVGRenderer
 
     def get_layout_class(self):
         return ChartLayout
 
+    def get_widget_skin(self):
+        return WidgetSkin()
+
     def get_skin(self):
-        return Skin()
+        return self.get_widget_skin().chart_skin()
 
     def configure(self):
         super().configure()
+        self.register(TextLayout, self.get_text_layout_class(), singleton=True)
+        self.register(FontProvider, self.get_font_provider_class(), singleton=True)
+        self.register(WidgetSkin, self.get_widget_skin, singleton=True)
+        self.register(FigureService, FigureService)
         self.register(Skin, self.get_skin, singleton=True)
         self.register(Renderer, self.get_renderer_class(), singleton=True)
         self.register(ChartLayout, self.get_layout_class())

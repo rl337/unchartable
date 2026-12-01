@@ -1,8 +1,10 @@
 """Optional Pillow raster backend with supersampling."""
 from io import BytesIO
 from dataclasses import dataclass
-from unchartable.scene import Rectangle, Polyline, Circle, Text, Scene
+from unchartable.scene import Rectangle, Polyline, Circle, Text, Scene, Group
 from .base import Renderer, RenderedChart
+from unchartable.font_provider import FontProvider
+from unchartable.text_layout import TextLayout
 
 
 @dataclass(frozen=True)
@@ -16,39 +18,79 @@ class PillowOptions:
 
 
 class PillowRenderer(Renderer):
-    def __init__(self, options: PillowOptions):
+    def __init__(self, options: PillowOptions, fonts: FontProvider, text_layout: TextLayout):
         self.options = options
+        self.fonts = fonts
+        self.text_layout = text_layout
 
-    def font(self, size):
+    def font(self, size, family="sans-serif"):
         from PIL import ImageFont
         if self.options.font_path:
             return ImageFont.truetype(self.options.font_path, size)
-        return ImageFont.load_default(size=size)
+        return ImageFont.truetype(str(self.fonts.path(family)), size)
 
     def measure_text(self, text: str, size: int) -> float:
-        return self.font(size).getlength(text)
+        return self.text_layout.shape(text, size, font_path=self.options.font_path).width
 
     def render(self, scene: Scene) -> RenderedChart:
         from PIL import Image, ImageDraw
         s = self.options.scale
-        image = Image.new('RGB', (scene.width * s, scene.height * s), 'white')
-        draw = ImageDraw.Draw(image)
-        for n in scene.items:
-            if isinstance(n, Rectangle):
-                if n.width > 0 and n.height > 0:
-                    draw.rectangle((n.x*s, n.y*s, (n.x+n.width)*s, (n.y+n.height)*s), fill=n.fill)
-            elif isinstance(n, Circle):
-                draw.ellipse(((n.x-n.radius)*s, (n.y-n.radius)*s, (n.x+n.radius)*s, (n.y+n.radius)*s), fill=n.fill)
-            elif isinstance(n, Polyline):
-                points = [(x*s, y*s) for x, y in n.points]
-                if n.closed and n.fill:
-                    draw.polygon(points, fill=n.fill)
-                if len(points) > 1:
-                    draw.line(points + points[:1] if n.closed else points, fill=n.stroke, width=max(1, round(n.width*s)), joint='curve')
-            elif isinstance(n, Text):
-                draw.text((n.x*s, n.y*s), n.text, fill=n.fill, font=self.font(n.size*s), anchor={'start': 'lt', 'middle': 'mt', 'end': 'rt'}[n.anchor])
-            else:
-                raise TypeError(f'Unsupported scene primitive: {type(n).__name__}')
+        image = Image.new('RGBA', (scene.width * s, scene.height * s), (0, 0, 0, 0))
+        def paint(image, nodes, ox=0, oy=0):
+            from dataclasses import replace
+            from PIL import ImageChops
+            draw = ImageDraw.Draw(image)
+            for original in nodes:
+                n = original
+                if isinstance(n, Group):
+                    layer = Image.new('RGBA', image.size)
+                    gx, gy = ox+n.x, oy+n.y
+                    paint(layer, n.children, gx, gy)
+                    if n.clip is not None:
+                        x, y, w, h = n.clip
+                        mask = Image.new('L', image.size)
+                        bounds = (round((gx+x)*s), round((gy+y)*s), round((gx+x+w)*s), round((gy+y+h)*s))
+                        mask.paste(255, bounds)
+                        layer.putalpha(ImageChops.multiply(layer.getchannel('A'), mask))
+                    image.alpha_composite(layer)
+                    continue
+                if isinstance(n, (Rectangle, Circle, Text)):
+                    n = replace(n, x=n.x+ox, y=n.y+oy)
+                elif isinstance(n, Polyline):
+                    n = replace(n, points=tuple((x+ox, y+oy) for x,y in n.points))
+                if isinstance(n, Rectangle):
+                    if n.width > 0 and n.height > 0:
+                        draw.rounded_rectangle((n.x*s, n.y*s, (n.x+n.width)*s, (n.y+n.height)*s), radius=n.radius*s, fill=n.fill)
+                elif isinstance(n, Circle):
+                    draw.ellipse(((n.x-n.radius)*s, (n.y-n.radius)*s, (n.x+n.radius)*s, (n.y+n.radius)*s), fill=n.fill)
+                elif isinstance(n, Polyline):
+                    points = [(x*s, y*s) for x, y in n.points]
+                    if n.closed and n.fill:
+                        draw.polygon(points, fill=n.fill)
+                    if len(points) > 1:
+                        draw.line(points + points[:1] if n.closed else points, fill=n.stroke, width=max(1, round(n.width*s)), joint='curve')
+                elif isinstance(n, Text):
+                    import aggdraw
+                    from fontTools.pens.basePen import BasePen
+                    from fontTools.pens.transformPen import TransformPen
+                    class RasterPen(BasePen):
+                        def __init__(self):
+                            super().__init__(None)
+                            self.path = aggdraw.Path()
+                        def _moveTo(self, p): self.path.moveto(*p)
+                        def _lineTo(self, p): self.path.lineto(*p)
+                        def _curveToOne(self, a, b, c): self.path.curveto(*a, *b, *c)
+                        def _closePath(self): self.path.close()
+                    run = self.text_layout.shape(n.text, n.size, n.family, self.options.font_path)
+                    x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]
+                    pen = RasterPen()
+                    run.draw(TransformPen(pen, (s, 0, 0, s, 0, 0)), x, n.y)
+                    canvas = aggdraw.Draw(image)
+                    canvas.path(pen.path, None, aggdraw.Brush(n.fill))
+                    canvas.flush()
+                else:
+                    raise TypeError(f'Unsupported scene primitive: {type(n).__name__}')
+        paint(image, scene.items)
         if s > 1:
             image = image.resize((scene.width, scene.height), Image.Resampling.LANCZOS)
         stream = BytesIO()
