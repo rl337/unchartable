@@ -19,6 +19,25 @@ python -m pip install -e '.[dev]'
 
 For SVG-only use, install `-e .`; for PNG, install `-e '.[pillow]'`.
 
+## Chart workbench
+
+Axes/scales, mixed plots, stacked/share areas, scientific panels, heatmaps,
+waveforms, spectra, density histograms, bubble sizes, pies and rings are available.
+Compose them with grids, measured text, embedded PNGs and vector paths.
+
+```sh
+python examples/render_chart_workbench.py
+```
+
+See [the usage guide](docs/guides/chart-workbench.md) for runnable recipes and limits.
+
+## Directed audio graphs
+
+Explicit ports, obstacle-aware directed routing, six monochrome connection styles,
+and 53 original Submediant schematic symbols work in SVG and PNG.
+Run `python examples/render_audio_graphs.py` for recording/synthesis examples.
+See [audio graphs and the Submediant adapter](docs/guides/audio-graphs.md).
+
 ## Static chart windows
 
 Compose charts with `Figure`, `Window`, `Column`, and `TerminalView`. Neutral and

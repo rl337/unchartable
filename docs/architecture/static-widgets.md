@@ -56,10 +56,10 @@ nested translated clipping/alpha. Visual review complements these geometry check
 
 ## Next increments
 
-Chart quality and coverage remain primary: reusable
-axes/scales, annotations, aligned scientific panels and heatmaps. Composition
-still needs measured intrinsic sizing, grids, images, general paths and richer
-text. The first widgets use explicit viewports and fail for insufficient chart space.
+The [chart workbench](../guides/chart-workbench.md) now implements axes/scales,
+wrapped annotations, aligned vertical panels, heatmaps, grids, measured columns,
+PNG images, general vector paths and styled text spans. Secondary axes, annotation
+collision avoidance and general layout constraint solving remain future work.
 
 OS-widget backlog: desktop/menu/toolbar/text-field/scrollbar/cursor widgets and richer button states,
 followed by modern macOS and Windows styles, iOS 17-inspired and Android 14 /

@@ -19,18 +19,25 @@ A custom renderer subclasses `Renderer`, implements `measure_text()` and
 `render(Scene)`, and returns `RenderedChart(data, media_type)`. Filesystem output
 belongs to the caller. Pillow imports are lazy so SVG-only installations work.
 
-Both backends can serialize the same Scene. Layout may use different text metrics
-when separately composed: Pillow measures its actual font, while SVG currently
-uses a conservative character-width estimate and browser sans-serif fonts.
-Exact cross-backend typography is not guaranteed. Use a Pillow font_path for glyph
-coverage beyond its bundled default; SVG uses the viewer's font fallback.
+Both backends serialize the same Scene and share font metrics, HarfBuzz shaping
+and fontTools glyph outlines through TextLayout. SVG contains self-contained
+paths; Pillow rasterises the same outlines through aggdraw. Raster antialiasing
+can differ. Override the shared FontProvider through Config to replace fonts in
+both backends. Unsupported glyphs fail explicitly; there is no silent fallback.
 
 Missing observations break line/area paths and are omitted in scatter. Bars reject
 missing values. Grouped bars have separate slots; signed stacks accumulate positive
 and negative values independently. Percentage bars reject negatives and zero totals.
-Area series overlay; they do not yet stack. Numeric X coordinates must increase for
+Area series overlay by default and support explicit stacked/share modes. Numeric X coordinates must increase for
 line/area, while scatter allows arbitrary order and repeated coordinates.
 
 Layout fails with an actionable error when captions, tick labels, or legends will
 not fit. It does not silently shorten text or shrink fonts. Category axes are
 intentionally bounded by label space; dense scientific plots should use numeric X.
+
+Axis and Scale own domain, direction and tick policy. Series.kind enables mixed
+layers on shared axes. PanelChart measures aligned plot margins before arranging
+its child charts. Heatmap and radial charts implement Component and consume the
+same skin and renderer context. PNG Image and cubic/quadratic Path primitives
+extend the Scene without introducing chart semantics into either backend.
+See the [workbench guide](../guides/chart-workbench.md) for public APIs and limits.

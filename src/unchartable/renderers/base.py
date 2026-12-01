@@ -12,7 +12,7 @@ class RenderedChart:
 
 class Renderer(ABC):
     @abstractmethod
-    def measure_text(self, text: str, size: int) -> float:
+    def measure_text(self, text: str, size: int, family: str = 'sans-serif') -> float:
         """Return text width in scene units."""
 
     @abstractmethod

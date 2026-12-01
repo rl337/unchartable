@@ -13,6 +13,7 @@ class LayoutContext:
     renderer: Renderer
     charts: ChartLayout
     skin: WidgetSkin
+    graphs: object = None
 
 
 class Component(Protocol):
@@ -153,6 +154,10 @@ class TextBlock:
         label(self.text)
         if type(self.font_size) is not int or not 8 <= self.font_size <= 72:
             raise ValueError('Text size must be between 8 and 72')
+
+    def measure(self, context, width):
+        lines = self.arrange(context, width, float('inf'))
+        return width, len(lines)*(self.font_size+8)
 
     def arrange(self, context, width, height):
         lines = []

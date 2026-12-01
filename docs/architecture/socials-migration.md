@@ -13,12 +13,12 @@ in Unchartable is new. Socials remains unchanged.
 | SVG and PNG exports | Native SVG and optional Pillow |
 | Renderer/service DI | pyiv Config hooks and constructor injection |
 | Skins | Custom immutable palette; Socials named skins not yet ported |
-| Numeric X | Explicit coordinates; dates not yet parsed |
-| Stacked/share area, log/reversed axes, bubble sizes, density | Deferred |
-| Pie, doughnut, category/dataset rings | Deferred |
-| Side annotations, measured wrapping, compact height | Deferred |
-| Scientific panels and heatmaps | Deferred |
-| Whiteboard, class model, DI and signal-flow diagrams | Deferred |
+| Numeric X | Explicit coordinates and date/datetime X values |
+| Stacked/share area, log/reversed axes, bubble sizes, density | Implemented; density is a 2D count histogram |
+| Pie, doughnut, category/dataset rings | Implemented as composable components |
+| Side annotations, measured wrapping, compact height | Data-space wrapped annotations and measured text implemented; side-note layout and compact chart sizing deferred |
+| Scientific panels and heatmaps | Aligned vertical panels with shared axes; matrix heatmaps |
+| Whiteboard, class model, DI and signal-flow diagrams | Directed signal-flow graphs implemented; whiteboard/class/DI-specific notation deferred |
 | CSV import, browser editor and drafts | Remain in Socials |
 
 This first library increment establishes the renderer boundary and tested core

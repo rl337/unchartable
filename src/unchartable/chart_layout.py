@@ -1,7 +1,7 @@
 """Resolve values to shared drawing geometry before selecting an output format."""
 import math
 from .chart_model import Chart, ChartKind, BarMode
-from .scene import Skin, Scene, Rectangle, Polyline, Circle, Text
+from .scene import Skin, Scene, Rectangle, Polyline, Circle, Text, Group
 from .renderers.base import Renderer
 
 
@@ -60,28 +60,32 @@ class ChartLayout:
         self.renderer = renderer
         self.skin = skin
 
-    def build(self, chart: Chart) -> Scene:
+    def build(self, chart: Chart, margins=None) -> Scene:
         skin = self.skin
         items = [Rectangle(0, 0, chart.width, chart.height, skin.background)]
-        intervals = bar_intervals(chart) if chart.kind == ChartKind.BAR else None
+        intervals = bar_intervals(chart) if chart.bar_mode != BarMode.GROUPED else None
         values = [v for row in intervals for pair in row for v in pair] if intervals else [v for s in chart.series for v in s.values if v is not None]
-        low, high = domain(values, chart.kind in (ChartKind.BAR, ChartKind.AREA))
-        tick_values, tick_labels = axis_ticks(low, high)
+        low, high = chart.y_axis.scale.resolve(values, any((s.kind or chart.kind) in (ChartKind.BAR, ChartKind.AREA) for s in chart.series))
+        pairs = chart.y_axis.tick_pairs((low, high))
+        tick_values, tick_labels = zip(*pairs) if pairs else ((), ())
         if chart.bar_mode == BarMode.SHARE:
             tick_labels = [label + '%' for label in tick_labels]
-        left = max(64, max(self.renderer.measure_text(t, 14) for t in tick_labels) + 24)
+        left = max(64, max((self.renderer.measure_text(t, 14) for t in tick_labels), default=0) + 24)
         legend_width = max(self.renderer.measure_text(s.name, 14) for s in chart.series) + 40
         right = chart.width - legend_width - 28
+        if margins is not None:
+            left, reserved_right = margins
+            right = chart.width-reserved_right
         top, bottom = 86, chart.height - 76
         if right-left < 160 or 90+len(chart.series)*26 > bottom:
             raise ValueError('Labels or legend do not fit; use a larger canvas or shorter labels')
-        for caption, size, available in ((chart.title, 20, chart.width-48), (chart.y_label, 14, right-left)):
+        for caption, size, available in ((chart.title, 20, chart.width-48), (chart.y_axis.label or chart.y_label, 14, right-left)):
             if self.renderer.measure_text(caption, size) > available:
                 raise ValueError('Caption does not fit; increase width or shorten caption')
-        if self.renderer.measure_text(chart.x_label, 14) > right-left:
+        if self.renderer.measure_text(chart.x_axis.label or chart.x_label, 14) > right-left:
             raise ValueError('X-axis label does not fit')
-        items += [Text(24, 18, chart.title, skin.text, 20), Text(left, 56, chart.y_label, skin.text)]
-        y = lambda v: bottom - (v-low)/(high-low)*(bottom-top)
+        items += [Text(24, 18, chart.title, skin.text, 20), Text(left, 56, chart.y_axis.label or chart.y_label, skin.text)]
+        y = lambda v: bottom - chart.y_axis.scale.fraction(v, (low, high))*(bottom-top)
         for value, label in zip(tick_values, tick_labels):
             yy = y(value)
             items += [Polyline(((left, yy), (right, yy)), skin.grid, 1), Text(left-10, yy-7, label, skin.text, anchor='end')]
@@ -90,32 +94,45 @@ class ChartLayout:
             items.append(Polyline(((left, y(0)), (right, y(0))), skin.text, 1))
         n = len(chart.categories)
         if chart.x_values is not None:
-            xmin, xmax = domain(chart.x_values)
-            xs = [left+(x-xmin)/(xmax-xmin)*(right-left) for x in chart.x_values]
-            xticks, xlabels = axis_ticks(xmin, xmax)
-            axis_pairs = [(left+(x-xmin)/(xmax-xmin)*(right-left), label) for x, label in zip(xticks, xlabels)]
+            xmin, xmax = chart.x_axis.scale.resolve(chart.x_values)
+            xposition = lambda x: left+chart.x_axis.scale.fraction(x, (xmin, xmax))*(right-left)
+            xs = [xposition(x) for x in chart.x_values]
+            axis_pairs = [(xposition(x), label) for x, label in chart.x_axis.tick_pairs((xmin, xmax))]
         else:
             xs = [left+(i+.5)*(right-left)/n for i in range(n)]
+            if chart.x_axis.scale.reverse:
+                xs.reverse()
             axis_pairs = list(zip(xs, chart.categories))
         previous_end = -math.inf
-        for xx, label in axis_pairs:
+        for xx, label in sorted(axis_pairs):
             half = self.renderer.measure_text(label, 14)/2
             if xx-half < previous_end+6 or xx-half < 0 or xx+half > chart.width:
                 raise ValueError('X-axis labels overlap; use fewer categories or a wider canvas')
             previous_end = xx+half
             items.append(Text(xx, bottom+14, label, skin.text, anchor='middle'))
-        items.append(Text((left+right)/2, chart.height-25, chart.x_label, skin.text, anchor='middle'))
+        items.append(Text((left+right)/2, chart.height-25, chart.x_axis.label or chart.x_label, skin.text, anchor='middle'))
+        data_items = []
         for si, series in enumerate(chart.series):
             color = skin.colors[si % len(skin.colors)]
             items += [Rectangle(right+24, top+si*26, 12, 12, color), Text(right+44, top+si*26, series.name, skin.text)]
-            if intervals is not None:
+            kind = series.kind or chart.kind
+            if kind == ChartKind.BAR:
+                if any(v is None for v in series.values):
+                    raise ValueError('Bar layers require complete observations')
+                bar_rows = intervals or [[(0, s.values[i] or 0) for s in chart.series] for i in range(len(chart.categories))]
                 slot = (right-left)/n
                 grouped = chart.bar_mode == BarMode.GROUPED
-                width = slot*.8/(len(chart.series) if grouped else 1)
-                for i, row in enumerate(intervals):
+                bar_indices = [i for i, s in enumerate(chart.series) if (s.kind or chart.kind) == ChartKind.BAR]
+                width = slot*.8/(len(bar_indices) if grouped else 1)
+                for i, row in enumerate(bar_rows):
                     start, end = row[si]
-                    xx = xs[i]-slot*.4+(si*width if grouped else 0)
-                    items.append(Rectangle(xx, min(y(start), y(end)), width*.94 if grouped else width, abs(y(end)-y(start)), color, 'bar'))
+                    xx = xs[i]-slot*.4+(bar_indices.index(si)*width if grouped else 0)
+                    data_items.append(Rectangle(xx, min(y(start), y(end)), width*.94 if grouped else width, abs(y(end)-y(start)), color, 'bar'))
+                continue
+            if kind == ChartKind.AREA and intervals is not None:
+                upper = [(xx, y(row[si][1])) for xx, row in zip(xs, intervals)]
+                lower = [(xx, y(row[si][0])) for xx, row in zip(xs, intervals)]
+                data_items.append(Polyline(tuple(upper + lower[::-1]), color, 1, color, True, 'series'))
                 continue
             segments, current = [], []
             for xx, value in zip(xs, series.values):
@@ -128,11 +145,40 @@ class ChartLayout:
             if current:
                 segments.append(current)
             for segment in segments:
-                if chart.kind == ChartKind.AREA:
+                if kind == ChartKind.AREA:
                     points = ((segment[0][0], y(0)), *segment, (segment[-1][0], y(0)))
-                    items.append(Polyline(tuple(points), color, 1, color, True, 'series'))
-                elif chart.kind == ChartKind.LINE and len(segment) > 1:
-                    items.append(Polyline(tuple(segment), color, role='series'))
+                    data_items.append(Polyline(tuple(points), color, 1, color, True, 'series'))
+                elif kind == ChartKind.LINE and len(segment) > 1:
+                    data_items.append(Polyline(tuple(segment), color, role='series'))
                 for xx, yy in segment:
-                    items.append(Circle(xx, yy, 3.5, color))
+                    if series.sizes is None and series.marker_radius > 0:
+                        data_items.append(Circle(xx, yy, series.marker_radius, color))
+            if series.sizes is not None:
+                for xx, value, area in zip(xs, series.values, series.sizes):
+                    if value is not None and area > 0:
+                        data_items.append(Circle(xx, y(value), math.sqrt(area/math.pi), color))
+        for annotation in chart.annotations:
+            xx = xposition(annotation.x) if chart.x_values is not None else left+(annotation.x+.5)*(right-left)/n
+            yy = y(annotation.y)
+            available = min(annotation.max_width, right-left)
+            lines = []; line = ''
+            for word in annotation.text.split():
+                if self.renderer.measure_text(word, 14) > available:
+                    raise ValueError('Annotation word is wider than its text box')
+                candidate = (line+' '+word).strip()
+                if self.renderer.measure_text(candidate, 14) > available:
+                    lines.append(line); line = word
+                else:
+                    line = candidate
+            if line: lines.append(line)
+            if len(lines)*20 > bottom-top:
+                raise ValueError('Annotation is taller than the plot')
+            tx = max(left, min(xx+8, right-available))
+            ty = max(top, min(yy-20, bottom-len(lines)*20))
+            data_items.append(Circle(xx, yy, 4, skin.text))
+            data_items.extend(Text(tx, ty+i*20, line, skin.text) for i, line in enumerate(lines))
+        if chart.x_axis.scale.domain is not None or chart.y_axis.scale.domain is not None:
+            items.append(Group(tuple(data_items), clip=(left, top, right-left, bottom-top)))
+        else:
+            items.extend(data_items)
         return Scene(chart.width, chart.height, tuple(items))

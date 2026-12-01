@@ -69,3 +69,45 @@ class Skin:
         object.__setattr__(self, 'colors', tuple(self.colors))
         if not self.colors or any(not re.fullmatch(r'#[0-9a-fA-F]{6}', c) for c in (self.background, self.text, self.grid, *self.colors)):
             raise ValueError('Skin colors must be six-digit hex colors; provide a nonempty palette')
+
+
+@dataclass(frozen=True)
+class Path:
+    """Absolute M/L/C/Q/Z commands; cubic and quadratic control points in scene units."""
+    commands: tuple
+    fill: str | None = None
+    stroke: str | None = None
+    width: float = 1
+
+    def __post_init__(self):
+        from .chart_model import finite_number
+        object.__setattr__(self, 'commands', tuple(tuple(c) for c in self.commands))
+        if not self.commands or not self.commands[0] or self.commands[0][0] != 'M':
+            raise ValueError('Paths must start with M')
+        for command in self.commands:
+            if not command or command[0] not in ('M', 'L', 'C', 'Q', 'Z') or len(command)-1 != {'M': 2, 'L': 2, 'C': 6, 'Q': 4, 'Z': 0}[command[0]]:
+                raise ValueError('Invalid path command')
+            for value in command[1:]:
+                finite_number(value)
+        finite_number(self.width)
+        if self.width <= 0:
+            raise ValueError('Path stroke width must be positive')
+
+
+@dataclass(frozen=True)
+class Image:
+    """Self-contained PNG bytes; renderers never fetch external image resources."""
+    x: float
+    y: float
+    width: float
+    height: float
+    data: bytes
+
+    def __post_init__(self):
+        from .chart_model import finite_number
+        for v in (self.x, self.y, self.width, self.height):
+            finite_number(v)
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError('Image dimensions must be positive')
+        if not isinstance(self.data, bytes) or len(self.data) < 24 or self.data[:8] != b'\x89PNG\r\n\x1a\n' or self.data[12:16] != b'IHDR':
+            raise ValueError('Image data must be PNG bytes')

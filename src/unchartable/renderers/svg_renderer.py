@@ -2,7 +2,7 @@
 from fontTools.pens.svgPathPen import SVGPathPen
 from unchartable.text_layout import TextLayout
 from xml.etree.ElementTree import Element, SubElement, tostring
-from unchartable.scene import Rectangle, Polyline, Circle, Text, Scene, Group
+from unchartable.scene import Rectangle, Polyline, Circle, Text, Scene, Group, Path, Image
 from .base import Renderer, RenderedChart
 
 
@@ -10,8 +10,8 @@ class SVGRenderer(Renderer):
     def __init__(self, text_layout: TextLayout):
         self.text_layout = text_layout
 
-    def measure_text(self, text: str, size: int) -> float:
-        return self.text_layout.shape(text, size).width
+    def measure_text(self, text: str, size: int, family: str = 'sans-serif') -> float:
+        return self.text_layout.shape(text, size, family).width
 
     def render(self, scene: Scene) -> RenderedChart:
         root = Element('svg', xmlns='http://www.w3.org/2000/svg', width=str(scene.width), height=str(scene.height), viewBox=f'0 0 {scene.width} {scene.height}')
@@ -33,6 +33,12 @@ class SVGRenderer(Renderer):
                     SubElement(parent, 'polygon' if n.closed else 'polyline', points=' '.join(f'{x},{y}' for x, y in n.points), stroke=n.stroke, **{'stroke-width': str(n.width), 'fill': n.fill or 'none', 'stroke-linejoin': 'round'})
                 elif isinstance(n, Circle):
                     SubElement(parent, 'circle', cx=str(n.x), cy=str(n.y), r=str(n.radius), fill=n.fill)
+                elif isinstance(n, Path):
+                    commands = ' '.join(' '.join(str(v) for v in command) for command in n.commands)
+                    SubElement(parent, 'path', d=commands, fill=n.fill or 'none', stroke=n.stroke or 'none', **{'stroke-width': str(n.width)})
+                elif isinstance(n, Image):
+                    import base64
+                    SubElement(parent, 'image', x=str(n.x), y=str(n.y), width=str(n.width), height=str(n.height), preserveAspectRatio='none', href='data:image/png;base64,'+base64.b64encode(n.data).decode('ascii'))
                 elif isinstance(n, Text):
                     run = self.text_layout.shape(n.text, n.size, n.family)
                     x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]

@@ -4,6 +4,8 @@ from .chart_layout import ChartLayout
 from .chart_service import ChartService
 from .scene import Skin
 from .font_provider import FontProvider
+from .schematic_symbols import SchematicSymbols
+from .graph_layout import GraphLayout, GraphOptions
 from .text_layout import TextLayout
 from .widget_skin import WidgetSkin
 from .figure_service import FigureService
@@ -12,6 +14,15 @@ from .renderers.svg_renderer import SVGRenderer
 
 
 class ChartConfig(Config):
+    def get_graph_layout_class(self):
+        return GraphLayout
+
+    def get_graph_options(self):
+        return GraphOptions()
+
+    def get_schematic_symbols_class(self):
+        return SchematicSymbols
+
     def get_font_provider_class(self):
         return FontProvider
 
@@ -32,6 +43,9 @@ class ChartConfig(Config):
 
     def configure(self):
         super().configure()
+        self.register(GraphLayout, self.get_graph_layout_class())
+        self.register(GraphOptions, self.get_graph_options, singleton=True)
+        self.register(SchematicSymbols, self.get_schematic_symbols_class(), singleton=True)
         self.register(TextLayout, self.get_text_layout_class(), singleton=True)
         self.register(FontProvider, self.get_font_provider_class(), singleton=True)
         self.register(WidgetSkin, self.get_widget_skin, singleton=True)

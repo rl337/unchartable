@@ -18,6 +18,11 @@ class WidgetSkin:
         if type(self.title_height) is not int or self.title_height < 30 or type(self.padding) is not int or self.padding < 0:
             raise ValueError('Widget chrome requires title_height >= 30 and nonnegative padding')
 
+    def schematic_style(self):
+        from .schematic_style import SchematicStyle
+        chart = self.chart_skin()
+        return SchematicStyle(foreground=self.ink, background=chart.background, border=chart.grid)
+
     def chart_skin(self):
         return Skin()
 

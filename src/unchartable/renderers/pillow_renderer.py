@@ -1,7 +1,7 @@
 """Optional Pillow raster backend with supersampling."""
 from io import BytesIO
 from dataclasses import dataclass
-from unchartable.scene import Rectangle, Polyline, Circle, Text, Scene, Group
+from unchartable.scene import Rectangle, Polyline, Circle, Text, Scene, Group, Path, Image as SceneImage
 from .base import Renderer, RenderedChart
 from unchartable.font_provider import FontProvider
 from unchartable.text_layout import TextLayout
@@ -29,8 +29,8 @@ class PillowRenderer(Renderer):
             return ImageFont.truetype(self.options.font_path, size)
         return ImageFont.truetype(str(self.fonts.path(family)), size)
 
-    def measure_text(self, text: str, size: int) -> float:
-        return self.text_layout.shape(text, size, font_path=self.options.font_path).width
+    def measure_text(self, text: str, size: int, family: str = 'sans-serif') -> float:
+        return self.text_layout.shape(text, size, family, font_path=self.options.font_path).width
 
     def render(self, scene: Scene) -> RenderedChart:
         from PIL import Image, ImageDraw
@@ -54,7 +54,7 @@ class PillowRenderer(Renderer):
                         layer.putalpha(ImageChops.multiply(layer.getchannel('A'), mask))
                     image.alpha_composite(layer)
                     continue
-                if isinstance(n, (Rectangle, Circle, Text)):
+                if isinstance(n, (Rectangle, Circle, Text, SceneImage)):
                     n = replace(n, x=n.x+ox, y=n.y+oy)
                 elif isinstance(n, Polyline):
                     n = replace(n, points=tuple((x+ox, y+oy) for x,y in n.points))
@@ -69,6 +69,32 @@ class PillowRenderer(Renderer):
                         draw.polygon(points, fill=n.fill)
                     if len(points) > 1:
                         draw.line(points + points[:1] if n.closed else points, fill=n.stroke, width=max(1, round(n.width*s)), joint='curve')
+                elif isinstance(n, SceneImage):
+                    source = Image.open(BytesIO(n.data)).convert('RGBA')
+                    source = source.resize((max(1, round(n.width*s)), max(1, round(n.height*s))), Image.Resampling.LANCZOS)
+                    image.alpha_composite(source, (round(n.x*s), round(n.y*s)))
+                elif isinstance(n, Path):
+                    import aggdraw
+                    path = aggdraw.Path()
+                    current = start = (0, 0)
+                    for command in n.commands:
+                        op, *values = command
+                        points = [(values[i]*s+ox*s, values[i+1]*s+oy*s) for i in range(0, len(values), 2)]
+                        if op == 'M':
+                            path.moveto(*points[0]); start = points[0]
+                        elif op == 'L': path.lineto(*points[0])
+                        elif op == 'C': path.curveto(*points[0], *points[1], *points[2])
+                        elif op == 'Q':
+                            control, end = points
+                            a = tuple(current[i]+2/3*(control[i]-current[i]) for i in (0, 1))
+                            b = tuple(end[i]+2/3*(control[i]-end[i]) for i in (0, 1))
+                            path.curveto(*a, *b, *end)
+                        elif op == 'Z':
+                            path.close(); current = start
+                        if points: current = points[-1]
+                    canvas = aggdraw.Draw(image)
+                    canvas.path(path, aggdraw.Pen(n.stroke, n.width*s) if n.stroke else None, aggdraw.Brush(n.fill) if n.fill else None)
+                    canvas.flush()
                 elif isinstance(n, Text):
                     import aggdraw
                     from fontTools.pens.basePen import BasePen

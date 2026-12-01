@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from enum import Enum
 import math
+from .chart_axes import Axis, Annotation, coordinate
 
 
 class ChartKind(str, Enum):
@@ -21,9 +22,25 @@ class BarMode(str, Enum):
 class Series:
     name: str
     values: tuple[float | None, ...]
+    kind: ChartKind | None = None
+    sizes: tuple[float, ...] | None = None
+    marker_radius: float = 3.5
 
     def __post_init__(self):
         object.__setattr__(self, 'values', tuple(self.values))
+        finite_number(self.marker_radius)
+        if self.marker_radius < 0:
+            raise ValueError('Marker radius must be nonnegative')
+        if self.kind is not None:
+            object.__setattr__(self, 'kind', ChartKind(self.kind))
+        if self.sizes is not None:
+            object.__setattr__(self, 'sizes', tuple(self.sizes))
+            if len(self.sizes) != len(self.values):
+                raise ValueError('Bubble sizes must match observations')
+            for size in self.sizes:
+                finite_number(size)
+                if size < 0:
+                    raise ValueError('Bubble areas must be nonnegative')
 
 
 @dataclass(frozen=True)
@@ -38,6 +55,9 @@ class Chart:
     x_values: tuple[float, ...] | None = None
     width: int = 960
     height: int = 540
+    x_axis: Axis = Axis()
+    y_axis: Axis = Axis()
+    annotations: tuple[Annotation, ...] = ()
 
     def __post_init__(self):
         object.__setattr__(self, 'categories', tuple(self.categories))
@@ -45,7 +65,7 @@ class Chart:
         object.__setattr__(self, 'kind', ChartKind(self.kind))
         object.__setattr__(self, 'bar_mode', BarMode(self.bar_mode))
         if self.x_values is not None:
-            object.__setattr__(self, 'x_values', tuple(self.x_values))
+            object.__setattr__(self, 'x_values', tuple(coordinate(x) for x in self.x_values))
         if not self.categories or not self.series:
             raise ValueError('Provide categories and at least one series')
         if any(not isinstance(c, str) or not c for c in self.categories):
@@ -73,14 +93,29 @@ class Chart:
                     finite_number(v)
         if not any(v is not None for s in self.series for v in s.values):
             raise ValueError('Provide at least one numeric observation')
-        if self.kind != ChartKind.BAR and self.bar_mode != BarMode.GROUPED:
-            raise ValueError('Stacked and share modes currently apply only to bars')
+        if self.kind not in (ChartKind.BAR, ChartKind.AREA) and self.bar_mode != BarMode.GROUPED:
+            raise ValueError('Stacked and share modes apply only to bars and areas')
+        object.__setattr__(self, 'annotations', tuple(self.annotations))
+        for annotation in self.annotations:
+            coordinate(annotation.x)
+            finite_number(annotation.y)
+            if not isinstance(annotation.text, str) or not annotation.text:
+                raise ValueError('Annotations need text')
+        if self.y_axis.scale.kind in ('log', 'date') and any((s.kind or self.kind) in (ChartKind.BAR, ChartKind.AREA) for s in self.series):
+            raise ValueError('Bars and areas require a linear Y scale for their zero baseline')
+        if any(s.kind is not None for s in self.series) and self.bar_mode != BarMode.GROUPED:
+            raise ValueError('Mixed layers require grouped mode')
+        if self.x_values is None and (self.x_axis.scale.kind != 'linear' or self.x_axis.scale.domain is not None):
+            raise ValueError('Configured X scales need explicit X coordinates')
+        if self.kind == ChartKind.AREA and self.bar_mode != BarMode.GROUPED:
+            if any(any(v is not None and v < 0 for v in s.values) and any(v is not None and v > 0 for v in s.values) for s in self.series):
+                raise ValueError('Stacked area series must not change sign; split positive and negative series')
         if self.x_values is not None:
-            if self.kind == ChartKind.BAR or len(self.x_values) != len(self.categories):
+            if any((s.kind or self.kind) == ChartKind.BAR for s in self.series) or len(self.x_values) != len(self.categories):
                 raise ValueError('Numeric X values require a non-bar chart and matching length')
             for x in self.x_values:
                 finite_number(x)
-            if self.kind != ChartKind.SCATTER and any(a >= b for a, b in zip(self.x_values, self.x_values[1:])):
+            if any((s.kind or self.kind) != ChartKind.SCATTER for s in self.series) and any(a >= b for a, b in zip(self.x_values, self.x_values[1:])):
                 raise ValueError('Line and area X values must be strictly increasing')
 
 
