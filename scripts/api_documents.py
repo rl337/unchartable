@@ -76,7 +76,7 @@ Path("build").mkdir(exist_ok=True)
 Path("build/orders.svg").write_bytes(render(chart).data)</code></pre>'''
     targeted = {}
     for recipe in sorted((root / 'docs/reference/charts').glob('*.rst')):
-        text = recipe.read_text()
+        text = recipe.read_text(encoding='utf-8')
         api = re.search(r'^API: (\w+)$', text, re.M).group(1)
         code = runnable_script(text)
         targeted.setdefault(api, '<pre><code>'+escape(code)+'</code></pre>')
@@ -94,13 +94,13 @@ Path("build/orders.svg").write_bytes(render(chart).data)</code></pre>'''
     downloads.mkdir(exist_ok=True)
     for entry in entries:
         path = root / 'docs/reference/charts' / f'{entry.slug}.rst'
-        text = path.read_text()
+        text = path.read_text(encoding='utf-8')
         # Fail the site build if a published example is broken.
         result = doctest.testfile(str(path), module_relative=False, verbose=False)
         if result.failed or not result.attempted:
             raise ValueError(f'Broken or empty chart recipe: {path}')
         code = runnable_script(text)
-        (downloads / f'{entry.slug}.py').write_text(code)
+        (downloads / f'{entry.slug}.py').write_text(code, encoding='utf-8')
         # Preview exactly the recipe, rather than a different gallery dataset.
         recipe_image = root / 'build/examples' / f'{entry.slug}.svg'
         (output / 'assets' / f'recipe-{entry.slug}.svg').write_bytes(recipe_image.read_bytes())

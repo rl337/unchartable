@@ -47,11 +47,11 @@ def main():
                 return example.connection or super().get_connection_skin()
         result = get_injector(Config).inject(FigureService).render(example.figure)
         (assets / f'{example.slug}.svg').write_bytes(result.data)
-    template = (ROOT / 'site/index.html').read_text()
+    template = (ROOT / 'site/index.html').read_text(encoding='utf-8')
     nav = ''.join(f'<a href="{key}.html">{escape(value[0])}</a>' for key, value in FAMILIES.items())
     def page(filename, title, intro, content):
         html = template.replace('{{title}}', title).replace('{{intro}}', intro).replace('{{navigation}}', nav).replace('{{content}}', content).replace('{{description}}', escape(intro))
-        (output / filename).write_text(html)
+        (output / filename).write_text(html, encoding='utf-8')
     cards = []
     by_slug = {e.slug: e for e in entries}
     for key, (title, description, representative) in FAMILIES.items():

@@ -23,7 +23,7 @@ def artifact_hashes(directory):
 def check_manifest(directory, *, version, commit, ref):
     validate_tag(ref, version)
     expected = {'version': version, 'commit': commit, 'ref': ref, 'sha256': artifact_hashes(directory)}
-    if json.loads((directory / 'provenance.json').read_text()) != expected:
+    if json.loads((directory / 'provenance.json').read_text(encoding='utf-8')) != expected:
         raise ValueError('Artifact provenance or hashes do not match this release')
 
 
@@ -32,7 +32,7 @@ def main():
     parser.add_argument('command', choices=('tag', 'create', 'verify'))
     parser.add_argument('--directory', type=Path, default=Path('build/release'))
     args = parser.parse_args()
-    version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
+    version = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version']
     ref = os.environ.get('GITHUB_REF', '')
     validate_tag(ref, version)
     if args.command == 'tag':
@@ -40,7 +40,7 @@ def main():
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     if args.command == 'create':
         metadata = {'version': version, 'commit': commit, 'ref': ref, 'sha256': artifact_hashes(args.directory)}
-        (args.directory / 'provenance.json').write_text(json.dumps(metadata, indent=2)+'\n')
+        (args.directory / 'provenance.json').write_text(json.dumps(metadata, indent=2)+'\n', encoding='utf-8')
     else:
         check_manifest(args.directory, version=version, commit=commit, ref=ref)
 
