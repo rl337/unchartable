@@ -9,6 +9,36 @@ from .scene import Group, Image, Path, Text
 
 @dataclass(frozen=True)
 class Grid:
+    """Arrange chart components in equally sized cells, in row-major order.
+
+    Parameters
+    ----------
+    children : sequence[Component]
+        Nonempty components, filled left to right then top to bottom. Wrap
+        Cartesian Chart values in ChartView; other chart components go directly in.
+    columns : int, default 2
+        Positive column count. The last row may contain empty cells.
+    gap : int, default 16
+        Nonnegative horizontal and vertical spacing in scene units.
+
+    Raises
+    ------
+    ValueError
+        Empty children, invalid column/gap settings or insufficient child space.
+        Cartesian chart cells must each have at least 320 units per dimension.
+
+
+    Examples
+    --------
+    >>> from unchartable import Grid, PieChart, DoughnutChart, render
+    >>> chart = Grid((PieChart(('A','B'),(2,3)), DoughnutChart(('A','B'),(2,3))), columns=2)
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     children: tuple
     columns: int = 2
     gap: int = 16
@@ -38,7 +68,21 @@ class Grid:
 
 @dataclass(frozen=True)
 class MeasuredColumn:
-    """Each child supplies measure(context, width) -> preferred (width, height)."""
+    """Vertically arrange children at their measured preferred heights.
+
+    Parameters and behaviour
+    ------------------------
+    children must supply measure(context, width) and arrange(). gap defaults
+    to 12 nonnegative units. Use Sized to give an ordinary component a preferred
+    height. The sum of measured heights and gaps must fit; otherwise rendering
+    raises ValueError rather than compressing the content.
+
+    Examples
+    --------
+    >>> from unchartable import MeasuredColumn, TextBlock, render
+    >>> render(MeasuredColumn((TextBlock('Heading'), TextBlock('Description')))).media_type
+    'image/svg+xml'
+    """
     children: tuple
     gap: int = 12
 
@@ -64,7 +108,21 @@ class MeasuredColumn:
 
 @dataclass(frozen=True)
 class Sized:
-    """Give any component a preferred height for measured composition."""
+    """Give a component a preferred height for measured layout.
+
+    Parameters and behaviour
+    ------------------------
+    content is a Component and height is a positive integer in scene units.
+    measure() reports that height; arrange() forwards the actually allocated
+    viewport to the child. Sized is not a clipping or scaling operation by itself.
+    Use within MeasuredColumn to reserve space for unmeasured components.
+
+    Examples
+    --------
+    >>> from unchartable import Sized, TextBlock, render
+    >>> render(Sized(TextBlock('Caption'), 100)).media_type
+    'image/svg+xml'
+    """
     content: object
     height: int
 
@@ -81,6 +139,20 @@ class Sized:
 
 @dataclass(frozen=True)
 class Span:
+    """One styled text segment within RichText.
+
+    Parameters and behaviour
+    ------------------------
+    text supports explicit newlines. color is an optional six-digit hex colour
+    (None inherits widget ink). size defaults to 16 and must be 8–72. family is
+    sans-serif or monospace. Invalid size, family or text raises ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import Span
+    >>> Span('Caption', size=20).size
+    20
+    """
     text: str
     color: str | None = None
     size: int = 16
@@ -100,7 +172,21 @@ class Span:
 
 @dataclass(frozen=True)
 class RichText:
-    """Word wrapping with explicit newlines and per-span size, colour and family."""
+    """Measured, word-wrapped text with per-span styling.
+
+    Parameters and behaviour
+    ------------------------
+    spans is a sequence of Span objects; line_gap defaults to 8 scene units.
+    Explicit newlines start rows. Each span can select colour, size and font
+    family. measure() returns preferred dimensions. Oversized words or a viewport
+    shorter than the measured content raise ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import RichText, Span, render
+    >>> render(RichText((Span('Heading ', size=24), Span('description')))).media_type
+    'image/svg+xml'
+    """
     spans: tuple[Span, ...]
     line_gap: int = 8
 
@@ -139,6 +225,25 @@ class RichText:
 
 @dataclass(frozen=True)
 class ImageView:
+    """Embed self-contained PNG bytes in a figure.
+
+    Parameters and behaviour
+    ------------------------
+    data is encoded PNG bytes, not a path or URL. fit is contain (default),
+    cover or stretch: preserve all pixels, crop to fill, or distort to fill.
+    Output is clipped to the viewport. measure() uses the original aspect ratio.
+    Invalid PNG headers, zero dimensions or unknown fit modes raise ValueError.
+
+    Examples
+    --------
+    >>> from io import BytesIO
+    >>> from PIL import Image
+    >>> from unchartable import ImageView, render
+    >>> stream = BytesIO()
+    >>> Image.new('RGB', (20, 10), '#4459b8').save(stream, format='PNG')
+    >>> render(ImageView(stream.getvalue())).media_type
+    'image/svg+xml'
+    """
     data: bytes
     fit: str = 'contain'
 
@@ -165,6 +270,21 @@ class ImageView:
 
 @dataclass(frozen=True)
 class PathView:
+    """Scale and centre vector paths inside a component viewport.
+
+    Parameters and behaviour
+    ------------------------
+    paths is a sequence of Path objects. view_width/view_height are positive
+    finite dimensions of their authored coordinate system. Aspect ratio is
+    preserved, strokes scale with geometry, and output clips to the viewport.
+    measure() uses that authored aspect ratio. No SVG parsing is performed.
+
+    Examples
+    --------
+    >>> from unchartable import PathView, Path, render
+    >>> render(PathView((Path((('M', 0, 0), ('L', 100, 50)), stroke='#4459b8'),), 100, 50)).media_type
+    'image/svg+xml'
+    """
     paths: tuple[Path, ...]
     view_width: float
     view_height: float

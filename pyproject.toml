@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "unchartable"
 version = "0.1.0"
 description = "Renderer-independent Python charts with pyiv composition"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["pyiv>=1.1.1,<2", "fonttools>=4.60,<5", "uharfbuzz>=0.50,<1", "fontpkg==0.2.2", "fontpkg-inter==4.1.post1", "fontpkg-roboto-mono==3.1"]
 
@@ -15,6 +17,8 @@ pillow = ["Pillow>=10.1", "aggdraw>=1.3,<2"]
 dev = ["Pillow>=10.1", "aggdraw>=1.3,<2", "build>=1", "resvg-py>=0.2,<1"]
 
 [project.urls]
+Homepage = "https://rl337.org/unchartable/"
+Documentation = "https://rl337.org/unchartable/api.html"
 Repository = "https://github.com/rl337/unchartable"
 
 [tool.setuptools.packages.find]

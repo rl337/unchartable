@@ -6,6 +6,15 @@ from .chart_axes import Axis, Annotation, coordinate
 
 
 class ChartKind(str, Enum):
+    """Geometry used by a Cartesian Chart or an individual Series.
+
+    BAR compares categories; LINE connects observations; AREA fills below a trend;
+    SCATTER plots independent points. String values are accepted by Chart/Series.
+
+    >>> from unchartable import ChartKind
+    >>> [kind.value for kind in ChartKind]
+    ['bar', 'line', 'area', 'scatter']
+    """
     BAR = 'bar'
     LINE = 'line'
     AREA = 'area'
@@ -13,6 +22,16 @@ class ChartKind(str, Enum):
 
 
 class BarMode(str, Enum):
+    """How bars or areas combine series at each observation.
+
+    GROUPED places bars side by side (areas overlay); STACKED adds contributions;
+    SHARE normalises contributions to percentages. LINE/SCATTER do not accept
+    stacked or share modes. Use the enum or its lowercase string value.
+
+    >>> from unchartable import BarMode
+    >>> BarMode.SHARE.value
+    'share'
+    """
     GROUPED = 'grouped'
     STACKED = 'stacked'
     SHARE = 'share'
@@ -20,6 +39,31 @@ class BarMode(str, Enum):
 
 @dataclass(frozen=True)
 class Series:
+    """One named set of observations, optionally overriding chart geometry.
+
+    Parameters
+    ----------
+    name : str
+        Nonempty legend label, unique within the Chart.
+    values : sequence[float | None]
+        One finite number or missing value per category. None breaks line paths.
+    kind : ChartKind or str or None
+        Override the Chart kind for this series; None inherits it.
+    sizes : sequence[float] or None
+        Nonnegative bubble areas, one per observation; interpreted by scatter plots.
+    marker_radius : float, default 3.5
+        Nonnegative marker radius in scene units. Zero hides ordinary point markers.
+
+    Raises
+    ------
+    ValueError
+        Invalid marker radius, size values or length mismatch. Chart validates the
+        observation values and category count when the series is attached.
+
+    >>> from unchartable import Series
+    >>> Series('Orders', (12, None, 18)).values
+    (12, None, 18)
+    """
     name: str
     values: tuple[float | None, ...]
     kind: ChartKind | None = None
@@ -45,6 +89,67 @@ class Series:
 
 @dataclass(frozen=True)
 class Chart:
+    """A Cartesian chart containing labelled, immutable series.
+
+    Parameters
+    ----------
+    categories : sequence[str]
+        1–1000 unique nonempty observation labels. Every series must have one value
+        per category. For numeric/date axes, labels still identify observations.
+    series : sequence[Series]
+        1–24 uniquely named series. At least one numeric value is required.
+    kind : ChartKind or str, default 'bar'
+        Default geometry: 'bar', 'line', 'area' or 'scatter'. Series.kind overrides
+        it for mixed charts. Scatter supports numeric x_values and bubble sizes.
+    bar_mode : BarMode or str, default 'grouped'
+        'grouped', 'stacked' or 'share'; stacked/share apply to bars and areas.
+        Share mode displays percentage contributions, not raw magnitudes.
+    title, x_label, y_label : str
+        Single-line captions; put units in the axis labels.
+    x_values : sequence[number | date | datetime] or None
+        Optional coordinate per category. Dates become UTC timestamps. None uses
+        evenly spaced categories. Select Axis(Scale('date')) for date formatting.
+    width, height : int, defaults 960, 540
+        Canvas dimensions, each 320–4096. A ChartView replaces these with its
+        allocated viewport rather than stretching the rendered image.
+    x_axis, y_axis : Axis
+        Scale, domain, ticks and formatting. Log scales require positive values.
+    annotations : sequence[Annotation]
+        Labels anchored to data coordinates; categorical X uses zero-based indices.
+
+    Raises
+    ------
+    ValueError
+        Invalid sizes, nonfinite data, mismatched lengths, duplicate names or
+        unsupported geometry/mode combinations. Layout may also reject labels
+        that cannot fit; increase the canvas or shorten the labels.
+
+    Notes
+    -----
+    None marks a missing observation. Missing line values break the path rather
+    than interpolate across the gap. Bars support zero and negative values.
+    Data models do not select a renderer. render(chart) defaults to SVG.
+
+
+    Examples
+    --------
+    >>> from unchartable import Chart, Series, render
+    >>> chart = Chart(('Jan', 'Feb'), (Series('Orders', (12, 18)),), kind='bar', y_label='Orders')
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+
+    All four Cartesian geometries use the same model:
+
+    >>> from dataclasses import replace
+    >>> [render(replace(chart, kind=kind)).media_type for kind in ('bar', 'line', 'area', 'scatter')]
+    ['image/svg+xml', 'image/svg+xml', 'image/svg+xml', 'image/svg+xml']
+    >>> [render(replace(chart, bar_mode=mode)).media_type for mode in ('stacked', 'share')]
+    ['image/svg+xml', 'image/svg+xml']
+    """
     categories: tuple[str, ...]
     series: tuple[Series, ...]
     kind: ChartKind = ChartKind.BAR

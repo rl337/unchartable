@@ -3,9 +3,25 @@ from dataclasses import dataclass
 from enum import Enum
 from .components import label
 from .chart_model import finite_number
+from .node_shapes import NodeShape
 
 
 class ConnectionStyle(str, Enum):
+    """Semantic connection patterns for directed edges.
+
+    Parameters and behaviour
+    ------------------------
+    Use electrical, multichannel-bus, acoustic, musical-events, control or
+    recorded-value. These select visual patterns, not execution behaviour.
+    GraphEdge accepts either enum members or string values. A ConnectionSkin
+    can decorate the route without changing topology.
+
+    Examples
+    --------
+    >>> from unchartable import ConnectionStyle
+    >>> ConnectionStyle.BUS.value
+    'multichannel-bus'
+    """
     ELECTRICAL='electrical'
     BUS='multichannel-bus'
     ACOUSTIC='acoustic'
@@ -16,6 +32,26 @@ class ConnectionStyle(str, Enum):
 
 @dataclass(frozen=True)
 class GraphPort:
+    """A named input or output terminal belonging to a graph node.
+
+    Parameters
+    ----------
+    id : str
+        Nonempty identifier, unique within the node.
+    direction : str
+        Exactly 'in' or 'out'. Edges must run from an output to an input.
+    label : str, default ''
+        Visible terminal caption.
+    kind : str, default ''
+        Payload kind; nonempty kinds on connected ports must match. This is a
+        validation label, not an executable type registry.
+    allow_multiple : bool, default False
+        Permit several incoming edges; opt in for explicit mixing/merging inputs.
+
+    >>> from unchartable import GraphPort
+    >>> GraphPort('mix', 'in', allow_multiple=True).direction
+    'in'
+    """
     id: str
     direction: str
     label: str = ''
@@ -32,14 +68,40 @@ class GraphPort:
 
 @dataclass(frozen=True)
 class GraphNode:
+    """One labelled node in a DirectedGraph.
+
+    Parameters
+    ----------
+    id : str
+        Unique nonempty identifier used by edges.
+    label : str
+        Nonempty visible single-line caption.
+    ports : sequence[GraphPort]
+        Input/output ports with IDs unique within this node.
+    symbol : str or None
+        Built-in schematic symbol ID or alias; None uses a plain block.
+    position : (float, float) or None
+        Nonnegative scene-space position. Supply positions for every node or none.
+    reference : str, default ''
+        Additional visible reference caption.
+    shape : NodeShape or None
+        Optional node silhouette policy, for example BombNodeShape().
+
+    >>> from unchartable import GraphNode, GraphPort
+    >>> GraphNode('source', 'Source', (GraphPort('out', 'out'),)).id
+    'source'
+    """
     id: str
     label: str
     ports: tuple[GraphPort, ...] = ()
     symbol: str | None = None
     position: tuple[float,float] | None = None
     reference: str = ''
+    shape: NodeShape | None = None
 
     def __post_init__(self):
+        if self.shape is not None and not isinstance(self.shape,NodeShape):
+            raise ValueError('Node shape must implement NodeShape')
         for text in (self.id,self.label,self.reference):label(text)
         if not self.id or not self.label:raise ValueError('Nodes need an ID and label')
         object.__setattr__(self,'ports',tuple(self.ports))
@@ -54,6 +116,25 @@ class GraphNode:
 
 @dataclass(frozen=True)
 class GraphEdge:
+    """A directed connection between two explicitly named node ports.
+
+    Parameters
+    ----------
+    source, source_port : str
+        Source node ID and output-port ID.
+    target, target_port : str
+        Target node ID and input-port ID.
+    label : str, default ''
+        Single-line connection caption.
+    style : ConnectionStyle or str, default 'electrical'
+        Semantic line style: electrical, multichannel-bus, acoustic,
+        musical-events, control, or recorded-value. ConnectionSkin determines its
+        visual treatment. DirectedGraph validates endpoint existence and kinds.
+
+    >>> from unchartable import GraphEdge
+    >>> GraphEdge('source', 'out', 'sink', 'in').style.value
+    'electrical'
+    """
     source: str
     source_port: str
     target: str
@@ -68,6 +149,42 @@ class GraphEdge:
 
 @dataclass(frozen=True)
 class DirectedGraph:
+    """A directed diagram with explicit ports and renderer-independent routing.
+
+    Parameters
+    ----------
+    nodes : sequence[GraphNode]
+        1–40 nodes with unique IDs. Either give every node a nonnegative position
+        or leave all positions unset for automatic layout.
+    edges : sequence[GraphEdge]
+        Up to 100 unique directed connections. Edges reference existing output
+        and input port IDs. Nonempty payload kinds must agree at both ends.
+    title : str, default ''
+        Single-line heading above the graph.
+
+    Raises
+    ------
+    ValueError
+        Duplicate/unknown nodes or ports, wrong port direction, incompatible kinds,
+        mixed positioning, or multiple edges into an input without allow_multiple.
+
+    Notes
+    -----
+    A symbol changes appearance, not topology or execution. No audio or workflow
+    is executed. Config hooks select connection skins and graph layout policies.
+
+
+    Examples
+    --------
+    >>> from unchartable import DirectedGraph, GraphNode, GraphPort, GraphEdge, render
+    >>> chart = DirectedGraph((GraphNode('a', 'Source', (GraphPort('out', 'out'),)), GraphNode('b', 'Output', (GraphPort('in', 'in'),))), (GraphEdge('a', 'out', 'b', 'in'),))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     nodes: tuple[GraphNode,...]
     edges: tuple[GraphEdge,...]
     title: str = ''

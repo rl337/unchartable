@@ -1,0 +1,14 @@
+include LICENSE README.md CHANGELOG.md AGENTS.md run_checks.sh
+recursive-include src *.py *.json py.typed
+recursive-include tests *.py *.json
+recursive-include docs *.md *.rst
+recursive-include examples *.py
+recursive-include scripts *.py
+recursive-include site *.html
+recursive-include .cursor/skills *.md
+recursive-include .agents/skills *.md
+prune build
+prune .env
+prune .git
+prune .venv
+global-exclude __pycache__ *.py[cod] .DS_Store

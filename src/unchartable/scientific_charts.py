@@ -10,6 +10,43 @@ from .scene import Group, Rectangle, Text
 
 @dataclass(frozen=True)
 class PanelChart:
+    """Vertically aligned Cartesian charts with optional shared axis domains.
+
+    Parameters
+    ----------
+    charts : sequence[Chart]
+        Nonempty sequence, displayed top to bottom. Each allocated chart viewport
+        must be at least 320 units high; two panels generally need an 800-high Figure.
+    share_x : bool, default True
+        Share X domain. Categorical charts need identical category sequences;
+        numeric/date charts need compatible scale policies and domains.
+    share_y : bool, default False
+        Share Y domain; raw values and percentage charts cannot share this axis.
+    gap : int, default 16
+        Nonnegative vertical space between panels.
+
+    Raises
+    ------
+    ValueError
+        Empty chart sequence, incompatible shared axes or insufficient panel space.
+
+    Notes
+    -----
+    Tick and legend columns are measured together so plot regions align. Panels
+    accept Chart objects, not radial charts; use Grid for mixed chart families.
+
+
+    Examples
+    --------
+    >>> from unchartable import PanelChart, Chart, Series, render
+    >>> chart = PanelChart((Chart(('A', 'B'), (Series('Count', (2, 4)),)), Chart(('A', 'B'), (Series('Trend', (3, 5)),), kind='line')))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     charts: tuple[Chart, ...]
     share_x: bool = True
     share_y: bool = False
@@ -66,6 +103,21 @@ class PanelChart:
 
 @dataclass(frozen=True)
 class ColorScale:
+    """Continuous two-colour interpolation for heatmap values.
+
+    Parameters
+    ----------
+    low, high : str
+        Six-digit hex colours at the low/high end of the numeric domain.
+    domain : (float, float) or None
+        Finite increasing bounds; None infers the range from observed cells.
+    missing : str, default '#dfe3ec'
+        Six-digit hex colour used for None. Values outside the domain are clamped.
+
+    >>> from unchartable import ColorScale
+    >>> ColorScale(low='#000000', high='#ffffff').color(0.5, (0, 1))
+    '#808080'
+    """
     low: str = '#f0f4ff'
     high: str = '#2751aa'
     domain: tuple[float, float] | None = None
@@ -88,6 +140,43 @@ class ColorScale:
 
 @dataclass(frozen=True)
 class Heatmap:
+    """A labelled matrix whose cell colours encode numeric values.
+
+    Parameters
+    ----------
+    x_labels, y_labels : sequence[str]
+        Column labels from left to right and row labels from top to bottom.
+    values : sequence[sequence[float | None]]
+        Rectangular row-major matrix of shape (len(y_labels), len(x_labels)).
+        At least one finite value is required. None uses ColorScale.missing.
+    title : str, default ''
+        Heading above the matrix.
+    colors : ColorScale
+        Low/high colours, optional fixed numeric domain and missing-cell colour.
+    show_values : bool, default False
+        Draw numeric values inside cells. Layout rejects text that cannot fit.
+
+    Raises
+    ------
+    ValueError
+        Empty/mismatched matrix, nonfinite values or insufficient viewport space.
+
+    Notes
+    -----
+    render(heatmap) uses a default Figure. Wrap in Figure for explicit dimensions.
+
+
+    Examples
+    --------
+    >>> from unchartable import Heatmap, render
+    >>> chart = Heatmap(('Low', 'High'), ('A', 'B'), ((1, 3), (2, None)), title='Band energy', show_values=True)
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     x_labels: tuple[str, ...]
     y_labels: tuple[str, ...]
     values: tuple[tuple[float | None, ...], ...]
@@ -144,7 +233,42 @@ class Heatmap:
 
 
 def waveform(samples, sample_rate, *, title='Waveform', max_points=800):
-    """Preserve each time bucket's min/max in temporal order; no DSP dependency."""
+    """Create a time-domain line chart with peak-preserving downsampling.
+
+    Parameters
+    ----------
+    samples : iterable[float]
+        Nonempty finite amplitude samples in temporal order, at a uniform rate.
+    sample_rate : float
+        Positive samples per second. Sample i is plotted at i / sample_rate seconds.
+    title : str, keyword-only, default 'Waveform'
+        Heading above the plot.
+    max_points : int, keyword-only, default 800
+        Output budget from 4 to 1000. Each time bucket contributes its minimum and
+        maximum in temporal order; this preserves peaks, not every original sample.
+
+    Returns
+    -------
+    Chart
+        Line chart with numeric time coordinates and hidden point markers.
+
+    Raises
+    ------
+    ValueError
+        Empty/nonfinite samples, nonpositive rate or invalid output budget.
+
+
+    Examples
+    --------
+    >>> from unchartable import waveform, render
+    >>> chart = waveform((0, .5, 1, .5, 0, -.5, -1, 0), 8, title='One second of samples')
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     samples = tuple(samples)
     finite_number(sample_rate)
     if sample_rate <= 0 or not samples or type(max_points) is not int or not 4 <= max_points <= 1000:
@@ -161,7 +285,42 @@ def waveform(samples, sample_rate, *, title='Waveform', max_points=800):
 
 
 def spectrum(frequencies, magnitudes, *, logarithmic=True, title='Spectrum'):
-    """Plot caller-supplied frequency/magnitude values; does not compute an FFT."""
+    """Create a frequency/magnitude line chart from supplied spectral data.
+
+    Parameters
+    ----------
+    frequencies, magnitudes : iterable[float]
+        Matching nonempty finite sequences. Supply frequencies in increasing order
+        for a conventional connected spectrum; this helper does not sort them.
+    logarithmic : bool, keyword-only, default True
+        Use logarithmic X spacing; all frequencies must then be positive. False
+        selects a linear frequency axis. Magnitudes remain on a linear Y axis.
+    title : str, keyword-only, default 'Spectrum'
+        Plot heading. X units are Hz; supply magnitudes in your chosen units.
+
+    Returns
+    -------
+    Chart
+        A line chart, not an FFT result. This function does no signal processing.
+
+    Raises
+    ------
+    ValueError
+        Mismatched lengths/nonfinite values; nonpositive log frequencies fail
+        when the chart is laid out.
+
+
+    Examples
+    --------
+    >>> from unchartable import spectrum, render
+    >>> chart = spectrum((20, 100, 1000, 10000), (.2, 1, .4, .1))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     frequencies = tuple(frequencies)
     return Chart(tuple(str(i) for i in range(len(frequencies))), (Series('Magnitude', tuple(magnitudes)),),
                  kind=ChartKind.LINE, x_values=frequencies, title=title, x_label='Frequency (Hz)',
@@ -169,7 +328,41 @@ def spectrum(frequencies, magnitudes, *, logarithmic=True, title='Spectrum'):
 
 
 def density(x, y, *, bins=(12, 8), title='Observation density'):
-    """A 2D count histogram, not a kernel-density estimate. Maximum edge is inclusive."""
+    """Count paired observations in a rectangular two-dimensional histogram.
+
+    Parameters
+    ----------
+    x, y : iterable[float]
+        Matching nonempty finite coordinate sequences. Each pair is one observation.
+    bins : (int, int), keyword-only, default (12, 8)
+        Number of X and Y bins, each from 1 to 100. Bins span the observed domain;
+        the maximum edge is inclusive. Constant coordinates get an expanded domain.
+    title : str, keyword-only, default 'Observation density'
+        Heading above the matrix.
+
+    Returns
+    -------
+    Heatmap
+        Counts per bin, with high Y values at the top. This is a count histogram,
+        not a Gaussian/kernel density estimate or a probability density.
+
+    Raises
+    ------
+    ValueError
+        Empty, unequal or nonfinite coordinates, or invalid bin counts.
+
+
+    Examples
+    --------
+    >>> from unchartable import density, render
+    >>> chart = density((0, 1, 1, 2), (0, 1, 2, 2), bins=(3, 3))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     from .chart_layout import domain
     x, y = tuple(x), tuple(y)
     if not x or len(x) != len(y) or len(bins) != 2 or any(type(b) is not int or not 1 <= b <= 100 for b in bins):

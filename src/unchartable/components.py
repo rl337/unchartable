@@ -17,6 +17,21 @@ class LayoutContext:
 
 
 class Component(Protocol):
+    """Structural protocol for custom figure content.
+
+    Parameters and behaviour
+    ------------------------
+    Implement arrange(context, width, height) returning local scene primitives.
+    width/height are the allocated viewport in scene units. context supplies
+    renderer measurements, chart layout, widget skin and graph layout. Components
+    should not construct injectors or encode output; FigureService handles that.
+
+    Examples
+    --------
+    >>> from unchartable import Component
+    >>> callable(Component.arrange)
+    True
+    """
     def arrange(self, context: LayoutContext, width: int, height: int) -> tuple:
         """Produce local scene geometry inside the supplied viewport."""
 
@@ -28,6 +43,40 @@ def label(value):
 
 @dataclass(frozen=True)
 class Figure:
+    """A canvas containing one chart component or a composed component tree.
+
+    Parameters
+    ----------
+    content : Component
+        PieChart, Heatmap, DirectedGraph, Grid, Window or another component with
+        arrange(). Wrap a Cartesian Chart in ChartView when embedding it here.
+    width, height : int, defaults 1280, 800
+        Canvas dimensions in scene units, each 64–4096. Child charts may require
+        larger minimum viewports than the outer Figure.
+    background : str or None, default None
+        Six-digit hex background, or transparent canvas. Components may draw their
+        own opaque surfaces even when the outer canvas is transparent.
+    padding : int, default 24
+        Nonnegative inset on every side, less than half the smaller dimension.
+
+    Raises
+    ------
+    ValueError
+        Invalid dimensions, background or padding. Layout errors are raised at
+        render time if the child content cannot fit.
+
+
+    Examples
+    --------
+    >>> from unchartable import Figure, PieChart, render
+    >>> chart = Figure(PieChart(('A', 'B'), (2, 3)), width=800, height=500, background='#ffffff')
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     content: Component
     width: int = 1280
     height: int = 800
@@ -46,6 +95,27 @@ class Figure:
 
 @dataclass(frozen=True)
 class ChartView:
+    """Embed a Cartesian Chart in a Figure, Grid, Window or other layout.
+
+    Parameters
+    ----------
+    chart : Chart
+        Data and presentation policy. Its width/height are replaced by the
+        allocated viewport during layout; text and axes are measured again.
+        The viewport must satisfy Chart's 320-unit minimum dimensions.
+
+
+    Examples
+    --------
+    >>> from unchartable import ChartView, Chart, Series, render
+    >>> chart = ChartView(Chart(('A', 'B'), (Series('Count', (2, 3)),)))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     chart: Chart
 
     def arrange(self, context, width, height):
@@ -55,6 +125,33 @@ class ChartView:
 
 @dataclass(frozen=True)
 class Window:
+    """Draw static window chrome around one component; no interactive OS state.
+
+    Parameters
+    ----------
+    title : str
+        Single-line title. Layout rejects titles that do not fit the title bar.
+    content : Component
+        Inner chart/layout. Wrap Cartesian Chart values in ChartView.
+        WidgetSkin supplies title-bar height, padding, colours and chrome geometry.
+
+    Raises
+    ------
+    ValueError
+        Invalid title or a viewport too small for chrome and child content.
+
+
+    Examples
+    --------
+    >>> from unchartable import Window, PieChart, render
+    >>> chart = Window('Regional report', PieChart(('A','B'),(2,3)))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     title: str
     content: Component
 
@@ -76,6 +173,21 @@ class Window:
 
 @dataclass(frozen=True)
 class PlacedWindow:
+    """Position a static window on a Desktop canvas.
+
+    Parameters and behaviour
+    ------------------------
+    window is a Window. x/y are nonnegative integer positions; width is at least
+    220 and height at least 100. Desktop additionally requires y >= 30 to leave
+    the menu bar clear and checks that the whole window fits. A child chart may
+    need more space than the minimum chrome dimensions.
+
+    Examples
+    --------
+    >>> from unchartable import PlacedWindow, Window, TextBlock
+    >>> PlacedWindow(Window('Report', TextBlock('Ready')), 20, 50, 600, 400).width
+    600
+    """
     window: Window
     x: int
     y: int
@@ -89,7 +201,21 @@ class PlacedWindow:
 
 @dataclass(frozen=True)
 class Desktop:
-    """Static desktop composition; tuple order is back to front."""
+    """A static collection of positioned windows, ordered back to front.
+
+    Parameters and behaviour
+    ------------------------
+    windows is a sequence of PlacedWindow objects. menu_title defaults to
+    Applications. The desktop draws a 30-unit menu bar and checks window bounds.
+    It does not run applications or handle input. Out-of-bounds windows or labels
+    that do not fit raise ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import Desktop, PlacedWindow, Window, TextBlock, render
+    >>> render(Desktop((PlacedWindow(Window('Report', TextBlock('Ready')), 20, 50, 600, 400),))).media_type
+    'image/svg+xml'
+    """
     windows: tuple[PlacedWindow, ...]
     menu_title: str = 'Applications'
 
@@ -113,6 +239,21 @@ class Desktop:
 
 @dataclass(frozen=True)
 class Column:
+    """Vertically arrange components using proportional height weights.
+
+    Parameters and behaviour
+    ------------------------
+    children is a nonempty sequence of components. weights is a positive finite
+    weight per child; empty uses equal weights. gap defaults to 16 nonnegative
+    scene units. Each child receives a clipped viewport. Wrap Chart in ChartView.
+    Invalid weights or inadequate child space raise ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import Column, TextBlock, render
+    >>> render(Column((TextBlock('First'), TextBlock('Second')), weights=(1, 2))).media_type
+    'image/svg+xml'
+    """
     children: tuple[Component, ...]
     weights: tuple[float, ...] = ()
     gap: int = 16
@@ -141,6 +282,21 @@ class Column:
 
 @dataclass(frozen=True)
 class TerminalView:
+    """A static, clipped monospaced terminal viewport.
+
+    Parameters and behaviour
+    ------------------------
+    lines is a sequence of single-line strings. font_size defaults to 15 and must
+    be 8–72. scroll_line is a zero-based starting row in [0, len(lines)]. Long
+    rows are clipped rather than wrapped; visible row count follows viewport height.
+    Colours come from WidgetSkin. This does not execute terminal commands.
+
+    Examples
+    --------
+    >>> from unchartable import TerminalView, render
+    >>> render(TerminalView(('Ready.', '2 observations loaded.'))).media_type
+    'image/svg+xml'
+    """
     lines: tuple[str, ...]
     font_size: int = 15
     scroll_line: int = 0
@@ -165,7 +321,20 @@ class TerminalView:
 
 @dataclass(frozen=True)
 class Row(Column):
-    """Horizontal weighted composition with local clipped child viewports."""
+    """Horizontally arrange components using proportional width weights.
+
+    Parameters and behaviour
+    ------------------------
+    children, weights and gap follow Column. weights divide available width,
+    not height; gap defaults to 16. Each child receives full row height and its
+    allocated width. Invalid weights or inadequate child space raise ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import Row, TextBlock, render
+    >>> render(Row((TextBlock('Left'), TextBlock('Right')))).media_type
+    'image/svg+xml'
+    """
     def arrange(self, context, width, height):
         available = width - self.gap * (len(self.children)-1)
         if available < len(self.children):
@@ -184,6 +353,21 @@ class Row(Column):
 
 @dataclass(frozen=True)
 class TextBlock:
+    """Word-wrapped text that measures its required height.
+
+    Parameters and behaviour
+    ------------------------
+    text is a single-line string; words are wrapped at whitespace. font_size
+    defaults to 16 and must be 8–72. Text uses the widget ink colour. measure()
+    returns preferred dimensions. Oversized words or insufficient height raise
+    ValueError. For multiple styles or explicit newlines use RichText.
+
+    Examples
+    --------
+    >>> from unchartable import TextBlock, render
+    >>> render(TextBlock('A short explanatory caption.')).media_type
+    'image/svg+xml'
+    """
     text: str
     font_size: int = 16
 
@@ -218,6 +402,21 @@ class TextBlock:
 
 @dataclass(frozen=True)
 class Button:
+    """A static button illustration, without event handling.
+
+    Parameters and behaviour
+    ------------------------
+    text is a single-line label. enabled is a bool (default True), affecting
+    colour but not interaction. WidgetSkin supplies geometry. Layout needs at
+    least 32 scene units of height and enough width for the measured label.
+    Invalid labels, flags or insufficient space raise ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import Button, render
+    >>> render(Button('Export')).media_type
+    'image/svg+xml'
+    """
     text: str
     enabled: bool = True
 

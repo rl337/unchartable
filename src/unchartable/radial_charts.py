@@ -20,6 +20,44 @@ def arc(cx, cy, radius, start, end):
 
 @dataclass(frozen=True)
 class RingChart:
+    """Concentric rings comparing category proportions across datasets.
+
+    Parameters
+    ----------
+    categories : sequence[str]
+        Unique category labels, used consistently for segment colours and legend.
+    series : sequence[Series]
+        Datasets ordered outermost to innermost. Each has one finite nonnegative
+        value per category and a finite positive total. Missing values are invalid.
+    title : str, default ''
+        Single-line heading.
+    hole : float, default 0.45
+        Fraction of radius left empty in the centre, from 0 inclusive to 0.9
+        exclusive. Zero is permitted only for a single dataset (a pie).
+
+    Returns
+    -------
+    RingChart
+        A Component accepted directly by render(), or placed inside Figure/Grid.
+
+    Raises
+    ------
+    ValueError
+        Invalid hole, duplicate labels, negative/missing values or zero total.
+        Rendering rejects rings thinner than four units or labels that do not fit.
+
+
+    Examples
+    --------
+    >>> from unchartable import RingChart, Series, render
+    >>> chart = RingChart(('A', 'B'), (Series('Now', (3, 2)), Series('Before', (2, 3))), title='Share over time')
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     categories: tuple[str, ...]
     series: tuple[Series, ...]
     title: str = ''
@@ -86,8 +124,84 @@ class RingChart:
 
 
 def PieChart(categories, values, *, title='', name='Values'):
+    """Create a filled pie showing parts of one whole.
+
+    Parameters
+    ----------
+    categories : sequence[str]
+        Unique labels, one per value, displayed in the legend.
+    values : sequence[float]
+        Finite nonnegative segment magnitudes with a positive total. Values need
+        not add to 100; proportions are computed from their sum. None is invalid.
+    title : str, keyword-only, default ''
+        Single-line chart heading.
+    name : str, keyword-only, default 'Values'
+        Dataset caption below the chart.
+
+    Returns
+    -------
+    RingChart
+        A component configured with one dataset and a zero-size hole.
+        Pass directly to render(), or wrap in Figure to control size/padding.
+
+    Raises
+    ------
+    ValueError
+        Mismatched label/value counts, invalid numbers or nonpositive total.
+
+
+    Examples
+    --------
+    >>> from unchartable import PieChart, render
+    >>> chart = PieChart(('North', 'South', 'West'), (4, 3, 2), title='Regional share')
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     return RingChart(tuple(categories), (Series(name, tuple(values)),), title, 0)
 
 
 def DoughnutChart(categories, values, *, title='', name='Values', hole=.45):
+    """Create a single ring showing parts of one whole.
+
+    Parameters
+    ----------
+    categories : sequence[str]
+        Unique labels, one per value, displayed in the legend.
+    values : sequence[float]
+        Finite nonnegative segment magnitudes with a positive total. Values need
+        not add to 100; proportions are computed from their sum. None is invalid.
+    title : str, keyword-only, default ''
+        Single-line chart heading.
+    name : str, keyword-only, default 'Values'
+        Dataset caption below the chart.
+    hole : float, keyword-only, default 0.45
+        Empty centre as a fraction of radius, in [0, 0.9).
+
+    Returns
+    -------
+    RingChart
+        A component configured with one dataset.
+        Pass directly to render(), or wrap in Figure to control size/padding.
+
+    Raises
+    ------
+    ValueError
+        Mismatched label/value counts, invalid numbers or nonpositive total.
+
+
+    Examples
+    --------
+    >>> from unchartable import DoughnutChart, render
+    >>> chart = DoughnutChart(('North', 'South', 'West'), (4, 3, 2), title='Regional share')
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     return RingChart(tuple(categories), (Series(name, tuple(values)),), title, hole)

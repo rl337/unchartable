@@ -1,0 +1,155 @@
+# Using Unchartable from existing projects
+
+The installed package is `unchartable`. These adapters live entirely in this
+repository. They accept existing consumer inputs; none installs a server, edits
+another repository, runs audio, evaluates a timeline, or encodes video.
+
+Install this checkout into a consumer's environment with
+`python -m pip install -e '/path/to/uncharted[pillow]'` (the directory may retain
+the old name). SVG-only consumers can omit `[pillow]`. Python 3.11+ is required;
+Submediant's advertised Python 3.10 minimum is therefore not sufficient for this
+optional rendering integration. No public release is required for local use.
+
+All services use pyiv and the existing `ChartConfig`/`PillowChartConfig` hooks.
+Choose a backend once and reuse the injected service. Results have `data: bytes`
+and `media_type`. To inspect dimensions/geometry, use the adapter's `layout()`
+method (or `FigureService.layout` for Submediant).
+
+## Socials rows, settings and palettes
+
+```python
+from pyiv import get_injector
+from unchartable import PillowChartConfig, SocialsChartService
+
+renderer = get_injector(PillowChartConfig).inject(SocialsChartService)
+result = renderer.render(
+    {"headers": ["Quarter", "Sales"], "rows": [["Q1", "12"], ["Q2", "18"]]},
+    {"type": "bar", "mode": "grouped", "x": "Quarter", "series": ["Sales"],
+     "title": "Quarterly sales", "ylabel": "Thousands", "skin": "dusk"},
+)
+```
+
+`socials_chart(data, settings)` also returns a regular `Chart` or `RingChart`
+for composition. The input is the `{headers, rows}` returned by Socials'
+`parseCSV`; optional `numeric` metadata is not required. Numeric strings and
+empty cells retain their meaning. Numeric/date lines are sorted by X as in
+Studio, and missing line samples break paths. The adapter does not modify inputs.
+
+Supported: grouped/signed stacked/share bars, line/area charts, numeric and ISO
+date X, log/reversed axes where meaningful, scatter/bubble charts, pie/doughnut
+and dataset rings. Bars retain Studio's 60-category bound. Other chart inputs
+currently retain Unchartable's 1000-row bound, not Studio's 5000-row ceiling.
+Duplicate category labels fail rather than being silently aggregated.
+
+The settings names match Studio (`x`, `y`, `series`, `size`, `xkind`, `xlog`,
+`ylog`, `reverseX`, `reverseY`, `cutout`, `ratio`, `annotations`, `compact`).
+Title, subtitle and source are measured and wrapped into left/right or top
+captions. Compact sizing reserves readable chart space rather than shrinking
+the finished figure. Output dimensions and glyph geometry are Unchartable's;
+this is data/settings compatibility, not pixel-identical browser output.
+
+`socials_skin()` accepts `skittles`, `benthic`, `watercolor`, `dusk`, or resolved
+`canvas`, `text`, `grid`, and `series` tokens from Studio. Those palettes also
+work in `ChartConfig.get_widget_skin()`. CSS font stacks are not executed;
+the injected font provider determines portable text in SVG and PNG.
+
+Gaussian density, highlighted scatter groups and category-share rings currently
+raise an explicit error. Multiple dataset rings require a nonzero cutout.
+The browser editor, CSV parser and text/software-diagram families are not
+reimplemented here. A Python import cannot replace a browser JavaScript import;
+Socials will still need a bridge when its host is migrated.
+
+## Socials scientific panels
+
+```python
+from unchartable import SocialsPanelService
+
+panels = get_injector(PillowChartConfig).inject(SocialsPanelService)
+result = panels.render(existing_panel_document, {
+    "title": "Measured comparison", "skin": "benthic", "bandPalette": "roy-g-biv",
+})
+```
+
+`socials_panels()` validates `studio.panels` version 1 documents. Line, share-bin
+and heatmap panels preserve explicit X samples and bin edges, null masks,
+declared Y domains, units, shared marker positions, series identity/order and
+two/three-stop named heatmap scales. Diverging domains must be symmetric; values
+outside heatmap domains clamp with endpoint labels. Percentage bins must be
+entirely absent or total 100; they are never renormalized. Heatmap rows are
+ordered bottom to top. Legends, missing-data meaning and marker definitions
+appear in the figure. Side captions are required to keep axes aligned.
+Isolated line samples bordering missing intervals remain visible as points.
+
+## Submediant validated objects
+
+```python
+from unchartable import SubmediantDiagramService
+
+diagrams = get_injector(PillowChartConfig).inject(SubmediantDiagramService)
+studio_png = diagrams.studio(validated_studio_definition)
+component_png = diagrams.component(component_definition, width=1280, height=800)
+```
+
+These methods delegate to `studio_graph()` and `component_graph()` with the
+existing adapter options. They retain actual exposed ports, routes, microphone
+arrivals and master outputs, and use the original schematic glyphs. They never
+load or execute DSP. Defaults are 1900×1450 for a studio and 1280×800 for a
+component; insufficient space raises instead of changing the topology.
+
+For an existing `ExcerptPalette`, return `submediant_skin(palette)` from
+`get_widget_skin()`. Background/panel/ink/edge/source colors then coordinate
+charts, widgets, schematics and connection skins. This converts the palette;
+it does not reproduce the legacy material textures or animated equipment faces.
+Nested exposure/coverage records, proximity hints and retained-data movie boards
+remain outside this static routing adapter's contract.
+
+## NeoStudio resolved screen geometry
+
+```python
+from unchartable import NeoStudioSceneService
+
+screens = get_injector(PillowChartConfig).inject(NeoStudioSceneService)
+result = screens.render(resolved_scene, state={
+    "app.terminal.output": {"text": "Hello from the existing simulator"},
+})
+```
+
+The scene contract is `{canvas: {width, height}, nodes: [...]}`, matching the
+simulator's resolved generic tree. Supported nodes: groups, rounded rectangles,
+circles, lines, SVG path data, embedded PNGs and text. Translation, visibility,
+opacity, clipping, viewport scrolling/scrollbars, text wrapping and terminal
+auto-scroll are preserved. Stable IDs are validated; unknown state targets fail.
+Nodes keep their authored coordinates; the adapter does not reflow a desktop.
+
+`state` is the host's evaluated node-property map, not timeline events. An
+omitted map draws initial node properties. NeoStudio retains event evaluation,
+pointer gestures, application commands, clocking and video composition. Pointer
+geometry may be supplied as ordinary resolved nodes. Non-regular font weights,
+compressed `max_width` text and unsupported node kinds currently raise errors.
+
+Use `FontProvider.path()` to supply NeoStudio's original UI/mono fonts and
+`fallback_paths()` for an explicit ordered symbol-font fallback. Default fonts
+are still packaged Inter and Roboto Mono. There is no implicit system-font
+search. A font used for generation must be supplied by the host; it need not
+exist on the SVG viewer because all glyphs are outlined. The larger Mac mock
+requires UI glyphs absent even from its IBM Plex fonts; a configured symbol
+fallback is necessary. No font binaries were added to this repository.
+
+## Evidence and boundaries
+
+Run `python examples/render_consumer_adapters.py` to generate SVG/PNG examples
+under `build/consumers`. The bundled fixtures contain a projection of the actual
+Submediant ensemble (12 devices, 23 routes, plus master node/two output edges),
+NeoStudio's Linux terminal and Mac mock node trees, and synthetic scientific
+panels with masks and non-midpoint samples. Fixture provenance is recorded
+alongside them. Tests do not depend on sibling checkouts or run audio/video.
+
+The Linux screen is covered with packaged fonts. The Mac mock was additionally
+rendered locally with its source IBM Plex fonts and an explicitly selected
+Apple Symbols fallback; that proof does not establish cross-platform font
+availability or font redistribution rights. Authored mock coordinates can
+still overlap text; the adapter preserves those coordinates.
+
+These are importable replacement boundaries for supported inputs. Complete
+consumer migration, browser pixel parity, all OS behaviors, and all existing
+Submediant visualization families are not claimed.

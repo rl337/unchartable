@@ -6,6 +6,8 @@ Durable product and technical constraints for agents and humans.
 
 | File | Topic |
 |------|-------|
+| [`public-api.md`](./public-api.md) | Public API and executable documentation |
+| [`example-gallery.md`](./example-gallery.md) | Public chart and skin examples |
 | [`charting-library.md`](./charting-library.md) | Python library and renderer separation |
 | [`requirements-style.md`](./requirements-style.md) | How to write normative requirements |
 | [`validation-and-ci.md`](./validation-and-ci.md) | `run_checks`, PR CI, `build/` |

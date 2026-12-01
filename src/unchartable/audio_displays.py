@@ -8,6 +8,41 @@ from .scene import Rectangle, Text, Polyline
 
 @dataclass(frozen=True)
 class LevelMeter:
+    """Static channel levels with optional peak markers, expressed in dBFS.
+
+    Parameters
+    ----------
+    values : sequence[float]
+        1–32 finite channel levels in dBFS. Values outside the display range are
+        visually clamped; this does not compute audio levels or animate a meter.
+    labels : sequence[str], default ()
+        One short label per channel; empty generates channel numbers starting at 1.
+    minimum_db, maximum_db : float, defaults -60, 0
+        Finite increasing display bounds.
+    peaks : sequence[float] or None
+        Optional finite peak level per channel. Peak markers use the same bounds.
+
+    Raises
+    ------
+    ValueError
+        Invalid bounds, counts or observations; rendering rejects cramped labels.
+
+    Notes
+    -----
+    Use dbfs(amplitude) to convert a nonnegative linear amplitude before plotting.
+
+
+    Examples
+    --------
+    >>> from unchartable import LevelMeter, render
+    >>> chart = LevelMeter((-18, -9), ('Left', 'Right'), peaks=(-10, -3))
+    >>> image = render(chart)
+    >>> image.media_type
+    'image/svg+xml'
+    >>> import xml.etree.ElementTree as ET
+    >>> ET.fromstring(image.data).tag.endswith('svg')
+    True
+    """
     values: tuple[float, ...]
     labels: tuple[str, ...] = ()
     minimum_db: float = -60
@@ -46,7 +81,21 @@ class LevelMeter:
 
 
 def dbfs(amplitude, floor=-60):
-    """Convert a caller-supplied linear magnitude to dBFS for meter display."""
+    """Convert linear amplitude magnitude to a floored dBFS value.
+
+    Parameters and behaviour
+    ------------------------
+    amplitude is finite and nonnegative; 1 means full scale (0 dBFS). floor
+    defaults to -60 and must be finite and negative. Returns max(floor,
+    20*log10(amplitude)); zero returns floor. This does not compute RMS or peak
+    levels from a signal. Invalid input raises ValueError.
+
+    Examples
+    --------
+    >>> from unchartable import dbfs
+    >>> dbfs(1), dbfs(0)
+    (0.0, -60)
+    """
     finite_number(amplitude);finite_number(floor)
     if amplitude<0 or floor>=0: raise ValueError('Magnitude must be nonnegative and floor negative')
     return max(floor,20*math.log10(amplitude)) if amplitude else floor

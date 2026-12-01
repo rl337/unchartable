@@ -50,3 +50,26 @@ class SchematicStyleTests(unittest.TestCase):
     def test_invalid_widths(self):
         for value in (0,-1,float('nan'),float('inf'),True,10):
             with self.subTest(value=value),self.assertRaises(ValueError):SchematicStyle(stroke_width=value)
+
+    def test_outlined_arrows_both_renderers(self):
+        class Outlined(WidgetSkin):
+            def schematic_style(self):
+                return SchematicStyle(foreground='#6d92df',edge_width=3.5,
+                                      edge_outline='#18243d',edge_outline_width=1)
+        graph=DirectedGraph((GraphNode('a','Source',(GraphPort('out','out'),)),
+                             GraphNode('b','Destination',(GraphPort('in','in'),))),
+                            (GraphEdge('a','out','b','in'),))
+        for base in (ChartConfig,PillowChartConfig):
+            class Config(base):
+                def get_widget_skin(self):return Outlined()
+            service=get_injector(Config).inject(FigureService)
+            scene=service.graphs.build(graph,800,400)
+            from unchartable.scene import Polyline
+            outlines=[p for p in scene.items if isinstance(p,Polyline) and p.stroke=='#18243d']
+            self.assertTrue(any(len(p.points)==3 and p.width==5.5 for p in outlines))
+            self.assertTrue(service.renderer.render(scene).data)
+
+    def test_edge_style_validation(self):
+        for kwargs in ({'edge_width':0},{'edge_width':float('nan')},
+                       {'edge_outline':'red'},{'edge_outline_width':-1}):
+            with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):SchematicStyle(**kwargs)

@@ -1,0 +1,12 @@
+{
+  "format": "studio.panels", "version": 1,
+  "xEdges": [0, 1, 2, 3], "x": [0.2, 1.8, 2.5],
+  "xLabel": "Time (seconds)", "missingLabel": "Gray means missing observations.",
+  "markers": [{"x": 2, "label": "Control change"}],
+  "scales": [{"id": "energy", "kind": "diverging", "domain": [-10, 10], "unit": "units", "outOfRange": "clamp", "colors": ["series-1", "canvas", "series-2"]}],
+  "panels": [
+    {"id": "trend", "kind": "line", "title": "Measured level", "unit": "units", "yLabel": "Level", "domain": [0, 10], "series": [{"id": "a", "label": "Example signal", "values": [2, null, 8]}, {"id": "b", "label": "Reference", "dashed": true, "values": [1, 5, 7]}]},
+    {"id": "share", "kind": "stacked-area", "title": "Band shares", "unit": "%", "yLabel": "Share", "domain": [0, 100], "series": [{"id": "low", "label": "Low", "values": [30, null, 40]}, {"id": "high", "label": "High", "values": [70, null, 60]}]},
+    {"id": "bands", "kind": "heatmap", "title": "Measured band difference", "unit": "units", "yLabel": "Frequency band", "scale": "energy", "rows": [{"id": "low", "label": "Low", "values": [-20, null, 4]}, {"id": "high", "label": "High", "values": [3, null, 20]}]}
+  ]
+}

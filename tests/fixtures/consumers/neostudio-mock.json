@@ -1,0 +1,1313 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "nodes": [
+    {
+      "id": "desktop.wallpaper",
+      "type": "rect",
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080,
+      "fill": "#536277"
+    },
+    {
+      "id": "desktop.menu",
+      "type": "group",
+      "children": [
+        {
+          "id": "desktop.menu.background",
+          "type": "rect",
+          "width": 1920,
+          "height": 34,
+          "fill": "#f1f2f4"
+        },
+        {
+          "id": "desktop.menu.apple",
+          "type": "text",
+          "x": 24,
+          "y": 23,
+          "text": "\u25cf",
+          "font_size": 15,
+          "font": "ui",
+          "color": "#111111"
+        },
+        {
+          "id": "desktop.menu.app",
+          "type": "text",
+          "x": 56,
+          "y": 23,
+          "text": "Visual Studio Code",
+          "font_size": 17,
+          "font": "ui",
+          "color": "#222222"
+        },
+        {
+          "id": "desktop.menu.items",
+          "type": "text",
+          "x": 190,
+          "y": 23,
+          "text": "File   Edit   View   Go   Window   Help",
+          "font_size": 16,
+          "font": "ui",
+          "color": "#353535"
+        },
+        {
+          "id": "desktop.menu.clock",
+          "type": "text",
+          "x": 1880,
+          "y": 23,
+          "text": "9:41 AM",
+          "align": "right",
+          "font_size": 16,
+          "font": "ui",
+          "color": "#333333"
+        }
+      ]
+    },
+    {
+      "id": "desktop.dock",
+      "type": "group",
+      "x": 770,
+      "y": 1016,
+      "children": [
+        {
+          "id": "desktop.dock.background",
+          "type": "rect",
+          "width": 380,
+          "height": 48,
+          "radius": 18,
+          "fill": "#d9e0e4"
+        },
+        {
+          "id": "desktop.dock.finder",
+          "type": "rect",
+          "x": 18,
+          "y": 7,
+          "width": 34,
+          "height": 34,
+          "radius": 9,
+          "fill": "#4d85d7"
+        },
+        {
+          "id": "desktop.dock.finder.label",
+          "type": "text",
+          "x": 35,
+          "y": 30,
+          "text": "F",
+          "align": "center",
+          "font_size": 16,
+          "font": "ui",
+          "color": "#ffffff"
+        },
+        {
+          "id": "desktop.dock.vscode",
+          "type": "rect",
+          "x": 75,
+          "y": 7,
+          "width": 34,
+          "height": 34,
+          "radius": 9,
+          "fill": "#1687d0"
+        },
+        {
+          "id": "desktop.dock.vscode.label",
+          "type": "text",
+          "x": 92,
+          "y": 30,
+          "text": "VS",
+          "align": "center",
+          "font_size": 12,
+          "font": "ui",
+          "color": "#ffffff"
+        },
+        {
+          "id": "desktop.dock.lm-studio",
+          "type": "rect",
+          "x": 132,
+          "y": 7,
+          "width": 34,
+          "height": 34,
+          "radius": 9,
+          "fill": "#715bc8"
+        },
+        {
+          "id": "desktop.dock.lm-studio.label",
+          "type": "text",
+          "x": 149,
+          "y": 30,
+          "text": "LM",
+          "align": "center",
+          "font_size": 12,
+          "font": "ui",
+          "color": "#ffffff"
+        },
+        {
+          "id": "desktop.dock.notes",
+          "type": "rect",
+          "x": 189,
+          "y": 7,
+          "width": 34,
+          "height": 34,
+          "radius": 9,
+          "fill": "#d6d9dc"
+        }
+      ]
+    },
+    {
+      "id": "desktop.disclosure",
+      "type": "group",
+      "x": 1550,
+      "y": 968,
+      "children": [
+        {
+          "id": "desktop.disclosure.background",
+          "type": "rect",
+          "width": 340,
+          "height": 34,
+          "radius": 8,
+          "fill": "#151a20",
+          "stroke": "#ffffff",
+          "opacity": 0.86
+        },
+        {
+          "id": "desktop.disclosure.text",
+          "type": "text",
+          "x": 170,
+          "y": 23,
+          "text": "SIMULATED SCREEN \u00b7 ILLUSTRATIVE",
+          "align": "center",
+          "font_size": 14,
+          "font": "ui",
+          "color": "#e3e8ef"
+        }
+      ]
+    },
+    {
+      "id": "window.code",
+      "type": "group",
+      "x": 230,
+      "y": 92,
+      "visible": true,
+      "children": [
+        {
+          "id": "window.code.frame",
+          "type": "rect",
+          "width": 1460,
+          "height": 862,
+          "radius": 12,
+          "fill": "#1e1e1e",
+          "stroke": "#555b66",
+          "stroke_width": 2
+        },
+        {
+          "id": "window.code.titlebar",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 1460,
+          "height": 46,
+          "fill": "#2d2d30"
+        },
+        {
+          "id": "window.code.title",
+          "type": "text",
+          "x": 730,
+          "y": 28,
+          "text": "http_demo.py \u2014 agentic-lectures \u2014 Visual Studio Code",
+          "align": "center",
+          "font": "ui",
+          "font_size": 16,
+          "color": "#c9cbd0"
+        },
+        {
+          "id": "window.code.activity",
+          "type": "rect",
+          "x": 0,
+          "y": 46,
+          "width": 50,
+          "height": 815,
+          "fill": "#333333"
+        },
+        {
+          "id": "window.code.sidebar",
+          "type": "rect",
+          "x": 51,
+          "y": 46,
+          "width": 250,
+          "height": 815,
+          "fill": "#252526"
+        },
+        {
+          "id": "window.code.sidebar.title",
+          "type": "text",
+          "x": 70,
+          "y": 76,
+          "text": "EXPLORER",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#bbbbbb"
+        },
+        {
+          "id": "window.code.sidebar.tree",
+          "type": "text",
+          "x": 76,
+          "y": 112,
+          "text": "\u2304 PORTABLE-LOCAL-AI-LAB\n   \u2304 episodes\n   \u25b8 fixtures\n   PY http_demo.py\n   MD README.md",
+          "font": "ui",
+          "font_size": 15,
+          "line_height": 32,
+          "color": "#d4d4d4"
+        },
+        {
+          "id": "window.code.tab",
+          "type": "text",
+          "x": 327,
+          "y": 72,
+          "text": "PY   http_demo.py",
+          "font": "ui",
+          "font_size": 15,
+          "color": "#eeeeee"
+        },
+        {
+          "id": "window.code.editor.background",
+          "type": "rect",
+          "x": 301,
+          "y": 83,
+          "width": 1159,
+          "height": 485,
+          "fill": "#1e1e1e"
+        },
+        {
+          "id": "window.code.editor.selection",
+          "type": "rect",
+          "x": 301,
+          "y": 161,
+          "width": 1159,
+          "height": 31,
+          "visible": false,
+          "fill": "#264f78"
+        },
+        {
+          "id": "window.code.editor.code",
+          "type": "text",
+          "x": 244,
+          "y": 121,
+          "text": "01  import requests\n02\n03  url = \"http://localhost:1234/v1/chat/completions\"\n04  model = \"Qwen3.8-VL-2B-Instruct-GGUF\"\n05\n06  payload = {\n07      \"model\": model,\n08      \"messages\": [{\"role\": \"user\", \"content\": \"What is an HTTP request?\"}],\n09  }\n10  response = requests.post(url, json=payload, timeout=120)\n11  print(response.json())\n",
+          "font": "mono",
+          "font_size": 18,
+          "line_height": 31,
+          "color": "#d4d4d4"
+        },
+        {
+          "id": "window.code.terminal.background",
+          "type": "rect",
+          "x": 301,
+          "y": 568,
+          "width": 1159,
+          "height": 293,
+          "fill": "#181818"
+        },
+        {
+          "id": "window.code.panel.tab.problems",
+          "type": "text",
+          "x": 326,
+          "y": 594,
+          "text": "PROBLEMS",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#aaaaaa"
+        },
+        {
+          "id": "window.code.panel.tab.output",
+          "type": "text",
+          "x": 408,
+          "y": 594,
+          "text": "OUTPUT",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#aaaaaa"
+        },
+        {
+          "id": "window.code.panel.tab.debug",
+          "type": "text",
+          "x": 473,
+          "y": 594,
+          "text": "DEBUG CONSOLE",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#aaaaaa"
+        },
+        {
+          "id": "window.code.panel.tab.terminal",
+          "type": "text",
+          "x": 608,
+          "y": 594,
+          "text": "TERMINAL",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#eeeeee"
+        },
+        {
+          "id": "window.code.panel.selection",
+          "type": "rect",
+          "x": 606,
+          "y": 603,
+          "width": 74,
+          "height": 2,
+          "fill": "#3794ff"
+        },
+        {
+          "id": "window.code.panel.terminal.view",
+          "type": "group",
+          "x": 301,
+          "y": 606,
+          "visible": true,
+          "children": [
+            {
+              "id": "window.code.terminal.command",
+              "type": "text",
+              "x": 25,
+              "y": 35,
+              "text": "$  ",
+              "font": "mono",
+              "font_size": 18,
+              "color": "#d4d4d4",
+              "capabilities": [
+                "text_input",
+                "terminal_input"
+              ]
+            },
+            {
+              "id": "window.code.terminal.output",
+              "type": "text",
+              "x": 25,
+              "y": 72,
+              "text": "The integrated terminal is ready.",
+              "font": "mono",
+              "font_size": 16,
+              "line_height": 28,
+              "color": "#858585",
+              "viewport": {
+                "width": 1110,
+                "height": 166,
+                "top_offset": 20,
+                "auto_scroll": true
+              },
+              "capabilities": [
+                "stream_sink"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "window.code.panel.output.view",
+          "type": "group",
+          "x": 301,
+          "y": 606,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.code.output.channel",
+              "type": "text",
+              "x": 25,
+              "y": 35,
+              "text": "Python",
+              "font": "ui",
+              "font_size": 14,
+              "color": "#eeeeee"
+            },
+            {
+              "id": "window.code.output.content",
+              "type": "text",
+              "x": 25,
+              "y": 72,
+              "text": "Python extension output appears here.",
+              "font": "mono",
+              "font_size": 16,
+              "line_height": 26,
+              "color": "#aaaaaa",
+              "viewport": {
+                "width": 1110,
+                "height": 166,
+                "top_offset": 18,
+                "auto_scroll": true
+              },
+              "capabilities": [
+                "stream_sink"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "window.code.panel.problems.view",
+          "type": "group",
+          "x": 301,
+          "y": 606,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.code.problems.content",
+              "type": "text",
+              "x": 25,
+              "y": 35,
+              "text": "No problems detected in workspace.",
+              "font": "ui",
+              "font_size": 15,
+              "color": "#d4d4d4"
+            }
+          ]
+        },
+        {
+          "id": "window.code.panel.debug.view",
+          "type": "group",
+          "x": 301,
+          "y": 606,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.code.debug.content",
+              "type": "text",
+              "x": 25,
+              "y": 35,
+              "text": "No active debug session.",
+              "font": "mono",
+              "font_size": 15,
+              "color": "#d4d4d4"
+            }
+          ]
+        },
+        {
+          "id": "window.code.status",
+          "type": "text",
+          "x": 1430,
+          "y": 847,
+          "text": "Python 3.11  \u00b7  UTF-8  \u00b7  Spaces: 4",
+          "align": "right",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#aaaaaa"
+        },
+        {
+          "id": "window.code.callout",
+          "type": "group",
+          "x": 900,
+          "y": 145,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.code.callout.box",
+              "type": "rect",
+              "width": 400,
+              "height": 124,
+              "radius": 8,
+              "fill": "#16304d",
+              "stroke": "#83b9ff"
+            },
+            {
+              "id": "window.code.callout.title",
+              "type": "text",
+              "x": 24,
+              "y": 36,
+              "text": "HTTP response \u2192 assistant message",
+              "font": "ui",
+              "font_size": 18,
+              "color": "#cfe3ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window.code.overlays",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "children": [
+        {
+          "id": "window.code.toolbar.run",
+          "type": "group",
+          "x": 1570,
+          "y": 96,
+          "children": [
+            {
+              "id": "window.code.toolbar.run.button",
+              "type": "rect",
+              "width": 72,
+              "height": 34,
+              "radius": 5,
+              "fill": "#3d3d42",
+              "stroke": "#62636b"
+            },
+            {
+              "id": "window.code.toolbar.run.label",
+              "type": "text",
+              "x": 12,
+              "y": 23,
+              "text": "\u25b6 Run",
+              "font": "ui",
+              "font_size": 14,
+              "color": "#f1f1f1"
+            }
+          ]
+        },
+        {
+          "id": "window.code.quickopen",
+          "type": "group",
+          "x": 680,
+          "y": 140,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.code.quickopen.background",
+              "type": "rect",
+              "width": 560,
+              "height": 72,
+              "radius": 8,
+              "fill": "#252526",
+              "stroke": "#555b66"
+            },
+            {
+              "id": "window.code.quickopen.query",
+              "type": "text",
+              "x": 18,
+              "y": 32,
+              "text": "Search files by name",
+              "font": "ui",
+              "font_size": 16,
+              "color": "#aaaaaa"
+            },
+            {
+              "id": "window.code.quickopen.result",
+              "type": "text",
+              "x": 18,
+              "y": 58,
+              "text": "http_demo.py",
+              "font": "mono",
+              "font_size": 14,
+              "color": "#d4d4d4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window.model",
+      "type": "group",
+      "x": 260,
+      "y": 98,
+      "visible": false,
+      "children": [
+        {
+          "id": "window.model.frame",
+          "type": "rect",
+          "width": 1400,
+          "height": 830,
+          "radius": 12,
+          "fill": "#1d1f24",
+          "stroke": "#555b66",
+          "stroke_width": 2
+        },
+        {
+          "id": "window.model.titlebar",
+          "type": "rect",
+          "width": 1400,
+          "height": 46,
+          "fill": "#2c3038"
+        },
+        {
+          "id": "window.model.title",
+          "type": "text",
+          "x": 700,
+          "y": 28,
+          "text": "LM Studio \u2014 Local AI",
+          "align": "center",
+          "font": "ui",
+          "font_size": 16,
+          "color": "#c9cbd0"
+        },
+        {
+          "id": "window.model.sidebar",
+          "type": "rect",
+          "x": 1,
+          "y": 46,
+          "width": 82,
+          "height": 783,
+          "fill": "#202229"
+        },
+        {
+          "id": "window.model.sidebar.brand",
+          "type": "text",
+          "x": 105,
+          "y": 80,
+          "text": "LM STUDIO",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#aeb4c2"
+        },
+        {
+          "id": "window.model.heading",
+          "type": "text",
+          "x": 612,
+          "y": 91,
+          "text": "Developer",
+          "font": "ui",
+          "font_size": 26,
+          "color": "#f4f4f6"
+        },
+        {
+          "id": "window.model.subtitle",
+          "type": "text",
+          "x": 612,
+          "y": 120,
+          "text": "Local server and model status",
+          "font": "ui",
+          "font_size": 16,
+          "color": "#9ca2ae"
+        },
+        {
+          "id": "window.model.model.panel",
+          "type": "rect",
+          "x": 345,
+          "y": 151,
+          "width": 990,
+          "height": 190,
+          "radius": 10,
+          "fill": "#252830",
+          "stroke": "#393d47"
+        },
+        {
+          "id": "window.model.model.label",
+          "type": "text",
+          "x": 372,
+          "y": 185,
+          "text": "MODEL",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#9ca2ae"
+        },
+        {
+          "id": "window.model.model.name",
+          "type": "text",
+          "x": 372,
+          "y": 222,
+          "text": "No model loaded",
+          "font": "ui",
+          "font_size": 24,
+          "color": "#f4f4f6"
+        },
+        {
+          "id": "window.model.model.quant",
+          "type": "text",
+          "x": 372,
+          "y": 250,
+          "text": "GGUF \u00b7 Q8_0 \u00b7 image-text model",
+          "font": "ui",
+          "font_size": 16,
+          "color": "#aeb4c2"
+        },
+        {
+          "id": "window.model.model.loaded",
+          "type": "text",
+          "x": 1240,
+          "y": 203,
+          "text": "\u2713 LOADED",
+          "align": "center",
+          "font": "ui",
+          "font_size": 15,
+          "color": "#a9e7c2",
+          "visible": false
+        },
+        {
+          "id": "window.model.server.panel",
+          "type": "rect",
+          "x": 345,
+          "y": 371,
+          "width": 990,
+          "height": 300,
+          "radius": 10,
+          "fill": "#252830",
+          "stroke": "#393d47"
+        },
+        {
+          "id": "window.model.server.label",
+          "type": "text",
+          "x": 372,
+          "y": 411,
+          "text": "LOCAL SERVER",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#9ca2ae"
+        },
+        {
+          "id": "window.model.server.status",
+          "type": "text",
+          "x": 1230,
+          "y": 415,
+          "text": "\u25cf RUNNING",
+          "align": "center",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#a9e7c2",
+          "visible": false
+        },
+        {
+          "id": "window.model.server.endpoint",
+          "type": "text",
+          "x": 391,
+          "y": 500,
+          "text": "http://localhost:1234/v1/chat/completions",
+          "font": "mono",
+          "font_size": 16,
+          "color": "#b9c1cf"
+        },
+        {
+          "id": "window.model.server.logs",
+          "type": "text",
+          "x": 372,
+          "y": 557,
+          "text": "Server logs\n[server] listening on 0.0.0.0:1234\n[api] OpenAI-compatible routes enabled\n[model] ready for completion requests",
+          "font": "mono",
+          "font_size": 14,
+          "line_height": 26,
+          "color": "#9ba2ad",
+          "viewport": {
+            "width": 900,
+            "height": 104,
+            "top_offset": 20,
+            "auto_scroll": true
+          },
+          "capabilities": [
+            "stream_sink"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window.model.chrome",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "visible": false,
+      "children": [
+        {
+          "id": "window.model.nav.chat",
+          "type": "text",
+          "x": 278,
+          "y": 249,
+          "text": "\u25c9 Chat",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#e7e9ee"
+        },
+        {
+          "id": "window.model.nav.discover",
+          "type": "text",
+          "x": 278,
+          "y": 292,
+          "text": "\u2315 Discover",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#aeb4c2"
+        },
+        {
+          "id": "window.model.nav.models",
+          "type": "text",
+          "x": 278,
+          "y": 335,
+          "text": "\u25a4 My Models",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#aeb4c2"
+        },
+        {
+          "id": "window.model.chat.page",
+          "type": "group",
+          "x": 605,
+          "y": 249,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.chat.panel",
+              "type": "rect",
+              "width": 990,
+              "height": 520,
+              "radius": 10,
+              "fill": "#252830",
+              "stroke": "#393d47"
+            },
+            {
+              "id": "window.model.chat.model",
+              "type": "text",
+              "x": 28,
+              "y": 38,
+              "text": "Qwen3.8-VL-2B-Instruct-GGUF  \u25be",
+              "font": "ui",
+              "font_size": 16,
+              "color": "#f4f4f6"
+            },
+            {
+              "id": "window.model.chat.prompt",
+              "type": "text",
+              "x": 38,
+              "y": 120,
+              "text": "",
+              "font": "ui",
+              "font_size": 17,
+              "color": "#e4e6eb",
+              "viewport": {
+                "width": 900,
+                "height": 64
+              }
+            },
+            {
+              "id": "window.model.chat.response",
+              "type": "text",
+              "x": 38,
+              "y": 220,
+              "text": "",
+              "font": "ui",
+              "font_size": 17,
+              "line_height": 27,
+              "color": "#d2d7e0",
+              "viewport": {
+                "width": 900,
+                "height": 280,
+                "auto_scroll": true
+              },
+              "capabilities": [
+                "stream_sink"
+              ]
+            },
+            {
+              "id": "window.model.chat.input",
+              "type": "rect",
+              "x": 22,
+              "y": 444,
+              "width": 946,
+              "height": 58,
+              "radius": 9,
+              "fill": "#1e2026",
+              "stroke": "#4a4f5b"
+            },
+            {
+              "id": "window.model.chat.input.placeholder",
+              "type": "text",
+              "x": 42,
+              "y": 478,
+              "text": "Message the model\u2026",
+              "font": "ui",
+              "font_size": 16,
+              "color": "#8e96a4"
+            }
+          ]
+        },
+        {
+          "id": "window.model.discover.page",
+          "type": "group",
+          "x": 605,
+          "y": 249,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.discover.panel",
+              "type": "rect",
+              "width": 990,
+              "height": 520,
+              "radius": 10,
+              "fill": "#252830",
+              "stroke": "#393d47"
+            },
+            {
+              "id": "window.model.discover.heading",
+              "type": "text",
+              "x": 36,
+              "y": 54,
+              "text": "Discover models",
+              "font": "ui",
+              "font_size": 24,
+              "color": "#f4f4f6"
+            },
+            {
+              "id": "window.model.discover.search",
+              "type": "rect",
+              "x": 36,
+              "y": 82,
+              "width": 900,
+              "height": 48,
+              "radius": 8,
+              "fill": "#1e2026",
+              "stroke": "#4a4f5b"
+            },
+            {
+              "id": "window.model.discover.search.placeholder",
+              "type": "text",
+              "x": 56,
+              "y": 112,
+              "text": "Search models on Hugging Face",
+              "font": "ui",
+              "font_size": 16,
+              "color": "#8e96a4"
+            }
+          ]
+        },
+        {
+          "id": "window.model.search.button",
+          "type": "group",
+          "x": 1285,
+          "y": 104,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.search.button.bg",
+              "type": "rect",
+              "width": 170,
+              "height": 42,
+              "radius": 7,
+              "fill": "#353943",
+              "stroke": "#555b66"
+            },
+            {
+              "id": "window.model.search.button.label",
+              "type": "text",
+              "x": 16,
+              "y": 27,
+              "text": "\u2315  Search models",
+              "font": "ui",
+              "font_size": 15,
+              "color": "#e7e9ee"
+            }
+          ]
+        },
+        {
+          "id": "window.model.settings.button",
+          "type": "group",
+          "x": 1475,
+          "y": 104,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.settings.button.bg",
+              "type": "rect",
+              "width": 160,
+              "height": 40,
+              "radius": 7,
+              "fill": "#30343c",
+              "stroke": "#4a4f5b"
+            },
+            {
+              "id": "window.model.settings.button.label",
+              "type": "text",
+              "x": 14,
+              "y": 26,
+              "text": "\u2699 Settings",
+              "font": "ui",
+              "font_size": 14,
+              "color": "#d4d8e0"
+            }
+          ]
+        },
+        {
+          "id": "window.model.search.modal",
+          "type": "group",
+          "x": 520,
+          "y": 245,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.search.modal.bg",
+              "type": "rect",
+              "width": 900,
+              "height": 550,
+              "radius": 12,
+              "fill": "#202329",
+              "stroke": "#626875",
+              "stroke_width": 2
+            },
+            {
+              "id": "window.model.search.heading",
+              "type": "text",
+              "x": 34,
+              "y": 52,
+              "text": "Search models",
+              "font": "ui",
+              "font_size": 25,
+              "color": "#f4f4f6"
+            },
+            {
+              "id": "window.model.search.query.bg",
+              "type": "rect",
+              "x": 34,
+              "y": 75,
+              "width": 830,
+              "height": 54,
+              "radius": 7,
+              "fill": "#17191e",
+              "stroke": "#4a4f5b"
+            },
+            {
+              "id": "window.model.search.query",
+              "type": "text",
+              "x": 56,
+              "y": 109,
+              "text": "",
+              "font": "ui",
+              "font_size": 17,
+              "color": "#f4f4f6",
+              "capabilities": [
+                "text_input"
+              ]
+            },
+            {
+              "id": "window.model.search.result",
+              "type": "group",
+              "x": 34,
+              "y": 155,
+              "visible": false,
+              "children": [
+                {
+                  "id": "window.model.search.result.bg",
+                  "type": "rect",
+                  "width": 830,
+                  "height": 116,
+                  "radius": 8,
+                  "fill": "#2c3038",
+                  "stroke": "#626875"
+                },
+                {
+                  "id": "window.model.search.result.name",
+                  "type": "text",
+                  "x": 22,
+                  "y": 36,
+                  "text": "Qwen/Qwen3.8-VL-2B-Instruct-GGUF",
+                  "font": "ui",
+                  "font_size": 18,
+                  "color": "#f4f4f6"
+                },
+                {
+                  "id": "window.model.search.result.details",
+                  "type": "text",
+                  "x": 22,
+                  "y": 68,
+                  "text": "Last modified 377 days ago  \u00b7  GGUF  \u00b7  2B vision-language model",
+                  "font": "ui",
+                  "font_size": 14,
+                  "color": "#aeb4c2"
+                },
+                {
+                  "id": "window.model.search.selected",
+                  "type": "text",
+                  "x": 22,
+                  "y": 96,
+                  "text": "\u2713 Selected",
+                  "font": "ui",
+                  "font_size": 14,
+                  "color": "#a9e7c2",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "id": "window.model.search.load",
+              "type": "group",
+              "x": 655,
+              "y": 452,
+              "visible": false,
+              "children": [
+                {
+                  "id": "window.model.search.load.bg",
+                  "type": "rect",
+                  "width": 190,
+                  "height": 54,
+                  "radius": 8,
+                  "fill": "#4b8cdd"
+                },
+                {
+                  "id": "window.model.search.load.label",
+                  "type": "text",
+                  "x": 34,
+                  "y": 35,
+                  "text": "Load model",
+                  "font": "ui",
+                  "font_size": 16,
+                  "color": "#ffffff"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "window.model.settings.modal",
+          "type": "group",
+          "x": 520,
+          "y": 245,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.settings.modal.bg",
+              "type": "rect",
+              "width": 900,
+              "height": 550,
+              "radius": 12,
+              "fill": "#202329",
+              "stroke": "#626875",
+              "stroke_width": 2
+            },
+            {
+              "id": "window.model.settings.heading",
+              "type": "text",
+              "x": 34,
+              "y": 52,
+              "text": "Settings",
+              "font": "ui",
+              "font_size": 25,
+              "color": "#f4f4f6"
+            },
+            {
+              "id": "window.model.settings.section",
+              "type": "text",
+              "x": 38,
+              "y": 108,
+              "text": "Developer",
+              "font": "ui",
+              "font_size": 17,
+              "color": "#aeb4c2"
+            },
+            {
+              "id": "window.model.settings.developer.toggle.bg",
+              "type": "rect",
+              "x": 36,
+              "y": 136,
+              "width": 828,
+              "height": 72,
+              "radius": 8,
+              "fill": "#2c3038",
+              "stroke": "#4a4f5b"
+            },
+            {
+              "id": "window.model.settings.developer.toggle",
+              "type": "text",
+              "x": 58,
+              "y": 180,
+              "text": "Developer mode is off \u2014 Enable",
+              "font": "ui",
+              "font_size": 17,
+              "color": "#f4f4f6"
+            }
+          ]
+        },
+        {
+          "id": "window.model.loading.modal",
+          "type": "group",
+          "x": 630,
+          "y": 350,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.loading.modal.bg",
+              "type": "rect",
+              "width": 660,
+              "height": 320,
+              "radius": 12,
+              "fill": "#202329",
+              "stroke": "#626875",
+              "stroke_width": 2
+            },
+            {
+              "id": "window.model.loading.heading",
+              "type": "text",
+              "x": 34,
+              "y": 55,
+              "text": "Loading model",
+              "font": "ui",
+              "font_size": 25,
+              "color": "#f4f4f6"
+            },
+            {
+              "id": "window.model.loading.status",
+              "type": "text",
+              "x": 34,
+              "y": 110,
+              "text": "Preparing model\u2026",
+              "font": "ui",
+              "font_size": 17,
+              "color": "#b9c1cf"
+            },
+            {
+              "id": "window.model.loading.progress.bg",
+              "type": "rect",
+              "x": 34,
+              "y": 148,
+              "width": 592,
+              "height": 16,
+              "radius": 8,
+              "fill": "#101216"
+            },
+            {
+              "id": "window.model.loading.progress",
+              "type": "rect",
+              "x": 34,
+              "y": 148,
+              "width": 8,
+              "height": 16,
+              "radius": 8,
+              "fill": "#66a6f2"
+            }
+          ]
+        },
+        {
+          "id": "window.model.nav.developer",
+          "type": "text",
+          "x": 278,
+          "y": 378,
+          "text": "\u2301 Developer",
+          "font": "ui",
+          "font_size": 14,
+          "color": "#aeb4c2",
+          "visible": false
+        },
+        {
+          "id": "window.model.developer.badge",
+          "type": "text",
+          "x": 1260,
+          "y": 207,
+          "text": "DEVELOPER MODE",
+          "font": "ui",
+          "font_size": 13,
+          "color": "#a9e7c2",
+          "visible": false
+        },
+        {
+          "id": "window.model.server.start",
+          "type": "group",
+          "x": 1335,
+          "y": 485,
+          "visible": false,
+          "children": [
+            {
+              "id": "window.model.server.start.bg",
+              "type": "rect",
+              "width": 250,
+              "height": 58,
+              "radius": 8,
+              "fill": "#4b8cdd"
+            },
+            {
+              "id": "window.model.server.start.label",
+              "type": "text",
+              "x": 18,
+              "y": 36,
+              "text": "\u25b6  Start Server",
+              "font": "ui",
+              "font_size": 16,
+              "color": "#ffffff"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -63,3 +63,46 @@ When documenting or implementing the charting migration:
    capabilities without claiming unimplemented compatibility.
 4. Update requirements and public API documentation together with behaviour
    tests when a capability is implemented. Distinguish planned API from shipped API.
+
+## Public gallery maintenance
+
+For chart types, chart modes, skins, palettes, or website changes, follow
+`docs/requirements/example-gallery.md` (GALLERY-01–GALLERY-07):
+
+1. Inventory supported models, modes and skins before changing coverage.
+2. Add deterministic examples in `examples/site_gallery.py` in the same change
+   as each new chart kind, materially distinct mode, named palette or skin.
+3. Place each example on its family page; include a representative rendered
+   example and family link on the homepage. Keep public copy and sample labels
+   independent of downstream project names.
+4. Use identical data for skin comparisons, real library rendering and pyiv
+   Config hooks. Keep generated files under `build/site/`.
+5. Extend coverage checks in `tests/test_site_gallery.py`; run
+   `./run_checks.sh` and `python scripts/build_site.py`. Inspect rendered examples
+   for clipped labels, unreadable contrast and incorrect scales.
+6. Check navigation, descriptive alt text, full-size SVG links and source access.
+
+This gallery procedure's isolated before/after/no-skill evaluation is unverified;
+repository checks establish example coverage, not agent-skill efficacy.
+
+## Public API and doctests
+
+Follow `docs/requirements/public-api.md` (API-01–API-07) when changing public
+chart APIs or their documentation:
+
+1. Keep the recommended surface in `docs/reference/public-api.md` explicit.
+   Preserve existing exports; use `render()` for beginner examples and explain
+   Config/service hooks separately.
+2. Write docstrings alongside definitions: parameters/defaults, units and input
+   shapes, return types, validation errors and important limits. Include a
+   complete rendering doctest for each chart constructor/helper.
+3. Add a self-contained `.rst` recipe under `docs/reference/charts/` for every
+   gallery entry. Include installation, imports/data, rendering, saving under
+   `build/`, format selection and common errors. Do not assume prior page state.
+4. Generate reference pages from docstrings and recipe pages/previews from the
+   tested recipe itself. Update `scripts/api_documents.py`'s API index when the
+   recommended public surface grows.
+5. Run `./run_checks.sh`: it discovers package doctests and every recipe, checks
+   documentation coverage, and validates generated local links. Inspect the
+   chart result as well as test outcomes. Do not claim isolated skill efficacy
+   from these repository checks.

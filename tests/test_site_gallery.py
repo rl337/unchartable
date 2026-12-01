@@ -1,0 +1,75 @@
+"""Public gallery coverage and real rendered asset/link checks."""
+import importlib.util
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+import runpy
+import unittest
+import xml.etree.ElementTree as ET
+from unchartable import ChartKind, ConnectionStyle
+from unchartable.widget_skin import NAMED_PALETTES as PALETTES
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'examples'))
+from site_gallery import examples
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.targets = []
+        self.alts = []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'a':
+            self.targets.append(attrs.get('href', ''))
+        if tag == 'img':
+            self.targets.append(attrs.get('src', ''))
+            self.alts.append(attrs.get('alt', ''))
+
+
+class GalleryTests(unittest.TestCase):
+    def test_supported_kinds_and_skins_have_examples(self):
+        entries = tuple(examples())
+        slugs = {e.slug for e in entries}
+        expected = {kind.value for kind in ChartKind}
+        expected |= {f'skin-{name}' for name in PALETTES}
+        expected |= {f'line-{style.value}' for style in ConnectionStyle}
+        expected |= {'pie', 'doughnut', 'rings', 'heatmap', 'density', 'waveform',
+                     'spectrum', 'panels', 'meter', 'directed', 'schematic',
+                     'skin-neutral', 'skin-aqua', 'connection-arrows',
+                     'connection-fuse', 'connection-cable'}
+        self.assertFalse(expected - slugs, expected - slugs)
+        self.assertEqual(len(slugs), len(entries))
+
+    def test_build_renders_examples_and_links_resolve(self):
+        spec = importlib.util.spec_from_file_location('gallery_builder', ROOT / 'scripts/build_site.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        stale = ROOT / 'build/site/obsolete-release-page.html'
+        stale.parent.mkdir(parents=True, exist_ok=True)
+        stale.write_text('Obsolete generated page')
+        builder.main()
+        self.assertFalse(stale.exists())
+        output = ROOT / 'build/site'
+        for example in examples():
+            self.assertTrue((output / f'example-{example.slug}.html').is_file())
+            self.assertTrue((output / 'recipes' / f'{example.slug}.py').is_file())
+            runpy.run_path(str(output / 'recipes' / f'{example.slug}.py'), run_name='__main__')
+            self.assertEqual((output / 'assets' / f'recipe-{example.slug}.svg').read_bytes(),
+                             (ROOT / 'build/examples' / f'{example.slug}.svg').read_bytes())
+            svg = ET.parse(output / 'assets' / f'{example.slug}.svg').getroot()
+            self.assertTrue(svg.tag.endswith('svg'))
+            self.assertGreater(len(list(svg.iter())), 10)
+        for html_path in output.glob('*.html'):
+            text = html_path.read_text()
+            parser = Links()
+            parser.feed(text)
+            if not html_path.name.startswith('api'):
+                self.assertTrue(parser.alts, html_path.name)
+            self.assertTrue(all(parser.alts))
+            for target in parser.targets:
+                if not target.startswith(('https:', '#')):
+                    self.assertTrue((output / target.split('#')[0]).is_file(), target)
+            for forbidden in ('submediant', 'neostudio', 'socials'):
+                self.assertNotIn(forbidden, text.lower())

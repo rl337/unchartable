@@ -1,0 +1,33 @@
+{
+  "submediant": {
+    "head": "0068dc66c356ccad7df7e1c055a1adfa5712d83e",
+    "files": {
+      "studios/session-ensemble.equipment.json": "58dface70ccf5168a3bd3d7a17ea1f5836fcd5fadfb6928c72ff4f72a7633c7b"
+    }
+  },
+  "socials": {
+    "head": "271bd65053783cafef0f996328f260079a8f1b82",
+    "files": {
+      "tools/studio/assets/core.mjs": "603f97c66e9c63adc6d94782cdf41af2626720f88ebc68467cfc8c97db513cd7",
+      "tools/studio/assets/panels.mjs": "0c5a2cdd635308ea1faf3a9f6cd9fa8ab52d9347edd5235763efff1d2e4358b6",
+      "tools/studio/assets/skins.css": "081a9e57b9b092c0a934f9ff27a04a56218bf7960c503d0108dd862c3373c519"
+    }
+  },
+  "neostudio": {
+    "head": "681b5f839886cae1b9872aa2dcecfcfe2567d265",
+    "files": {
+      "packages/media_pipeline/src/neostudio_pipeline/screen_capture/simulator_config/linux-terminal/desktop.yaml": "934a06283e1b581d08e2250d907c2e1cdcd1184080dd8e09c3299dbff9f1c22f",
+      "packages/media_pipeline/src/neostudio_pipeline/screen_capture/simulator_config/linux-terminal/applications/terminal.yaml": "18fa2e3efc57aad8052087c8d8541db3af20da6e7239eb1f3ead860425ae8f90",
+      "packages/media_pipeline/src/neostudio_pipeline/screen_capture/simulator_config/mock/desktop.yaml": "a7746d7e094f8f09c2a1820f2312b3f5d4c38587e7d842225101fddccdcc5a57",
+      "packages/media_pipeline/src/neostudio_pipeline/screen_capture/simulator_config/mock/applications/vscode.yaml": "f71b450776a1891f36c3e046c5485f9fd2dd275cf5cf77d5df330a3ff2da3c23",
+      "packages/media_pipeline/src/neostudio_pipeline/screen_capture/simulator_config/mock/applications/lm-studio.yaml": "7eca0f5b8789585675352e40f85392af621148330ceedefa8c88c19e3587ff69"
+    }
+  },
+  "notes": [
+    "Source hashes reflect working trees, including uncommitted source changes.",
+    "Submediant fixture is an exposed object projection from EquipmentStudioDefinition.load.",
+    "NeoStudio fixtures concatenate desktop and application nodes, without events, fonts or media.",
+    "Socials panel fixture is synthetic and tests the inspected schema with non-midpoint samples and null masks.",
+    "Fixtures captured 2026-12-01. Consumers remain unchanged."
+  ]
+}

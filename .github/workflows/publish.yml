@@ -1,0 +1,123 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Registry (PyPI promotes an existing successful TestPyPI run)
+        type: choice
+        required: true
+        default: testpypi
+        options: [testpypi, pypi]
+      test_run_id:
+        description: Successful TestPyPI workflow run ID (required for PyPI)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: inputs.target == 'testpypi'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/release_manifest.py tag
+      - run: python -m pip install -e '.[dev]' twine
+      - run: python scripts/run_checks.py
+      - run: python -m build --outdir build/release/dist
+      - run: python -m twine check --strict build/release/dist/*
+      - run: python scripts/check_distribution.py --dist build/release/dist
+      - run: python scripts/release_manifest.py create
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: build/release/
+          if-no-files-found: error
+          retention-days: 30
+
+  testpypi:
+    if: inputs.target == 'testpypi'
+    needs: candidate
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          path: build/release/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: build/release/dist/
+          repository-url: https://test.pypi.org/legacy/
+
+  promote:
+    if: inputs.target == 'pypi'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/release_manifest.py tag
+      - name: Verify successful TestPyPI run from this exact commit
+        uses: actions/github-script@v7
+        env:
+          TEST_RUN_ID: ${{ inputs.test_run_id }}
+        with:
+          script: |
+            const id = process.env.TEST_RUN_ID;
+            if (!/^[1-9][0-9]*$/.test(id)) throw new Error('Supply a TestPyPI run ID');
+            const args = {...context.repo, run_id: Number(id)};
+            const {data: run} = await github.rest.actions.getWorkflowRun(args);
+            const repo = `${context.repo.owner}/${context.repo.repo}`;
+            if (run.conclusion !== 'success' || run.event !== 'workflow_dispatch' ||
+                run.path !== '.github/workflows/publish.yml' ||
+                run.head_sha !== context.sha || run.head_repository.full_name !== repo) {
+              throw new Error('Run must be a successful Publish workflow for this exact commit');
+            }
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, args);
+            if (!jobs.some(job => job.name === 'testpypi' && job.conclusion === 'success')) {
+              throw new Error('Run did not successfully publish to TestPyPI');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          path: build/release/
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.test_run_id }}
+      - run: python scripts/release_manifest.py verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-release
+          path: build/release/dist/
+          if-no-files-found: error
+
+  pypi:
+    if: inputs.target == 'pypi'
+    needs: promote
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-release
+          path: build/release/dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: build/release/dist/

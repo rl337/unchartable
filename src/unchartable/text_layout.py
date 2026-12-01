@@ -41,6 +41,26 @@ class TextLayout:
         if not text:
             return TextRun(0, 0, ())
         font, shaped_font, upem = self._face(str(font_path or self.fonts.path(family)))
+        if font_path is None and any(ord(char) not in font.getBestCmap() for char in text):
+            paths = (self.fonts.path(family), *self.fonts.fallback_paths(family))
+            faces = [(str(path), self._face(str(path))[0].getBestCmap()) for path in paths]
+            runs = []
+            for char in text:
+                path = next((path for path, cmap in faces if ord(char) in cmap), None)
+                if path is None:
+                    raise ValueError(f'Text contains an unsupported character: U+{ord(char):04X}')
+                if runs and runs[-1][0] == path:
+                    runs[-1] = (path, runs[-1][1]+char)
+                else:
+                    runs.append((path, char))
+            recording = RecordingPen(); x = 0; top = 0
+            for path, value in runs:
+                run = self.shape(value, size, family, font_path=path)
+                # Preserve a common baseline across fonts rather than aligning tops.
+                run.draw(recording, x, run.top)
+                top = min(top, run.top)
+                x += run.width
+            return TextRun(x, top, tuple(recording.value))
         buffer = hb.Buffer()
         buffer.add_str(text)
         buffer.guess_segment_properties()

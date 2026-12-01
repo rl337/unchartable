@@ -46,6 +46,8 @@ class PillowRenderer(Renderer):
                     layer = Image.new('RGBA', image.size)
                     gx, gy = ox+n.x, oy+n.y
                     paint(layer, n.children, gx, gy)
+                    if n.opacity != 1:
+                        layer.putalpha(layer.getchannel('A').point(lambda value: round(value*n.opacity)))
                     if n.clip is not None:
                         x, y, w, h = n.clip
                         mask = Image.new('L', image.size)

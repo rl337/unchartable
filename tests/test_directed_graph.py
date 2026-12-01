@@ -87,6 +87,27 @@ class DirectedGraphTests(unittest.TestCase):
         self.assertEqual(next(n for n in graph.nodes if n.id=='osc').reference,'instrument/osc')
         with self.assertRaises(ValueError):component_graph(component,symbols={'fake':'generator-sine'})
 
+    def test_studio_projection_preserves_acoustic_and_electrical_routes(self):
+        endpoint=lambda device,port:Record(device=device,port=port)
+        port=lambda id,direction,summing=False:Record(id=id,direction=direction,kind='audio',summing=summing)
+        source=Record(id='cello',label='Cello',KIND='cello',component=Record(ports=(port('out','out'),)))
+        arrival=Record(id='near',source=endpoint('cello','out'))
+        microphone=Record(id='mic',label='Close mic',KIND='microphone',arrivals=(arrival,),
+                          component=Record(ports=(port('near','in'),port('out','out'))))
+        mixer=Record(id='mix',label='Console',KIND='stereo-mixer',component=Record(ports=(port('in','in'),port('out','out'))))
+        acoustic=Record(source=endpoint('cello','out'),target=endpoint('mic','near'))
+        cable=Record(source=endpoint('mic','out'),target=endpoint('mix','in'))
+        studio=Record(id='session',devices=(source,microphone,mixer),routing=(acoustic,cable))
+        # The adapter asks the target component for the declared input type.
+        microphone.component.port=lambda id:next(p for p in microphone.component.ports if p.id==id)
+        mixer.component.port=lambda id:next(p for p in mixer.component.ports if p.id==id)
+        graph=studio_graph(studio)
+        self.assertEqual(tuple(e.style for e in graph.edges),(ConnectionStyle.ACOUSTIC,ConnectionStyle.ELECTRICAL))
+        self.assertEqual(tuple(n.symbol for n in graph.nodes),('instrument-bowed-strings','recording-mic','processor-mixer'))
+        self.assertEqual(graph.nodes[0].reference,'session/cello')
+        self.assertTrue(create_chart_service().renderer.render(get_injector(ChartConfig).inject(FigureService).graphs.build(graph,1000,500)).data)
+        with self.assertRaises(ValueError):studio_graph(studio,symbols={'missing':'recording-mic'})
+
     def test_route_avoids_unconnected_obstacle(self):
         graph=fixture()
         graph=replace(graph,nodes=(replace(graph.nodes[0],position=(40,80)),

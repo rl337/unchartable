@@ -6,6 +6,24 @@ from .schematic_style import SchematicStyle
 
 
 class SchematicSymbols:
+    """Catalogue of bundled vector symbols for schematic GraphNode objects.
+
+    Construct with no arguments. ids returns canonical symbol names; resolve(name)
+    accepts a canonical name or a bundled alias and returns the canonical name.
+    Unknown names raise ValueError. To show a generic abstraction use a node with
+    symbol=None rather than inventing an unknown ID.
+
+    geometry(name, color=None, *, style=None) returns local scene primitives.
+    Specify either a six-digit hex foreground colour or a SchematicStyle, not both.
+    Normally GraphLayout handles symbol geometry when you set GraphNode.symbol.
+
+    >>> from unchartable import SchematicSymbols
+    >>> symbols = SchematicSymbols()
+    >>> 'generator-sine' in symbols.ids
+    True
+    >>> bool(symbols.geometry('generator-sine'))
+    True
+    """
     def __init__(self):
         catalogue=json.loads(files('unchartable').joinpath('data/schematic/symbols.json').read_text())
         self._symbols={s['id']:s for s in catalogue['symbols']}

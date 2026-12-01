@@ -18,6 +18,22 @@ def coordinate(value):
 
 @dataclass(frozen=True)
 class Scale:
+    """Numeric or UTC date coordinate transformation and domain policy.
+
+    Parameters
+    ----------
+    kind : str, default 'linear'
+        'linear', 'log' (base 10), or 'date'. Log observations must be positive.
+    domain : (number | date | datetime, number | date | datetime) or None
+        Explicit finite increasing bounds; None infers bounds from observations.
+        Naive datetimes and dates are interpreted as UTC.
+    reverse : bool, default False
+        Reverse coordinate direction without changing the domain ordering.
+
+    >>> from unchartable import Scale
+    >>> Scale('log').fraction(10, (1, 100))
+    0.5
+    """
     kind: str = 'linear'
     domain: tuple | None = None
     reverse: bool = False
@@ -67,6 +83,25 @@ class Scale:
 
 @dataclass(frozen=True)
 class Axis:
+    """Axis scale, label, tick positions and text formatting.
+
+    Parameters
+    ----------
+    scale : Scale
+        Coordinate transform and optional explicit domain.
+    label : str, default ''
+        Single-line axis caption.
+    ticks : sequence[number | date | datetime] or None
+        1–100 explicit ticks; ticks outside the resolved domain are omitted.
+        None generates ticks from the scale.
+    format : str or None
+        Python numeric format specification (for example '.1f') or strftime
+        pattern for dates (for example '%b %d'). None chooses a default.
+
+    >>> from unchartable import Axis
+    >>> Axis(ticks=(0, 1), format='.1f').tick_pairs((0, 1))
+    ((0.0, '0.0'), (1.0, '1.0'))
+    """
     scale: Scale = Scale()
     label: str = ''
     ticks: tuple | None = None
@@ -107,6 +142,21 @@ class Axis:
 
 @dataclass(frozen=True)
 class Annotation:
+    """A single-line callout anchored to chart data coordinates.
+
+    Parameters
+    ----------
+    x, y : number or date-like coordinate
+        Data coordinates. For categorical X, use zero-based category indices.
+    text : str
+        Nonempty single-line caption.
+    max_width : int, default 180
+        Maximum callout text width in scene units, at least 20.
+
+    >>> from unchartable import Annotation
+    >>> Annotation(1, 18, 'Peak').text
+    'Peak'
+    """
     x: float
     y: float
     text: str

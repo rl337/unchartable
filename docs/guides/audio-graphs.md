@@ -125,6 +125,29 @@ checkout to render a cello string voice using its real model classes. This
 example reconstructs the topology from `BowedInstrumentDefinition` and does
 not invoke Submediant DSP or alter its repository.
 
+`studio_graph(studio)` takes a validated Submediant `EquipmentStudioDefinition`
+or `RecordingStudioDefinition`. It projects actual device component ports,
+`studio.routing` (including derived microphone arrivals), and master L/R
+endpoints into a directed schematic. Known device kinds use the original
+instrument/microphone/mixer/room symbols; unknown kinds stay labelled blocks.
+Acoustic arrivals are dotted, cables are solid, and master outputs use bus
+lines. Override glyphs by device ID with `symbols={'mic': 'pattern-cardioid'}`
+and individual route styles with `connection_styles={(source_id, source_port,
+target_id, target_port): ConnectionStyle.BUS}`. Set `acoustic_labels=True` to
+show authored distances when there is room for edge labels.
+
+With both projects installed in one Python environment, render a studio file:
+
+```sh
+python examples/render_submediant_studio.py ../submediant/studios/session-ensemble.equipment.json
+```
+
+The example writes SVG and Pillow PNG under `build/audio-graphs/`. The adapter
+does not infer room membership from a diagram: Submediant owns the validated
+studio, microphone arrivals, polar responses, and audio processing. The current
+graph represents signal paths; spatial room plans and nested component detail
+are separate views to add later.
+
 ## Static audio displays
 
 `LevelMeter(values, labels, peaks=...)` renders 1–32 channel magnitudes in dBFS.
@@ -151,6 +174,82 @@ copied manufacturer art or a claim of IEC/USITT certification. These microphone
 pattern glyphs are symbolic, not calibrated polar-response plots.
 
 ## Skin-controlled symbol strokes
+
+Graph connections default to a 3-pixel stroke. Their width is independent of
+symbol strokes. In `schematic_style()`, use `SchematicStyle(edge_width=3,
+edge_outline='#142b50', edge_outline_width=1)` for a one-pixel outline on each
+side of the line and arrowhead. `edge_outline=None` disables it. Dashed styles,
+paired recorded-value rails, and legend samples keep the same treatment in SVG
+and Pillow. Routing clearance accounts for the outline width.
+Run `python examples/render_arrow_styles.py` for a visual comparison.
+Connection skins round routed corners with quadratic Bézier curves, limited
+to 18 pixels and half the adjacent segment lengths. Solid strokes and fuse
+cords use actual vector curves; dashed patterns and fuse decoration positions
+use shared curve sampling. The burn boundary splits the curve, so the flame
+and charred section follow the rounded route in both renderers.
+
+## Playful connection skins
+
+Fuse and cable colours inherit from `WidgetSkin.schematic_style()` by default.
+Its accent, foreground, and background derive a `ConnectionPalette` for the
+cord, char, flame, core, cable, outline, metal, highlight, and direction marker.
+Override `SchematicStyle.connection_colors` with a complete palette to art-direct
+a theme. Individual `FuseConnectionSkin` or `QuarterInchCableSkin` colour
+arguments override that palette; `None` means inherit. This includes small
+details such as socket metal and highlights. Run
+`python examples/render_connection_palettes.py` for light, dark, and green examples.
+
+Connection appearance can also replace the cord and endpoint geometry entirely.
+Override the pyiv Config hook with a `ConnectionSkin` instance:
+
+```python
+from unchartable import ChartConfig, FuseConnectionSkin
+
+class FuseConfig(ChartConfig):
+    def get_connection_skin(self):
+        return FuseConnectionSkin(progress=0.6)
+```
+
+The fuse has charred cord behind a flame, twisted fresh cord ahead, and a metal
+socket at the destination. `progress` ranges from 0 to 1 along route length,
+including bends; at 1 the flame is extinguished. The setting applies to all
+connections in that render. Callers can render successive progress values for
+animation. Timing, playback and video encoding remain caller responsibilities.
+SVG and Pillow consume the same shapes. Run
+`python examples/render_fuse_connections.py` for the preview and graph example.
+
+Custom skins subclass `ConnectionSkin` and implement `geometry(points, style,
+paint, terminal=True)` plus `clearance(paint)` for routing space. Legend samples
+use `terminal=False`. The fuse retains the dashed/paired style vocabulary, but
+replaces arrowheads with sockets, so use the standard skin when arrow direction
+or UML endpoint notation is essential. Flame decorations can require larger
+gaps in dense diagrams; the layout does not optimize decorative overlap between
+separate edges.
+
+Fuse sockets work with ordinary nodes. For a labelled bomb body, set
+`GraphNode(..., shape=BombNodeShape())` for a circle, or
+`shape=BombNodeShape(rounded_rectangle=True)` for a rounded rectangle. Node
+shape and connection skin are independent. Bomb colours are configurable with
+`fill`, `highlight`, and `text`; labels and ports remain part of the graph.
+Custom `NodeShape` subclasses supply measured dimensions, boundary anchors,
+body geometry, port colour, and symbol placement. Circular bomb ports lie on
+the circumference, while the router clears the entire bounding box.
+Run `python examples/render_bomb_nodes.py` to compare the three destinations.
+
+For audio patch cables, return `QuarterInchCableSkin()` from
+`get_connection_skin()`. It draws a rubber cable along the Bézier route with
+metal quarter-inch-style plugs and strain relief at both ends. A small square
+marks the source; a triangle points toward the target. These symbols express
+the directed graph relationship, not an electrical property of a physical cable.
+The configurable colours are `cable`, `outline`, `highlight`, `metal`, and
+`marker`. Run `python examples/render_audio_cables.py` for SVG and PNG examples.
+Plugged-in ends hide the metal tip and show only the handle and strain relief
+outside the node. Set `source_plugged=False` or `target_plugged=False` on
+`QuarterInchCableSkin` to reveal the corresponding metal tip. These are visual
+states; they do not remove edges from the graph or alter audio execution.
+Routing reserves a longer straight section for the plug before the first bend.
+Custom connection skins can provide `node_overlay(points, style, paint)`,
+`terminal_lead()`, and `port_inset()` for similar fittings.
 
 Override `WidgetSkin.schematic_style()` to return `SchematicStyle`. The default
 inherits the widget skin's ink and its chart background/border colours. Original

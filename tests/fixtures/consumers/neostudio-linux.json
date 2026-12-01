@@ -1,0 +1,101 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "nodes": [
+    {
+      "id": "desktop.background",
+      "type": "rect",
+      "width": 1280,
+      "height": 720,
+      "fill": "#263238"
+    },
+    {
+      "id": "desktop.panel",
+      "type": "rect",
+      "width": 1280,
+      "height": 42,
+      "fill": "#161b20"
+    },
+    {
+      "id": "desktop.panel.title",
+      "type": "text",
+      "x": 22,
+      "y": 27,
+      "text": "Activities      Applications      Workspace 1",
+      "font": "ui",
+      "font_size": 16,
+      "color": "#e6e8ea"
+    },
+    {
+      "id": "desktop.disclosure",
+      "type": "text",
+      "x": 1260,
+      "y": 696,
+      "text": "SIMULATED SCREEN",
+      "align": "right",
+      "font": "ui",
+      "font_size": 13,
+      "color": "#dbe5ef"
+    },
+    {
+      "id": "app.terminal",
+      "type": "group",
+      "x": 150,
+      "y": 105,
+      "children": [
+        {
+          "id": "app.terminal.frame",
+          "type": "rect",
+          "width": 980,
+          "height": 520,
+          "radius": 10,
+          "fill": "#111417",
+          "stroke": "#68717a",
+          "stroke_width": 2
+        },
+        {
+          "id": "app.terminal.titlebar",
+          "type": "rect",
+          "width": 980,
+          "height": 42,
+          "radius": 10,
+          "fill": "#303840"
+        },
+        {
+          "id": "app.terminal.title",
+          "type": "text",
+          "x": 490,
+          "y": 27,
+          "text": "Terminal",
+          "align": "center",
+          "font": "ui",
+          "font_size": 16,
+          "color": "#f0f2f4"
+        },
+        {
+          "id": "app.terminal.prompt",
+          "type": "text",
+          "x": 28,
+          "y": 92,
+          "text": "$ python3 lesson.py",
+          "font": "mono",
+          "font_size": 21,
+          "color": "#c7f0bd"
+        },
+        {
+          "id": "app.terminal.output",
+          "type": "text",
+          "x": 28,
+          "y": 132,
+          "text": "Waiting for the lesson command\u2026",
+          "font": "mono",
+          "font_size": 19,
+          "line_height": 30,
+          "color": "#d9dee3"
+        }
+      ]
+    }
+  ]
+}

@@ -48,6 +48,13 @@ class Group:
     x: float = 0
     y: float = 0
     clip: tuple[float, float, float, float] | None = None
+    opacity: float = 1
+
+    def __post_init__(self):
+        from .chart_model import finite_number
+        finite_number(self.opacity)
+        if not 0 <= self.opacity <= 1:
+            raise ValueError('Group opacity must be from zero to one')
 
 
 @dataclass(frozen=True)
@@ -59,6 +66,24 @@ class Scene:
 
 @dataclass(frozen=True)
 class Skin:
+    """Colour tokens for chart surfaces, labels, grid lines and series.
+
+    Parameters
+    ----------
+    background, text, grid : str
+        Six-digit hex colours. Default is a white canvas with dark labels.
+    colors : nonempty sequence[str]
+        Series/segment palette; colours repeat when data outnumbers the palette.
+        All colours must be six-digit hex strings, not CSS names or alpha values.
+
+    Use ChartConfig.get_skin() for bare Cartesian charts. For consistent charts
+    inside figures, override WidgetSkin.chart_skin() and supply that widget skin
+    via ChartConfig.get_widget_skin(). Data and geometry are unaffected.
+
+    >>> from unchartable import Skin
+    >>> Skin(colors=('#123456',)).colors
+    ('#123456',)
+    """
     background: str = '#ffffff'
     text: str = '#202638'
     grid: str = '#dfe3ec'
@@ -73,7 +98,21 @@ class Skin:
 
 @dataclass(frozen=True)
 class Path:
-    """Absolute M/L/C/Q/Z commands; cubic and quadratic control points in scene units."""
+    """Absolute vector path commands shared by output renderers.
+
+    Parameters and behaviour
+    ------------------------
+    commands begins with M and contains M/L (2 coordinates), C (6), Q (4),
+    and Z (none). Coordinates must be finite. fill/stroke select colours or None;
+    width defaults to 1 and must be positive. Invalid commands raise ValueError.
+    Use PathView to embed paths in a Figure; Path itself is a scene primitive.
+
+    Examples
+    --------
+    >>> from unchartable import Path
+    >>> Path((('M',0,0),('L',10,10)), stroke='#4459b8').width
+    1
+    """
     commands: tuple
     fill: str | None = None
     stroke: str | None = None

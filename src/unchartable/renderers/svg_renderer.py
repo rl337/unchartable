@@ -19,6 +19,8 @@ class SVGRenderer(Renderer):
             for n in nodes:
                 if isinstance(n, Group):
                     group = SubElement(parent, 'g', transform=f'translate({n.x} {n.y})')
+                    if n.opacity != 1:
+                        group.set('opacity', str(n.opacity))
                     if n.clip is not None:
                         clip_id = f'clip-{len(list(root.iter()))}'
                         definition = SubElement(root, 'defs')

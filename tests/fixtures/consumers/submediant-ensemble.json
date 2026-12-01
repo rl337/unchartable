@@ -1,0 +1,809 @@
+{
+  "id": "session-ensemble-recording",
+  "devices": [
+    {
+      "id": "rhythm",
+      "label": "Rhythm / simple six-string",
+      "KIND": "simple-electric-guitar",
+      "component": {
+        "ports": [
+          {
+            "id": "notes",
+            "direction": "in",
+            "kind": "musical",
+            "summing": false
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead",
+      "label": "Lead / physical Cedar",
+      "KIND": "cedar-electric-guitar",
+      "component": {
+        "ports": [
+          {
+            "id": "notes",
+            "direction": "in",
+            "kind": "musical",
+            "summing": false
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "dry",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "sympathetic",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "string-1",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "string-2",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "string-3",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "string-4",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "string-5",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "string-6",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "Four-string / white resin",
+      "KIND": "solid-wood-bass",
+      "component": {
+        "ports": [
+          {
+            "id": "notes",
+            "direction": "in",
+            "kind": "musical",
+            "summing": false
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "drums",
+      "label": "Rock session kit",
+      "KIND": "rock-drum-kit",
+      "component": {
+        "ports": [
+          {
+            "id": "notes",
+            "direction": "in",
+            "kind": "musical",
+            "summing": false
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "kick",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "snare",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "high-tom",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "low-tom",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "floor-tom",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "hi-hat",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "crash",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "ride",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "rhythm-amp",
+      "label": "Rhythm amplifier",
+      "KIND": "guitar-amp",
+      "component": {
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead-amp",
+      "label": "Lead amplifier",
+      "KIND": "guitar-amp",
+      "component": {
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "bass-amp",
+      "label": "Bass amplifier",
+      "KIND": "bass-amp",
+      "component": {
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "rhythm-mic",
+      "label": "Rhythm speaker microphone",
+      "KIND": "microphone",
+      "component": {
+        "ports": [
+          {
+            "id": "rhythm-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "lead-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "bass-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "drums",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      },
+      "arrivals": [
+        {
+          "id": "rhythm-amp",
+          "source": {
+            "device": "rhythm-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "lead-amp",
+          "source": {
+            "device": "lead-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "bass-amp",
+          "source": {
+            "device": "bass-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "drums",
+          "source": {
+            "device": "drums",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lead-mic",
+      "label": "Lead speaker microphone",
+      "KIND": "microphone",
+      "component": {
+        "ports": [
+          {
+            "id": "rhythm-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "lead-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "bass-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "drums",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      },
+      "arrivals": [
+        {
+          "id": "rhythm-amp",
+          "source": {
+            "device": "rhythm-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "lead-amp",
+          "source": {
+            "device": "lead-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "bass-amp",
+          "source": {
+            "device": "bass-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "drums",
+          "source": {
+            "device": "drums",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bass-mic",
+      "label": "Bass speaker microphone",
+      "KIND": "microphone",
+      "component": {
+        "ports": [
+          {
+            "id": "rhythm-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "lead-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "bass-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "drums",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      },
+      "arrivals": [
+        {
+          "id": "rhythm-amp",
+          "source": {
+            "device": "rhythm-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "lead-amp",
+          "source": {
+            "device": "lead-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "bass-amp",
+          "source": {
+            "device": "bass-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "drums",
+          "source": {
+            "device": "drums",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drums-mic",
+      "label": "One microphone / whole drum kit",
+      "KIND": "microphone",
+      "component": {
+        "ports": [
+          {
+            "id": "rhythm-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "lead-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "bass-amp",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "drums",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "out",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      },
+      "arrivals": [
+        {
+          "id": "rhythm-amp",
+          "source": {
+            "device": "rhythm-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "lead-amp",
+          "source": {
+            "device": "lead-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "bass-amp",
+          "source": {
+            "device": "bass-amp",
+            "port": "out"
+          }
+        },
+        {
+          "id": "drums",
+          "source": {
+            "device": "drums",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "label": "Stereo recording console",
+      "KIND": "stereo-mixer",
+      "component": {
+        "ports": [
+          {
+            "id": "rhythm",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "lead",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "bass",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "drums",
+            "direction": "in",
+            "kind": "audio",
+            "summing": true
+          },
+          {
+            "id": "left",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          },
+          {
+            "id": "right",
+            "direction": "out",
+            "kind": "audio",
+            "summing": false
+          }
+        ]
+      }
+    }
+  ],
+  "routing": [
+    {
+      "source": {
+        "device": "rhythm",
+        "port": "out"
+      },
+      "target": {
+        "device": "rhythm-amp",
+        "port": "in"
+      }
+    },
+    {
+      "source": {
+        "device": "lead",
+        "port": "out"
+      },
+      "target": {
+        "device": "lead-amp",
+        "port": "in"
+      }
+    },
+    {
+      "source": {
+        "device": "bass",
+        "port": "out"
+      },
+      "target": {
+        "device": "bass-amp",
+        "port": "in"
+      }
+    },
+    {
+      "source": {
+        "device": "rhythm-mic",
+        "port": "out"
+      },
+      "target": {
+        "device": "mix",
+        "port": "rhythm"
+      }
+    },
+    {
+      "source": {
+        "device": "lead-mic",
+        "port": "out"
+      },
+      "target": {
+        "device": "mix",
+        "port": "lead"
+      }
+    },
+    {
+      "source": {
+        "device": "bass-mic",
+        "port": "out"
+      },
+      "target": {
+        "device": "mix",
+        "port": "bass"
+      }
+    },
+    {
+      "source": {
+        "device": "drums-mic",
+        "port": "out"
+      },
+      "target": {
+        "device": "mix",
+        "port": "drums"
+      }
+    },
+    {
+      "source": {
+        "device": "rhythm-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "rhythm-mic",
+        "port": "rhythm-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "lead-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "rhythm-mic",
+        "port": "lead-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "bass-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "rhythm-mic",
+        "port": "bass-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "drums",
+        "port": "out"
+      },
+      "target": {
+        "device": "rhythm-mic",
+        "port": "drums"
+      }
+    },
+    {
+      "source": {
+        "device": "rhythm-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "lead-mic",
+        "port": "rhythm-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "lead-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "lead-mic",
+        "port": "lead-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "bass-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "lead-mic",
+        "port": "bass-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "drums",
+        "port": "out"
+      },
+      "target": {
+        "device": "lead-mic",
+        "port": "drums"
+      }
+    },
+    {
+      "source": {
+        "device": "rhythm-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "bass-mic",
+        "port": "rhythm-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "lead-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "bass-mic",
+        "port": "lead-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "bass-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "bass-mic",
+        "port": "bass-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "drums",
+        "port": "out"
+      },
+      "target": {
+        "device": "bass-mic",
+        "port": "drums"
+      }
+    },
+    {
+      "source": {
+        "device": "rhythm-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "drums-mic",
+        "port": "rhythm-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "lead-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "drums-mic",
+        "port": "lead-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "bass-amp",
+        "port": "out"
+      },
+      "target": {
+        "device": "drums-mic",
+        "port": "bass-amp"
+      }
+    },
+    {
+      "source": {
+        "device": "drums",
+        "port": "out"
+      },
+      "target": {
+        "device": "drums-mic",
+        "port": "drums"
+      }
+    }
+  ],
+  "master": {
+    "device": "mix",
+    "port": "left"
+  },
+  "master_right": {
+    "device": "mix",
+    "port": "right"
+  }
+}
