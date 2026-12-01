@@ -75,6 +75,43 @@ class Window:
 
 
 @dataclass(frozen=True)
+class PlacedWindow:
+    window: Window
+    x: int
+    y: int
+    width: int
+    height: int
+
+    def __post_init__(self):
+        if any(type(v) is not int for v in (self.x, self.y, self.width, self.height)) or self.x < 0 or self.y < 0 or self.width < 220 or self.height < 100:
+            raise ValueError('Placed windows require nonnegative integer positions and usable dimensions')
+
+
+@dataclass(frozen=True)
+class Desktop:
+    """Static desktop composition; tuple order is back to front."""
+    windows: tuple[PlacedWindow, ...]
+    menu_title: str = 'Applications'
+
+    def __post_init__(self):
+        object.__setattr__(self, 'windows', tuple(self.windows))
+        label(self.menu_title)
+
+    def arrange(self, context, width, height):
+        skin = context.skin
+        if width < 240 or height < 140 or context.renderer.measure_text(self.menu_title, 14) > width-24:
+            raise ValueError('Desktop viewport or menu title does not fit')
+        items = [Rectangle(0, 0, width, height, skin.accent), Rectangle(0, 0, width, 30, skin.surface),
+                 Text(12, 7, self.menu_title, skin.ink, 14)]
+        for placed in self.windows:
+            if placed.x + placed.width > width or placed.y < 30 or placed.y + placed.height > height:
+                raise ValueError('Window lies outside the desktop viewport or overlaps the menu bar')
+            items.append(Group(placed.window.arrange(context, placed.width, placed.height),
+                               placed.x, placed.y, (0, 0, placed.width, placed.height)))
+        return tuple(items)
+
+
+@dataclass(frozen=True)
 class Column:
     children: tuple[Component, ...]
     weights: tuple[float, ...] = ()

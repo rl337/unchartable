@@ -61,7 +61,7 @@ wrapped annotations, aligned vertical panels, heatmaps, grids, measured columns,
 PNG images, general vector paths and styled text spans. Secondary axes, annotation
 collision avoidance and general layout constraint solving remain future work.
 
-OS-widget backlog: desktop/menu/toolbar/text-field/scrollbar/cursor widgets and richer button states,
+OS-widget backlog: toolbar/text-field/scrollbar/cursor widgets and richer button states,
 followed by modern macOS and Windows styles, iOS 17-inspired and Android 14 /
 Pixel-inspired shells, then GNOME. Further retro styles: System 7, Platinum,
 Snow Leopard, classic Windows, Motif and Workbench. These are planned styles,
@@ -80,3 +80,9 @@ fails explicitly if a word or the complete block cannot fit. This initial text
 block accepts one plain-text paragraph and normalizes inter-word whitespace.
 `Button(text, enabled=True)` renders declarative enabled/disabled state through
 `WidgetSkin.button()`. Buttons have no event loop or click handlers.
+
+`Desktop(windows, menu_title=...)` places `PlacedWindow(window, x, y, width,
+height)` objects over a skin-coloured desktop and a static menu bar. Coordinates
+are local to the desktop viewport; windows must fit and stay below the bar.
+Tuple order is paint order, back to front. It does not simulate window focus,
+dragging, or application menus. See `examples/render_audio_display.py`.

@@ -36,11 +36,13 @@ See [the usage guide](docs/guides/chart-workbench.md) for runnable recipes and l
 Explicit ports, obstacle-aware directed routing, six monochrome connection styles,
 and 53 original Submediant schematic symbols work in SVG and PNG.
 Run `python examples/render_audio_graphs.py` for recording/synthesis examples.
+Run `python examples/render_audio_display.py` for a chart and stereo level meter
+inside a desktop mockup in both SVG and PNG.
 See [audio graphs and the Submediant adapter](docs/guides/audio-graphs.md).
 
 ## Static chart windows
 
-Compose charts with `Figure`, `Window`, `Column`, and `TerminalView`. Neutral and
+Compose charts with `Figure`, `Window`, `Desktop`, `Column`, and `TerminalView`. Neutral and
 Aqua-inspired skins render through SVG or transparent Pillow PNG.
 Run `python examples/render_windows.py` for the gallery.
 See [static widgets](docs/architecture/static-widgets.md) for usage and limits.
@@ -64,6 +66,8 @@ Path('comparison.png').write_bytes(
 
 For a generated gallery: `python examples/render_gallery.py` writes into `build/`.
 Build distributions with `python -m build --outdir build/dist`.
+Before a public PyPI upload, choose and add a license and review the package
+metadata; a successful local build does not establish publishing rights.
 
 - [Architecture and extension hooks](docs/architecture/charting-library.md)
 - [Socials migration status and limitations](docs/architecture/socials-migration.md)

@@ -12,8 +12,8 @@ from .widget_skin import WidgetSkin, AquaSkin
 
 __all__ += ['Figure', 'Window', 'ChartView', 'TerminalView', 'Column', 'Component', 'FigureService', 'WidgetSkin', 'AquaSkin']
 
-from .components import Row, TextBlock, Button
-__all__ += ['Row', 'TextBlock', 'Button']
+from .components import Row, TextBlock, Button, Desktop, PlacedWindow
+__all__ += ['Row', 'TextBlock', 'Button', 'Desktop', 'PlacedWindow']
 
 from .chart_axes import Axis, Scale, Annotation
 from .scientific_charts import PanelChart, Heatmap, ColorScale, waveform, spectrum, density
@@ -34,3 +34,5 @@ __all__ += ['component_graph']
 
 from .schematic_style import SchematicStyle
 __all__ += ['SchematicStyle']
+from .audio_displays import LevelMeter, dbfs
+__all__ += ['LevelMeter', 'dbfs']

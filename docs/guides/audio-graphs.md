@@ -120,6 +120,20 @@ package initializer. The ordinary full application import was unavailable in
 Unchartable's environment because NumPy is not installed. Integration into
 Submediant's existing production renderer has not been performed.
 
+Run `python examples/render_submediant_component.py` with a sibling Submediant
+checkout to render a cello string voice using its real model classes. This
+example reconstructs the topology from `BowedInstrumentDefinition` and does
+not invoke Submediant DSP or alter its repository.
+
+## Static audio displays
+
+`LevelMeter(values, labels, peaks=...)` renders 1–32 channel magnitudes in dBFS.
+Call `dbfs(linear_magnitude)` to convert a nonnegative linear magnitude; zero
+maps to the configured floor. Values are observations supplied by the caller:
+the meter does not capture audio or infer peaks. Both renderers consume the same
+meter scene. Run `python examples/render_audio_display.py` for an SVG and PNG
+desktop mockup with a chart and stereo meter.
+
 ## Symbol provenance and packaging
 
 The 53 glyphs and aliases were normalized from the user's original
