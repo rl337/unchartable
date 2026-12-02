@@ -33,13 +33,48 @@ class PillowRenderer(Renderer):
         return self.text_layout.shape(text, size, family, font_path=self.options.font_path).width
 
     def render(self, scene: Scene) -> RenderedChart:
+        image = self.render_rgba(scene)
+        stream = BytesIO()
+        image.save(stream, format='PNG')
+        return RenderedChart(stream.getvalue(), 'image/png')
+
+    def render_rgba(self, scene: Scene):
+        """Return a new caller-owned Pillow RGBA image, without PNG encoding.
+
+        Channels are 8-bit straight (unassociated) RGBA in sRGB colour space.
+        Coverage lives in alpha; zero-alpha RGB is unspecified. Image.size is
+        (scene.width, scene.height). tobytes() gives packed row-major RGBA bytes,
+        four bytes per pixel and width*4 bytes per row. Mutating the returned
+        image never changes a later render. No image or scene pixels are cached.
+        PNG encoding uses this exact drawing path, so decoded pixels agree.
+        Reuse the renderer through a PillowChartConfig injector to reuse fonts.
+        """
         from PIL import Image, ImageDraw
         s = self.options.scale
         image = Image.new('RGBA', (scene.width * s, scene.height * s), (0, 0, 0, 0))
+        def composite_path(target, path, fill=None, stroke=None, width=1):
+            # Rasterise coverage independently of colour. aggdraw's RGBA edge
+            # blending is not straight-alpha source-over on transparent pixels.
+            import aggdraw
+            from PIL import ImageColor
+            for colour, is_stroke in ((fill, False), (stroke, True)):
+                if colour is None:
+                    continue
+                rgba = ImageColor.getcolor(colour, 'RGBA')
+                mask = Image.new('L', target.size, 0)
+                canvas = aggdraw.Draw(mask)
+                canvas.path(path, aggdraw.Pen(255, width) if is_stroke else None,
+                            None if is_stroke else aggdraw.Brush(255))
+                canvas.flush()
+                if rgba[3] != 255:
+                    mask = mask.point(lambda coverage: round(coverage*rgba[3]/255))
+                layer = Image.new('RGBA', target.size, rgba[:3]+(0,))
+                layer.putalpha(mask)
+                target.alpha_composite(layer)
+
         def paint(image, nodes, ox=0, oy=0):
             from dataclasses import replace
             from PIL import ImageChops
-            draw = ImageDraw.Draw(image)
             for original in nodes:
                 n = original
                 if isinstance(n, Group):
@@ -56,6 +91,13 @@ class PillowRenderer(Renderer):
                         layer.putalpha(ImageChops.multiply(layer.getchannel('A'), mask))
                     image.alpha_composite(layer)
                     continue
+                from PIL import ImageColor
+                colours = ((n.fill,) if isinstance(n, (Rectangle, Circle)) else
+                           (n.stroke, n.fill) if isinstance(n, Polyline) else ())
+                opaque_flat = bool(colours) and all(
+                    c is None or ImageColor.getcolor(c, 'RGBA')[3] == 255 for c in colours)
+                layer = image if opaque_flat else Image.new('RGBA', image.size)
+                draw = ImageDraw.Draw(layer)
                 if isinstance(n, (Rectangle, Circle, Text, SceneImage)):
                     n = replace(n, x=n.x+ox, y=n.y+oy)
                 elif isinstance(n, Polyline):
@@ -74,7 +116,7 @@ class PillowRenderer(Renderer):
                 elif isinstance(n, SceneImage):
                     source = Image.open(BytesIO(n.data)).convert('RGBA')
                     source = source.resize((max(1, round(n.width*s)), max(1, round(n.height*s))), Image.Resampling.LANCZOS)
-                    image.alpha_composite(source, (round(n.x*s), round(n.y*s)))
+                    layer.alpha_composite(source, (round(n.x*s), round(n.y*s)))
                 elif isinstance(n, Path):
                     import aggdraw
                     path = aggdraw.Path()
@@ -94,9 +136,7 @@ class PillowRenderer(Renderer):
                         elif op == 'Z':
                             path.close(); current = start
                         if points: current = points[-1]
-                    canvas = aggdraw.Draw(image)
-                    canvas.path(path, aggdraw.Pen(n.stroke, n.width*s) if n.stroke else None, aggdraw.Brush(n.fill) if n.fill else None)
-                    canvas.flush()
+                    composite_path(layer, path, n.fill, n.stroke, n.width*s)
                 elif isinstance(n, Text):
                     import aggdraw
                     from fontTools.pens.basePen import BasePen
@@ -113,14 +153,12 @@ class PillowRenderer(Renderer):
                     x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]
                     pen = RasterPen()
                     run.draw(TransformPen(pen, (s, 0, 0, s, 0, 0)), x, n.y)
-                    canvas = aggdraw.Draw(image)
-                    canvas.path(pen.path, None, aggdraw.Brush(n.fill))
-                    canvas.flush()
+                    composite_path(layer, pen.path, n.fill)
                 else:
                     raise TypeError(f'Unsupported scene primitive: {type(n).__name__}')
+                if layer is not image:
+                    image.alpha_composite(layer)
         paint(image, scene.items)
         if s > 1:
             image = image.resize((scene.width, scene.height), Image.Resampling.LANCZOS)
-        stream = BytesIO()
-        image.save(stream, format='PNG')
-        return RenderedChart(stream.getvalue(), 'image/png')
+        return image

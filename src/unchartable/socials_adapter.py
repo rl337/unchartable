@@ -160,7 +160,7 @@ class SocialsChartService:
                 y += math.ceil(size*1.3)
             y += 20
         if compact:
-            height = max(minimum_height, y+120)
+            height = max(minimum_height, y+120, 320+120)
         if height > 3200 or side != 'top' and y > height-120:
             raise ValueError('Captions exceed the available canvas')
         px = 60 if side in ('right', 'top') else 60+panel_width+48

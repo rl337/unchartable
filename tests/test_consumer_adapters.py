@@ -34,6 +34,33 @@ def record(value):
 
 
 class ConsumerAdaptersTest(unittest.TestCase):
+    def test_compact_single_panel_regression(self):
+        document = dict(format='studio.panels', version=1, xEdges=[0, 1, 2, 3],
+                        x=[.2, 1.3, 2.7], xLabel='Time (seconds)', missingLabel='Gray: missing',
+                        panels=[dict(id='p', kind='line', title='Measured signal', unit='V',
+                                     yLabel='Voltage', domain=[0, 10],
+                                     series=[dict(id='a', label='Signal', values=[2, None, 8])])])
+        for config in (ChartConfig, PillowChartConfig):
+            service = get_injector(config).inject(SocialsPanelService)
+            for settings in ({}, {'title': 'Short'}, {'compact': True}, {'compact': False}):
+                with self.subTest(config=config.__name__, settings=settings):
+                    scene = service.layout(document, {'skin': 'benthic'} | settings)
+                    self.assertGreaterEqual(scene.height-120, 320)
+                    items = list(flattened(scene.items))
+                    dots = [v for v in items if isinstance(v, Circle)]
+                    self.assertEqual(len(dots), 2)  # isolated samples survive the null gap
+                    from unchartable.scene import Rectangle, Polyline
+                    plot = next(v for v in items if isinstance(v, Rectangle) and v.height == 160)
+                    self.assertAlmostEqual((dots[0].x-plot.x)/plot.width, .2/3)
+                    self.assertAlmostEqual((dots[1].x-plot.x)/plot.width, 2.7/3)
+                    self.assertAlmostEqual((plot.y+plot.height-dots[0].y)/plot.height, .2)
+                    self.assertAlmostEqual((plot.y+plot.height-dots[1].y)/plot.height, .8)
+                    self.assertFalse(any(isinstance(v, Polyline) and v.width == 3 for v in items))
+                    labels = [v.text for v in items if isinstance(v, Text)]
+                    self.assertIn('Time (seconds)', labels)
+                    self.assert_rendered(service.render(document, {'skin': 'benthic'} | settings),
+                                         (scene.width, scene.height))
+
     def test_panel_coordinates_shares_masks_and_backends(self):
         document = json.loads((FIXTURES/'socials-panels.json').read_text())
         original = copy.deepcopy(document)

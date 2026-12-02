@@ -153,3 +153,31 @@ still overlap text; the adapter preserves those coordinates.
 These are importable replacement boundaries for supported inputs. Complete
 consumer migration, browser pixel parity, all OS behaviors, and all existing
 Submediant visualization families are not claimed.
+
+## Raster alpha and caller-owned images
+
+The Pillow backend returns straight (unassociated) 8-bit RGBA: antialiasing
+coverage is in alpha, not multiplied into RGB. RGB at zero alpha is unspecified.
+Shapes are composited source-over; group opacity applies to the composed group.
+The resolved screen adapter retains its documented per-operation inherited
+opacity semantics. PNG output and in-memory output use identical drawing code.
+
+Advanced integrations can reuse the injected renderer and obtain a new Pillow
+image without encoding PNG first:
+
+```python
+from pyiv import get_injector
+from unchartable import PillowChartConfig
+from unchartable.renderers.base import Renderer
+from unchartable.scene import Scene, Text
+
+renderer = get_injector(PillowChartConfig).inject(Renderer)
+scene = Scene(300, 100, (Text(20, 20, "Hello gyp", "#ff0000", 40),))
+image = renderer.render_rgba(scene)
+assert image.mode == "RGBA" and image.size == (300, 100)
+packed_rgba = image.tobytes()  # row-major RGBA; row stride = width * 4 bytes
+```
+
+The caller owns the mutable image. No pixel buffers are shared with later renders.
+This is a Pillow-specific capability; an SVG renderer does not return raster
+pixels. The proposed backend-neutral public scene service remains pending.
