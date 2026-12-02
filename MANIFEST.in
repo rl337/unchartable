@@ -5,6 +5,7 @@ recursive-include docs *.md *.rst
 recursive-include examples *.py
 recursive-include scripts *.py
 recursive-include site *.html
+recursive-include site/branding *.png *.md
 recursive-include .cursor/skills *.md
 recursive-include .agents/skills *.md
 prune build

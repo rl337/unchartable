@@ -36,6 +36,7 @@ def main():
         shutil.rmtree(output)
     assets = output / 'assets'
     assets.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ROOT / 'site/branding', assets / 'branding')
     entries = tuple(examples())
     if len({e.slug for e in entries}) != len(entries):
         raise ValueError('Gallery example slugs must be unique')

@@ -1,5 +1,7 @@
 # Unchartable
 
+![Unchartable](site/branding/unchartable-masthead.png)
+
 Python charts, diagrams and composed figures with shared layout for SVG and PNG.
 Supports Cartesian and radial charts, scientific views, routed schematics,
 coordinated skins and static window compositions. Licensed under MIT.
