@@ -1,6 +1,6 @@
 # Support and compatibility
 
-Unchartable 0.1 is an initial development release. The recommended public API is
+Unchartable is a pre-1.0 development library. The recommended public API is
 listed in [public-api.md](public-api.md). Patch releases aim to preserve those
 signatures and data meanings. Changes that require callers to adapt are recorded
 in the changelog and scheduled for a minor release; exact pixels are not a stable
@@ -23,10 +23,10 @@ interactive UI runtime, and no audio processing. Spectrum plots accept magnitude
 they do not compute FFTs. Density plots are binned counts, not kernel estimates.
 The legacy root-level SVG prototype is excluded from the installed package.
 
-Application-specific converters live behind `unchartable.compat`. Existing
-root imports are retained as compatibility aliases. New applications should use
-core models and services, whose contract does not depend on another project's
-schemas. Compatibility formats follow their own documented limits.
+Application-specific converters and root aliases are removed from current source
+for planned 0.4.0 after known consumer migration. Published 0.3.0 retains them.
+See [native migration](../guides/native-api-migration.md) for replacements and
+release qualification gates. No new registry release accompanies source cleanup.
 
 Report reproducible failures through the repository issue tracker, including
 Python/platform versions, backend, package version and a minimal synthetic input.

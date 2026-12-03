@@ -1,8 +1,31 @@
 # Native API migration
 
-The 0.2.0 release is additive. Existing compatibility imports, service registrations
-and Config hooks remain available. No removal date or deprecation warning is
-introduced in this release.
+The current source removes the application-specific shims for the planned
+**0.4.0** breaking release. No package is published by this cleanup; installed
+**0.3.0 retains the old imports and hooks**. Native APIs shipped in 0.3.0 remain.
+
+Removal requests: [Submediant #8](https://github.com/rl337/unchartable/issues/8),
+[Socials #9](https://github.com/rl337/unchartable/issues/9), and
+[NeoStudio #10](https://github.com/rl337/unchartable/issues/10).
+The maintainer confirmed all three migrations before authorizing source removal.
+Submediant's issue comment records published commit `a408ff2`; NeoStudio records
+`4555896`. The Socials issue body still describes a local migration, so its
+published/deployed evidence and candidate consumer tests remain a release gate.
+
+## Removed imports and hooks
+
+- `unchartable.compat`, `socials_adapter`, `socials_panels`, `submediant_adapter`,
+  `submediant_graph`, and `neostudio_adapter` modules.
+- Root exports `SocialsChartService`, `SocialsPanelService`, `socials_chart`,
+  `socials_panels`, `socials_skin`, `socials_diagram`, `SubmediantDiagramService`,
+  `submediant_skin`, `studio_graph`, `component_graph`, `NeoStudioSceneService`.
+- Config hooks `get_socials_service_class`, `get_socials_panel_service_class`,
+  `get_submediant_service_class`, and `get_neostudio_service_class`.
+
+Use `get_figure_composer_class()` and `get_resolved_scene_service_class()` for
+native service overrides. `ResolvedSceneService` is registered directly; it no
+longer depends on an alias. Use `palette_skin()` or `PaletteSkin` for styling.
+Applications own input parsing, domain traversal and palette-object decoding.
 
 ## Replacement map
 
@@ -24,41 +47,33 @@ Scientific panel inputs retain explicit sample positions and bin edges. A null
 observation remains missing, supplied percentage shares must sum to 100, and
 heatmaps keep their scales, masks and shared marker coordinates. They are not
 interchangeable with normalized `PanelChart` inputs. Native panel collections
-are immutable and produce fresh document views; compatibility document objects
-retain their historical interface. Compact native composition respects the
+are immutable and produce fresh document views. Compact native composition respects the
 panel minimum height. Fixed canvases still reject insufficient space.
 
 `render()` and reusable sessions now share `RenderingService` input dispatch,
-including compact component height and raw Scene validation. The new Config hook
-`get_resolved_scene_service_class()` is the native screen override; the existing
-compatibility hook continues to delegate to it unless explicitly overridden.
-Legacy adapter-specific hooks are intentionally retained.
+including compact component height and raw Scene validation. The Config hook
+`get_resolved_scene_service_class()` configures native snapshots directly.
 
 ## Adoption and retirement gates
 
-1. Publish this additive release and verify installation of its exact artifacts.
-2. Migrate one consumer path at a time on a pinned release. Compare geometry,
-   captions, masks, fonts, alpha, dimensions and SVG/PNG output on representative
-   inputs. Keep application-specific parsing and orchestration in the consumer.
-3. Remove a consumer fallback only after its former bug fixtures pass against
-   the installed package. Unit tests for fixed bugs remain even when their
-   compatibility adapter is eventually removed.
-4. After all known consumers use native APIs, announce a deprecation release
-   with a concrete replacement and removal version. Only then add warnings.
-5. Remove deprecated exports and optional compatibility bindings in the announced
-   breaking release, after verifying imports and custom Config overrides.
-
-Publishing the library does not itself establish downstream adoption. Do not
-remove registrations simply because the native APIs now exist.
+Before publishing 0.4.0, verify consumer native integrations against the packaged
+candidate, including the retained equipment/rendering proofs requested in #8–#10.
+Record deployed Socials migration evidence, announce the breaking removal version,
+and update exact consumer dependency pins only after package qualification.
+The maintainer explicitly authorized removing the shims from source now without
+an intermediate warning release. This does not establish consumer qualification
+against an unpublished future package.
 
 ## Validation
 
-`tests/test_native_composition.py` compares native and compatibility geometry and
-SVG/PNG encoding, checks explicit sample/bin/mask retention, custom palettes,
-constructor compatibility, injected hooks and one-shot/session parity. Existing
-consumer regression fixtures remain in `tests/test_consumer_adapters.py`.
-The gallery adds standalone native scientific-panel and compact-composer recipes;
-no public recipe requires a consumer compatibility import.
+`tests/test_native_composition.py` checks sample/bin/mask retention, custom
+palettes, injected composition hooks and one-shot/session parity.
+`tests/test_native_service_wiring.py` verifies removal and native snapshot injection.
+`tests/test_consumer_adapters.py` retains native panel and resolved-scene bug
+regressions; `tests/native_regression_models.py` contains explicit native snapshots
+of the original consumer fixtures. Original documents remain for provenance.
+Deployment routing, two-microphone distance labels and four-anchor checks remain.
+The gallery uses native APIs throughout.
 
 ## Additions after 0.2.0
 

@@ -29,9 +29,8 @@ class DocumentationCoverageTests(unittest.TestCase):
     def test_public_reference_has_real_docstrings_and_executable_examples(self):
         sys.path.insert(0, str(ROOT / 'scripts'))
         from api_documents import API_GROUPS
-        from unchartable.compat import __all__ as compatibility_names
         documented = {name for group in API_GROUPS.values() for name in group}
-        self.assertFalse(set(unchartable.__all__) - documented - set(compatibility_names))
+        self.assertFalse(set(unchartable.__all__) - documented)
         for names in API_GROUPS.values():
             for name in names:
                 with self.subTest(api=name):

@@ -1,4 +1,9 @@
-# Socials migration status
+# Socials migration history
+
+This document records the original adapter implementation. Those adapters are
+removed from current source for planned 0.4.0 after the maintainer confirmed
+native migration. See [current migration status](../guides/native-api-migration.md).
+Published 0.3.0 remains unchanged.
 
 Source inspected: local `~/dev/socials/tools/studio`, including uncommitted work.
 Its current implementation is browser JavaScript/SVG, with Canvas PNG export;

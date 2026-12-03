@@ -4,7 +4,7 @@ from io import BytesIO
 from PIL import Image
 from pyiv import get_injector
 from unchartable import (SevenSegmentDisplay, ScreenPointer, ScreenCaret, WidgetSkin,
-    AquaSkin, ChartConfig, PillowChartConfig, Figure, render, create_figure_service, NeoStudioSceneService)
+    AquaSkin, ChartConfig, PillowChartConfig, Figure, render, create_figure_service, ResolvedSceneService)
 from unchartable.components import LayoutContext
 
 
@@ -34,7 +34,7 @@ class DigitalDisplayTests(unittest.TestCase):
             self.assertEqual(pointer.geometry(WidgetSkin(),100,70)[0].points[0],(100,70))
             self.assertEqual(caret.bounds(100,70),(100-size,70,2*size,24*size))
             self.assertEqual(caret.hotspot,pointer.hotspot)
-        service=get_injector(ChartConfig).inject(NeoStudioSceneService)
+        service=get_injector(ChartConfig).inject(ResolvedSceneService)
         doc={'canvas':{'width':200,'height':100},'nodes':[{'id':'p','type':'pointer','x':50,'y':20},{'id':'c','type':'caret','x':100,'y':10,'height':32}]}
         base=service.layout(doc); changed=service.layout(doc,state={'p':{'x':70,'scale':2}})
         self.assertEqual(base.items[0].children[0].points[0],(0,0))

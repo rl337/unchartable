@@ -181,14 +181,10 @@ class AdoptionFeatureTests(unittest.TestCase):
                     boxes.append(box)
                 self.assertTrue(render(chart,config=Config).data)
 
-    def test_panel_scale_native_adapter_and_colour_key_agree(self):
+    def test_panel_scale_and_colour_key_agree(self):
         scale=PanelScale('signed',(-100,100),'dB',('#0000ff','#ffffff','#ff0000'),'diverging',0,'symlog',10)
         panel=ScientificPanel('p','Signed','dB','Band',(PanelSeries('a','A',(-10,None,10)),),kind='heatmap',scale='signed')
         model=ScientificPanels((0,1,2,3),(.5,1.5,2.5),(panel,),'Time','Missing',scales=(scale,))
-        document={**model.document,'format':'studio.panels','version':1}
-        native=socials_panels(document).to_native()
-        self.assertEqual(native.scales[0],scale)
-        self.assertEqual(render(Figure(model,1000,700)).data,render(Figure(native,1000,700)).data)
         items=model.arrange(context(),1000,700)
         cells=[i for i in items if getattr(i,'role','')=='panel-heatmap-cell']
         policy=ColorScale(low='#0000ff',high='#ff0000',midpoint=0,transform='symlog',linear_threshold=10)

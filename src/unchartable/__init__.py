@@ -13,8 +13,7 @@ Use help(Chart), help(Heatmap), etc. for parameters and executable examples.
 
 Config subclasses and create_chart_service()/create_figure_service() expose
 advanced styling, renderer replacement and reusable locally injected services.
-The recommended API is documented in docs/reference/public-api.md; legacy and
-compatibility exports are retained but are not a claim of 1.0 stability.
+The recommended API is documented in docs/reference/public-api.md; the pre-1.0 API is not a claim of 1.0 stability.
 """
 from .chart_model import Chart, Series, ChartKind, BarMode
 from .chart_service import ChartService
@@ -46,8 +45,6 @@ from .graph_layout import GraphLayout, GraphOptions
 from .schematic_symbols import SchematicSymbols
 __all__ += ['DirectedGraph', 'GraphNode', 'GraphPort', 'GraphEdge', 'ConnectionStyle',
             'GraphLayout', 'GraphOptions', 'SchematicSymbols']
-from .submediant_graph import component_graph, studio_graph
-__all__ += ['component_graph', 'studio_graph']
 
 from .schematic_style import SchematicStyle
 __all__ += ['SchematicStyle']
@@ -59,15 +56,6 @@ from .node_shapes import NodeShape, BombNodeShape
 __all__ += ['NodeShape', 'BombNodeShape']
 from .connection_palette import ConnectionPalette
 __all__ += ['ConnectionPalette']
-# Compatibility imports remain available; new integrations use the core models.
-from .compat import (
-    SocialsChartService, socials_chart, socials_skin, NeoStudioSceneService,
-    SubmediantDiagramService, submediant_skin, SocialsPanelService, socials_panels,
-)
-__all__ += ['SocialsChartService', 'socials_chart', 'socials_skin',
-            'NeoStudioSceneService', 'SubmediantDiagramService', 'submediant_skin',
-            'SocialsPanelService', 'socials_panels']
-
 from .chart_config import create_figure_service
 from .render_api import render
 from .renderers.base import RenderedChart
@@ -102,8 +90,6 @@ __all__ += ['SevenSegmentDisplay','ScreenPointer','ScreenCaret','CodeFigure','To
 from .render_session import RenderSession, RenderCacheOptions
 from .chart_config import create_render_session
 __all__ += ['RenderSession','RenderCacheOptions','create_render_session']
-from .socials_adapter import socials_diagram
-__all__ += ['socials_diagram']
 
 from .resolved_scene import ResolvedSceneService
 __all__ += ['ResolvedSceneService']

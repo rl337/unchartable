@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — planned 0.4.0
+
+- Remove the Socials, Submediant and NeoStudio compatibility modules, root
+  exports and consumer-named Config hooks after native API migration. This is a
+  breaking source change; published 0.3.0 remains unchanged.
+- Keep native models, palettes, graph/symbol metadata, resolved scenes and
+  regression fixtures. See [replacement mappings](docs/guides/native-api-migration.md).
+- No package release or tag accompanies this cleanup.
+
 ## 0.3.0 — 2026-12-02
 
 - Compact waveform, spectrum and segmented mono/stereo meters.

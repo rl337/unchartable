@@ -47,7 +47,7 @@ use `render(chart, config=PillowChartConfig)`; save the result as `.png`.
 
 This is the recommended application-facing surface for the current 0.1 series,
 not a promise of a frozen 1.0 API. Existing lower-level primitives, additional
-layout widgets and compatibility exports remain available; this documentation
+layout widgets remain available; this documentation
 change does not remove or rename them. Prefer the documented entry points for
 new integrations. Module helpers not documented here are implementation details.
 
@@ -124,11 +124,11 @@ node shapes and graph-layout extension points. These advanced objects are
 separate from the simple `render()` entry path but have executable pydoc examples.
 Coverage checks reject a new generic export without a reference entry.
 
-`unchartable.compat` contains application-specific services/converters; root
-aliases are retained for existing callers. New callers should use the core data
-models. Named palettes belong to `widget_skin`, with `palette_skin(name)` as the
-public helper and `PaletteSkin` for explicit palette data. The public gallery
-uses these generic APIs and does not import compatibility modules.
+Application-specific compatibility exports and Config hooks are removed from
+current source for planned 0.4.0; published 0.3.0 is unchanged. See the
+[removed surface and replacements](../guides/native-api-migration.md).
+Named palettes belong to `widget_skin`, with `palette_skin(name)` and `PaletteSkin`
+as the public styling APIs. The gallery uses native APIs throughout.
 
 
 ## Validated scenes and portable text

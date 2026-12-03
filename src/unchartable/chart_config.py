@@ -64,21 +64,6 @@ class ChartConfig(Config):
         from .scene_service import SceneLimits
         return SceneLimits()
 
-    def get_socials_service_class(self):
-        from .socials_adapter import SocialsChartService
-        return SocialsChartService
-
-    def get_socials_panel_service_class(self):
-        from .socials_panels import SocialsPanelService
-        return SocialsPanelService
-
-    def get_neostudio_service_class(self):
-        return self.get_resolved_scene_service_class()
-
-    def get_submediant_service_class(self):
-        from .submediant_adapter import SubmediantDiagramService
-        return SubmediantDiagramService
-
     def get_connection_skin(self):
         return ConnectionSkin()
 
@@ -111,20 +96,14 @@ class ChartConfig(Config):
 
     def configure(self):
         super().configure()
-        from .socials_adapter import SocialsChartService
-        from .socials_panels import SocialsPanelService
-        from .neostudio_adapter import NeoStudioSceneService
-        from .submediant_adapter import SubmediantDiagramService
+        from .resolved_scene import ResolvedSceneService
+        self.register(ResolvedSceneService, self.get_resolved_scene_service_class())
         from .scene_service import SceneService, SceneLimits
         from .render_session import RenderSession, RenderCacheOptions
         self.register(RenderSession, self.get_render_session_class())
         self.register(RenderCacheOptions, self.get_render_cache_options, singleton=True)
         self.register(SceneService, self.get_scene_service_class())
         self.register(SceneLimits, self.get_scene_limits, singleton=True)
-        self.register(SocialsChartService, self.get_socials_service_class())
-        self.register(SocialsPanelService, self.get_socials_panel_service_class())
-        self.register(NeoStudioSceneService, self.get_neostudio_service_class())
-        self.register(SubmediantDiagramService, self.get_submediant_service_class())
         self.register(GraphLayout, self.get_graph_layout_class())
         self.register(GraphOptions, self.get_graph_options, singleton=True)
         self.register(ConnectionSkin, self.get_connection_skin, singleton=True)

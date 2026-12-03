@@ -10,7 +10,7 @@ from pyiv import get_injector
 from unchartable import (ChartConfig, PillowChartConfig, TextLayout, Scene, Text,
     Rectangle, Group, SceneImage as Image, SceneLimits, create_scene_service, render, Chart, Series,
     CategoryShareRings, GaussianScatter, gaussian_grid, Scale, FigureAnnotation,
-    AnnotatedFigure, Figure, SocialsChartService, socials_chart, NeoStudioSceneService)
+    AnnotatedFigure, Figure, ResolvedSceneService)
 
 
 class DataCompatibilityAcceptance(unittest.TestCase):
@@ -23,19 +23,19 @@ class DataCompatibilityAcceptance(unittest.TestCase):
             render(chart)
         with self.assertRaises(ValueError): Chart(('A','A'),(Series('V',(1,2)),))
         with self.assertRaises(ValueError): Chart(tuple(map(str,range(5001))),(Series('V',(1,)*5001),))
-        rows={'headers':['X','Y'],'rows':[['2026-01-02','8'],['2026-01-01','2'],['2026-01-01',''],['2026-01-01','3']]}
-        chart=socials_chart(rows,dict(type='line',x='X',series=['Y'],xkind='date'))
+        from unchartable import Axis
+        chart=Chart(('Jan 1','Jan 1','Jan 1','Jan 2'),(Series('Y',(2,None,3,8)),),
+                    kind='line',x_values=(20454,20454,20454,20455),x_axis=Axis(scale=Scale('date')))
         self.assertEqual(chart.series[0].values,(2,None,3,8))
         self.assertEqual(chart.x_values[0],chart.x_values[1])
-        with self.assertRaises(ValueError): socials_chart({'headers':['X','Y'],'rows':[[str(i),1] for i in range(61)]},dict(type='bar',x='X',series=['Y']))
+        self.assertTrue(render(chart).data)
 
     def test_share_denominators_and_zero_cutout(self):
         rings=CategoryShareRings(('A','B','C'),(2,3,5),hole=0)
         self.assertEqual(rings.shares,(.2,.3,.5));self.assertEqual(rings.denominator,10)
         for config in (ChartConfig,PillowChartConfig): render(rings,config=config)
-        data={'headers':['X','A','B'],'rows':[['A',2,1],['B',3,2],['C',5,3]]}
-        self.assertIsInstance(socials_chart(data,dict(type='pie',mode='category-rings',x='X',y='A')),CategoryShareRings)
-        render(socials_chart(data,dict(type='pie',mode='dataset-rings',x='X',series=['A','B'],cutout=0)))
+        from unchartable import RingChart
+        render(RingChart(('A','B','C'),(Series('A',(2,3,5)),Series('B',(1,2,3))),hole=0))
         for values in ((0,0),(-1,2)):
             with self.assertRaises(ValueError): CategoryShareRings(('A','B'),values)
         with self.assertRaises(ValueError): CategoryShareRings(('A','B'),(2,3),denominator=4)
@@ -45,7 +45,8 @@ class DataCompatibilityAcceptance(unittest.TestCase):
 
     def test_ring_minimum_applies_after_visible_gaps(self):
         from unchartable.components import LayoutContext
-        service=get_injector(ChartConfig).inject(SocialsChartService)
+        from unchartable import create_figure_composer
+        service=create_figure_composer()
         from unchartable import WidgetSkin
         context=LayoutContext(service.renderer,service.charts,WidgetSkin())
         with self.assertRaisesRegex(ValueError,'four units'):

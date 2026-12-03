@@ -48,7 +48,7 @@ card(1260,455,'Edge','Relationship and end markers',280)
 card(1260,625,'Group','Containment and layout scope',280)
 items.extend((Text(56,840,'Hollow triangle: inherits from parent',INK,14),
               Text(56,870,'Filled diamond: owns shared components',INK,14),
-              Text(750,840,'Submediant supplies domain models through adapters.', '#63738b',14),
+              Text(750,840,'Applications supply native graph models.', '#63738b',14),
               Text(750,870,'This is a design illustration; UML layout is not implemented yet.', '#63738b',14)))
 scene=Scene(1500,940,tuple(items))
 out=FilePath('build/diagrams');out.mkdir(parents=True,exist_ok=True)

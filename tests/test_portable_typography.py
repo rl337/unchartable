@@ -10,7 +10,7 @@ from pyiv import get_injector
 from unchartable import (ChartConfig, PillowChartConfig, TextLayout, Scene, Text,
     Rectangle, Group, SceneImage as Image, SceneLimits, create_scene_service, render, Chart, Series,
     CategoryShareRings, GaussianScatter, gaussian_grid, Scale, FigureAnnotation,
-    AnnotatedFigure, Figure, SocialsChartService, socials_chart, NeoStudioSceneService)
+    AnnotatedFigure, Figure, ResolvedSceneService)
 
 
 class TypographyAcceptance(unittest.TestCase):

@@ -4,8 +4,9 @@ from pathlib import Path
 from dataclasses import replace
 import unittest
 from fontTools.pens.boundsPen import BoundsPen
-from unchartable import (socials_diagram,create_figure_service,Figure,render,ChartConfig,
+from unchartable import (create_figure_service,Figure,render,ChartConfig,
     PillowChartConfig,TypedDiagram,DiagramNode,DiagramRegion)
+from native_regression_models import DEPLOYMENT
 from unchartable.typed_diagram_layout import plan_typed,intersects
 from unchartable.connection_curves import BezierRoute
 from unchartable.text_geometry import draw_text
@@ -17,11 +18,13 @@ def deployment():
 
 
 class ConsumerRegionTests(unittest.TestCase):
-    def test_adapter_divider_orientation_and_radial_default(self):
+    def test_paired_dotted_divider_orientation(self):
         data=dict(chartType='whiteboard',nodes=[dict(id='a',label='A'),dict(id='b',label='B')],regions=[dict(id='one',label='One',nodes=['a']),dict(id='two',label='Two',nodes=['b'])])
         layout=create_figure_service().graphs
         for orientation,axis in (('vertical',0),('horizontal',1)):
-            model=socials_diagram({**data,'regionLayout':{'orientation':orientation}})
+            model=TypedDiagram((DiagramNode('a','A'),DiagramNode('b','B')),
+                regions=(DiagramRegion('one','One',('a',)),DiagramRegion('two','Two',('b',))),
+                region_orientation='horizontal' if axis==0 else 'vertical', boundary_style='paired-dotted')
             boxes,_,boundaries,labels=plan_typed(model,layout,1600,1000)
             self.assertLess(boxes['a'][axis],boxes['b'][axis])
             self.assertAlmostEqual(boxes['a'][1-axis],boxes['b'][1-axis])
@@ -35,14 +38,12 @@ class ConsumerRegionTests(unittest.TestCase):
             split=800 if axis==0 else 512
             self.assertLess(labels[0][axis]+labels[0][axis+2],split)
             self.assertGreater(labels[1][axis],split)
-        self.assertEqual(socials_diagram(deployment()).region_layout,'radial')
-        self.assertEqual(socials_diagram({**deployment(),'regionLayout':'paired'}).region_layout,'paired')
-        with self.assertRaises(ValueError):socials_diagram({**data,'boundaryStyle':'unknown'})
+        with self.assertRaises(ValueError):replace(DEPLOYMENT,boundary_style='unknown')
 
     def test_deployment_preserves_edges_captions_and_clearance(self):
         document=deployment();layout=create_figure_service().graphs
         for mode in ('paired','radial'):
-            model=replace(socials_diagram(document),region_layout=mode)
+            model=replace(DEPLOYMENT,region_layout=mode)
             for width,height in ((2400,1800),(4000,4000)):
                 with self.subTest(mode=mode,width=width):
                     boxes,routes,boundaries,labels,captions=plan_typed(model,layout,width-48,height-48,with_labels=True)

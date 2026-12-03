@@ -66,11 +66,9 @@ class TypedDiagramTests(unittest.TestCase):
         self.assertEqual(routes[0][0][0],boxes['a'][0]+boxes['a'][2]-9)
         self.assertEqual(routes[0][-1][0],boxes['b'][0]+9)
 
-    def test_document_adapter_preserves_roles_and_rejects_unknown_properties(self):
-        from unchartable import socials_diagram
-        doc={'chartType':'signal-flow','nodes':[{'id':'a','signalRole':'source'},{'id':'v','signalRole':'visualization','shape':'parallelogram'}], 'edges':[{'source':'a','target':'v','relation':'observation'}]}
-        model=socials_diagram(doc)
-        self.assertEqual(model.nodes[1].kind,'display');self.assertEqual(model.nodes[1].shape,'input')
+
+    def test_native_display_shape_preserves_observation_role(self):
+        model=TypedDiagram((N('a','Source',kind='source'),
+            N('v','Display',kind='display',shape='input')),
+            (E('a','v','observation'),),kind='signal')
         self.assertTrue(render(model).data)
-        with self.assertRaises(ValueError): socials_diagram(doc|{'unknown':True})
-        with self.assertRaises(ValueError): socials_diagram(doc|{'regionLayout':{'mode':'paired'}})

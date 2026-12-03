@@ -10,7 +10,7 @@ from pyiv import get_injector
 from unchartable import (ChartConfig, PillowChartConfig, TextLayout, Scene, Text,
     Rectangle, Group, SceneImage as Image, SceneLimits, create_scene_service, render, Chart, Series,
     CategoryShareRings, GaussianScatter, gaussian_grid, Scale, FigureAnnotation,
-    AnnotatedFigure, Figure, SocialsChartService, socials_chart, NeoStudioSceneService)
+    AnnotatedFigure, Figure, ResolvedSceneService)
 
 
 class SceneAcceptance(unittest.TestCase):
@@ -35,7 +35,7 @@ class SceneAcceptance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'budget'): create_scene_service(Small).layout(Scene(10,10,(Group((Text(0,0,'x','#fff'),)),)))
 
     def test_snapshot_reset_and_diagnostics(self):
-        service=get_injector(ChartConfig).inject(NeoStudioSceneService)
+        service=get_injector(ChartConfig).inject(ResolvedSceneService)
         document={'canvas':{'width':200,'height':100},'nodes':[{'id':'label','type':'text','text':'Base','font_size':20}]}
         base=service.layout(document)
         changed=service.layout(document,state={'label':{'text':'Changed','font_weight':700}})
@@ -48,7 +48,7 @@ class SceneAcceptance(unittest.TestCase):
 
 
     def test_viewport_scrollbar_inherits_opacity(self):
-        service = get_injector(PillowChartConfig).inject(NeoStudioSceneService)
+        service = get_injector(PillowChartConfig).inject(ResolvedSceneService)
         for opacity in (0, .5):
             document = {'canvas': {'width': 100, 'height': 100}, 'nodes': [
                 {'id': 'g', 'type': 'group', 'opacity': opacity,

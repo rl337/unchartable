@@ -10,7 +10,7 @@ from pyiv import get_injector
 from unchartable import (ChartConfig, PillowChartConfig, TextLayout, Scene, Text,
     Rectangle, Group, SceneImage as Image, SceneLimits, create_scene_service, render, Chart, Series,
     CategoryShareRings, GaussianScatter, gaussian_grid, Scale, FigureAnnotation,
-    AnnotatedFigure, Figure, SocialsChartService, socials_chart, NeoStudioSceneService)
+    AnnotatedFigure, Figure, ResolvedSceneService, create_figure_composer, CompositionOptions, palette_skin)
 
 
 class DensityAndAnnotationsAcceptance(unittest.TestCase):
@@ -34,25 +34,25 @@ class DensityAndAnnotationsAcceptance(unittest.TestCase):
             for config in (ChartConfig,PillowChartConfig): render(selected,config=config)
 
     def test_annotation_modes_skins_and_overflow(self):
-        data={'headers':['X','Y','Group'],'rows':[[1,2,'A'],[2,3,'B'],[3,2,'A']]}
+        model=GaussianScatter((1,2,3),(2,3,2),groups=('A','B','A'),highlighted=('A',),mode='both')
         for config in (ChartConfig,PillowChartConfig):
-            service=get_injector(config).inject(SocialsChartService)
             for skin in ('skittles','benthic','watercolor','dusk'):
+                class Config(config):
+                    def get_widget_skin(self):return palette_skin(skin)
+                service=create_figure_composer(Config)
                 for side,compact in (('left',True),('right',True),('left',False),('right',False)):
-                    settings=dict(type='scatter',mode='both',x='X',y='Y',groupColumn='Group',highlightGroups=['A'],skin=skin,annotations=side,compact=compact)
-                    image=service.render(data,settings)
+                    image=service.render(model,CompositionOptions(side=side,compact=compact))
                     self.assertTrue(image.data)
         with self.assertRaisesRegex(ValueError,'Annotation word'):
             render(AnnotatedFigure(CategoryShareRings(('A','B'),(2,3)),(FigureAnnotation('W'*200),)))
         with self.assertRaises(ValueError):
             render(Figure(AnnotatedFigure(CategoryShareRings(('A','B'),(2,3)),tuple(FigureAnnotation('note') for _ in range(100))),900,500))
 
-    def test_adapter_highlighting_preserves_bubble_area_and_key(self):
-        data={'headers':['X','Y','S','G'],'rows':[[1,2,1,'A'],[2,3,4,'B']]}
-        settings=dict(type='scatter',mode='bubbles',x='X',y='Y',size='S')
-        service=get_injector(ChartConfig).inject(SocialsChartService)
-        before=service.layout(data,settings)
-        after=service.layout(data,settings|dict(groupColumn='G',highlightGroups=['A']))
+    def test_native_highlighting_preserves_bubble_area_and_key(self):
+        model=GaussianScatter((1,2),(2,3),sizes=(1,4),mode='circles')
+        service=create_figure_composer()
+        before=service.layout(model)
+        after=service.layout(replace(model,groups=('A','B'),highlighted=('A',)))
         from unchartable import Circle
         circles=lambda scene: sorted((c.x,c.y,c.radius) for c in scene.items[2].children[-1].children if isinstance(c,Circle))
         self.assertEqual(circles(before),circles(after))

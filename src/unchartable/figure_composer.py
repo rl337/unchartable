@@ -46,7 +46,7 @@ class CompositionOptions:
 
 
 def compose_figure(model, options, context):
-    """Pure layout shared by native composition and compatibility translators."""
+    """Pure layout shared by native composed figures and rendering services."""
     skin = context.skin
     palette = skin.chart_skin()
     layout = copy(context.charts)

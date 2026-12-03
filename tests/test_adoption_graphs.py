@@ -7,6 +7,7 @@ from unchartable import *
 from unchartable.typed_diagram_layout import plan_typed, intersects
 from unchartable.graph_routing import clear_segment
 from unchartable.layout_policy import place
+from native_regression_models import ADOPTION_DIAGRAMS
 
 
 def studio():
@@ -23,9 +24,7 @@ def studio():
 
 class GraphAdoptionTests(unittest.TestCase):
     def test_retained_issue_documents_both_sizes(self):
-        fixtures=json.loads(FilePath('tests/fixtures/consumers/adoption-0.2.0-diagrams.json').read_text())
-        for name,data in fixtures.items():
-            model=socials_diagram(data)
+        for name,model in ADOPTION_DIAGRAMS.items():
             original=model.edges
             for width,height in ((1600,1000),(2400,1800)):
                 with self.subTest(name=name,width=width):

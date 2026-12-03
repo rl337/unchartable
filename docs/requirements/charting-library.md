@@ -31,9 +31,10 @@ The root-level legacy prototype is retained for reference and excluded from pack
 
 ## Source clarification
 
-Consumer input compatibility is exercised by `tests/test_consumer_adapters.py`:
-Socials row/settings and scientific-panel contracts, Submediant studio projection,
-and NeoStudio resolved scene nodes. The supported scope and explicit differences
+Native consumer regressions are exercised by `tests/test_consumer_adapters.py`:
+scientific-panel geometry, retained studio graphs and resolved scene nodes.
+Original application input documents remain as historical fixtures. Supported
+scope and explicit differences
 are documented in [consumer adapters](../guides/consumer-adapters.md). These tests
 do not establish that the downstream applications have switched renderers.
 

@@ -64,16 +64,16 @@ it; a nonzero `DiagramRegion.label_angle` overrides that alignment. Dots are
 shared scene geometry, so SVG and Pillow use the same spacing and widths. The
 native default `outline` retains closed solid boundaries.
 
-The compatibility adapter translates divider orientation explicitly:
+When migrating legacy divider settings, the application translates orientation:
 
 | Adapter `regionLayout.orientation` | Native `region_orientation` | Regions |
 |---|---|---|
 | `vertical` | `horizontal` | Left / right |
 | `horizontal` | `vertical` | Above / below |
 
-With more than two regions the adapter defaults to radial partitions; explicit
-`regionLayout='paired'` selects paired cells. Adapter `boundaryStyle` defaults
-to `paired-dotted`, with `outline` available explicitly. Native orientation
+To preserve the former adapter's output, select `region_layout='radial'` for
+more than two regions unless paired cells were explicitly requested, and set
+`boundary_style='paired-dotted'`. Native orientation
 continues to describe arrangement rather than divider direction.
 
 Routing checks outward terminal leads as well as the connecting path. It tries
@@ -89,5 +89,5 @@ and accepts 1–200 iterations. `graphs.capabilities()` reports these settings.
 Admission does not guarantee that every topology fits every canvas. Measured
 size/clearance errors require a larger canvas, larger gaps or explicit positions.
 
-Keep compatibility shims while consumers migrate and qualify their own renders.
-No adapter deprecation or removal is part of this additive change.
+These additions shipped in 0.3.0. Shim removal is now in current source for
+planned 0.4.0; see [migration status](native-api-migration.md).

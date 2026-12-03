@@ -90,63 +90,19 @@ shared segments; dense graphs can still require a larger or separately authored
 view. Edge labels need a sufficiently long free horizontal span. This is a
 logical schematic, not a physical room plan or certified electrical drawing.
 
-## Submediant adapter
+## Application-owned graph translation
 
-`component_graph(component, symbols=..., connection_styles=...)` consumes the
-structural interface of Submediant's `ComponentDefinition` without importing
-Submediant. It retains immediate children, actual ports and actual connections.
-Parent inputs/outputs become separate labelled boundary nodes; this avoids
-inventing a cycle by combining both directions into one parent node.
+Applications construct `DirectedGraph`, `GraphNode`, `GraphPort` and `GraphEdge`
+from their own domain models. The former `component_graph` and `studio_graph`
+traversal helpers are removed from current source; published 0.3.0 retains them.
+Use `FigureService`/`render(Figure(graph, ...))` to render the native graph and
+`PaletteSkin` or a Config skin hook to select colours.
 
-```python
-from unchartable import component_graph
-
-graph = component_graph(
-    component_definition,
-    symbols={'osc': 'generator-sine', 'filter': 'internal-filter'},
-    # Optional: one explicit ConnectionStyle per component.connections entry.
-)
-```
-
-Without `connection_styles`, connections use plain electrical presentation.
-Pass styles explicitly for acoustic, musical, control, bus or recorded references.
-Child interiors are abstracted, not recursively expanded. Their semantic path is
-retained in `GraphNode.reference`. This adapter does not replace Submediant's
-coverage/provenance accounting, port-schema validation or observation system.
-
-The adapter was checked against the actual local ComponentDefinition/Port/
-InternalConnection models, loaded in isolation from Submediant's DSP-heavy
-package initializer. The ordinary full application import was unavailable in
-Unchartable's environment because NumPy is not installed. Integration into
-Submediant's existing production renderer has not been performed.
-
-Run `python examples/render_submediant_component.py` with a sibling Submediant
-checkout to render a cello string voice using its real model classes. This
-example reconstructs the topology from `BowedInstrumentDefinition` and does
-not invoke Submediant DSP or alter its repository.
-
-`studio_graph(studio)` takes a validated Submediant `EquipmentStudioDefinition`
-or `RecordingStudioDefinition`. It projects actual device component ports,
-`studio.routing` (including derived microphone arrivals), and master L/R
-endpoints into a directed schematic. Known device kinds use the original
-instrument/microphone/mixer/room symbols; unknown kinds stay labelled blocks.
-Acoustic arrivals are dotted, cables are solid, and master outputs use bus
-lines. Override glyphs by device ID with `symbols={'mic': 'pattern-cardioid'}`
-and individual route styles with `connection_styles={(source_id, source_port,
-target_id, target_port): ConnectionStyle.BUS}`. Set `acoustic_labels=True` to
-show authored distances when there is room for edge labels.
-
-With both projects installed in one Python environment, render a studio file:
-
-```sh
-python examples/render_submediant_studio.py ../submediant/studios/session-ensemble.equipment.json
-```
-
-The example writes SVG and Pillow PNG under `build/audio-graphs/`. The adapter
-does not infer room membership from a diagram: Submediant owns the validated
-studio, microphone arrivals, polar responses, and audio processing. The current
-graph represents signal paths; spatial room plans and nested component detail
-are separate views to add later.
+See [native migration](native-api-migration.md) for removed interfaces and
+`examples/render_audio_graphs.py` for executable native topology examples.
+The library retains all schematic symbols, port anchors, measured graph plans,
+connection styles and geometry regression tests. Audio execution, application
+identities, room membership and traversal stay in the consuming application.
 
 ## Static audio displays
 
