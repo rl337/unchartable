@@ -69,6 +69,8 @@ class Text:
     family selects the configured font role; weight is a real 100–900 font weight
     and style is normal/italic. Multiline callers split lines explicitly.
     TextLayout exposes baseline-relative ink bounds for other alignment choices.
+    max_width optionally compresses advance horizontally, never enlarging it;
+    angle rotates the fitted line in degrees about x/y. Vertical size is retained.
 
     >>> from unchartable import Text
     >>> Text(10, 10, 'Hello', '#112233', weight=700).weight
@@ -83,6 +85,15 @@ class Text:
     family: str = 'sans-serif'
     weight: int = 400
     style: str = 'normal'
+    max_width: float | None = None
+    angle: float = 0
+
+    def __post_init__(self):
+        from .chart_model import finite_number
+        finite_number(self.angle)
+        if self.max_width is not None:
+            finite_number(self.max_width)
+            if self.max_width <= 0: raise ValueError('Text max_width must be positive')
 
 
 @dataclass(frozen=True)

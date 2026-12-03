@@ -150,9 +150,9 @@ class PillowRenderer(Renderer):
                         def _curveToOne(self, a, b, c): self.path.curveto(*a, *b, *c)
                         def _closePath(self): self.path.close()
                     run = self.text_layout.shape(n.text, n.size, n.family, self.options.font_path, weight=n.weight, style=n.style)
-                    x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]
+                    from unchartable.text_geometry import draw_text
                     pen = RasterPen()
-                    run.draw(TransformPen(pen, (s, 0, 0, s, 0, 0)), x, n.y)
+                    draw_text(run,n,TransformPen(pen,(s,0,0,s,0,0)))
                     composite_path(layer, pen.path, n.fill)
                 else:
                     raise TypeError(f'Unsupported scene primitive: {type(n).__name__}')
@@ -160,5 +160,7 @@ class PillowRenderer(Renderer):
                     image.alpha_composite(layer)
         paint(image, scene.items)
         if s > 1:
-            image = image.resize((scene.width, scene.height), Image.Resampling.LANCZOS)
+            # Area reconstruction has nonnegative weights: uniform opacity cannot
+            # overshoot, while composited overlaps retain their legitimate alpha.
+            image = image.resize((scene.width, scene.height), Image.Resampling.BOX)
         return image

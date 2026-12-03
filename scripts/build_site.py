@@ -68,10 +68,10 @@ def main():
     page('capabilities.html','Rendering capability inventory','Every rendering family linked to executable examples.', '<img src="assets/desktop-aqua.svg" alt="Static desktop with chart and terminal windows"><table><thead><tr><th>Capability</th><th>Native APIs</th><th>Examples</th></tr></thead><tbody>'+rows+'</tbody></table><p>Screens are static appearances. Mobile OS skins, application events and video encoding are not included.</p>')
     build_api_pages(ROOT, output, entries, page)
     shutil.copyfile(ROOT / 'examples/site_gallery.py', output / 'gallery.py')
-    for module in ('release_gallery.py','capability_gallery.py'):
+    for module in ('release_gallery.py','capability_gallery.py','adoption_gallery.py'):
         shutil.copyfile(ROOT / 'examples' / module, output / module)
     with zipfile.ZipFile(output / 'gallery-examples.zip','w',zipfile.ZIP_DEFLATED) as archive:
-        for module in ('site_gallery.py','release_gallery.py','capability_gallery.py'):
+        for module in ('site_gallery.py','release_gallery.py','capability_gallery.py','adoption_gallery.py'):
             archive.write(ROOT / 'examples' / module,module)
         archive.writestr('README.txt', 'Install unchartable, then import examples from site_gallery. Each entry has a native figure, skin and optional connection skin. Individual standalone scripts are available on every example page.\n')
     (output / '.nojekyll').touch()

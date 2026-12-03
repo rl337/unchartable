@@ -65,23 +65,42 @@ def node_items(node,box,paint):
 
 
 def plan_typed(diagram,layout,width,height):
+    if len(diagram.nodes)>layout.options.max_nodes or len(diagram.edges)>layout.options.max_edges:raise ValueError('Diagram exceeds configured layout limits')
     renderer=layout.renderer; sizes={n.id:measure(n,renderer) for n in diagram.nodes}
+    # Reserve group titles before placement so downstream routing sees the space.
+    for group in diagram.groups:
+        name=group.nodes[0];w,h=sizes[name]
+        sizes[name]=(max(w,renderer.measure_text(group.label,14)),h)
     positions={}; boundaries=[]; label_boxes=[]; boundary_ink=[]
     paint=layout.skin.schematic_style()
     if renderer.measure_text(diagram.title,22)>width-48: raise ValueError('Diagram title does not fit')
     if diagram.regions:
         n=len(diagram.regions)
         if diagram.region_layout=='paired':
-            columns=min(2,n);rows=math.ceil(n/columns);cw=(width-48)/columns;ch=(height-104)/rows
+            columns=min(2,n) if diagram.region_orientation=='horizontal' else 1;rows=math.ceil(n/columns);cw=(width-48)/columns;ch=(height-104)/rows
             for i,region in enumerate(diagram.regions):
                 x=24+(i%columns)*cw;y=64+(i//columns)*ch
                 boundaries.append(Path((('M',x,y),('L',x+cw,y),('L',x+cw,y+ch),('L',x,y+ch),('Z',)),stroke=paint.border))
                 text,box=rotated_label(renderer,region.label,x+cw/2,y+14,region.label_angle,paint.foreground)
                 boundary_ink.append(text);label_boxes.append(box)
-                cy=y+max(50,box[1]+box[3]-y+18)
-                for identifier in region.nodes:
-                    w,h=sizes[identifier];positions[identifier]=(x+(cw-w)/2,cy);cy+=h+48
-                    if w>cw-48 or cy-48>y+ch-24: raise ValueError('Region members do not fit; enlarge figure')
+                from .layout_policy import contained
+                from dataclasses import replace
+                local_groups=tuple(g for g in diagram.groups if set(g.nodes)<=set(region.nodes))
+                local_arcs=[(e.source,e.target) for e in diagram.edges if e.source in region.nodes and e.target in region.nodes]
+                # Try both measured orientations; region orientation controls
+                # the cells, while member packing follows available space.
+                candidates=[]
+                for orientation in ('TB','LR'):
+                    candidate=contained(list(region.nodes),sizes,local_arcs,local_groups,replace(layout.options,row_gap=110,column_gap=180),direction=orientation)
+                    extent=(max(candidate[k][0]+sizes[k][0] for k in region.nodes),max(candidate[k][1]+sizes[k][1] for k in region.nodes))
+                    candidates.append((max(extent[0]/(cw-96),extent[1]/max(1,ch-150)),candidate))
+                local=min(candidates,key=lambda v:v[0])[1]
+                local_width=max(local[name][0]+sizes[name][0] for name in region.nodes)
+                start_y=y+max(70,box[1]+box[3]-y+40)
+                for name in region.nodes:
+                    w,h=sizes[name];px,py=local[name];positions[name]=(x+(cw-local_width)/2+px,start_y+py)
+                    if local_width>cw-96 or start_y+py+h>y+ch-48:raise ValueError(f'Region {region.id} needs at least {local_width+96:g} width and {py+h+150:g} height; enlarge figure')
+
         else:
             cx=width/2;cy=(height+40)/2;radius=min(width/2-30,(height-100)/2)
             for i,region in enumerate(diagram.regions):
@@ -90,28 +109,30 @@ def plan_typed(diagram,layout,width,height):
                 lx=cx+.9*radius*math.cos(middle);ly=cy+.9*radius*math.sin(middle)
                 text,box=rotated_label(renderer,region.label,lx,ly,region.label_angle,paint.foreground)
                 boundary_ink.append(text);label_boxes.append(box)
-                total=sum(sizes[name][1]+28 for name in region.nodes)-28
-                at=cy+.53*radius*math.sin(middle)-total/2
+                from .layout_policy import contained
+                local_groups=tuple(g for g in diagram.groups if set(g.nodes)<=set(region.nodes))
+                local_arcs=[(e.source,e.target) for e in diagram.edges if e.source in region.nodes and e.target in region.nodes]
+                local=contained(list(region.nodes),sizes,local_arcs,local_groups,layout.options,direction='LR')
+                lw=max(local[k][0]+sizes[k][0] for k in region.nodes)
+                lh=max(local[k][1]+sizes[k][1] for k in region.nodes)
                 for name in region.nodes:
-                    w,h=sizes[name];x=cx+.53*radius*math.cos(middle)-w/2;positions[name]=(x,at)
-                    for px,py in ((x,at),(x+w,at),(x,at+h),(x+w,at+h)):
-                        angle=(math.atan2(py-cy,px-cx)-a)%(2*math.pi)
-                        if math.hypot(px-cx,py-cy)>radius-24 or angle>b-a: raise ValueError('Radial region cannot fit members; enlarge or use paired regions')
-                    at+=h+28
+                    w,h=sizes[name];px,py=local[name]
+                    x=cx+.53*radius*math.cos(middle)-lw/2+px
+                    y=cy+.53*radius*math.sin(middle)-lh/2+py
+                    positions[name]=(x,y)
+                    margin=48 if any(name in g.nodes for g in local_groups) else 24
+                    for qx,qy in ((x-margin,y-margin),(x+w+margin,y-margin),(x-margin,y+h+margin),(x+w+margin,y+h+margin)):
+                        angle=(math.atan2(qy-cy,qx-cx)-a)%(2*math.pi)
+                        if math.hypot(qx-cx,qy-cy)>radius-12 or angle>b-a:raise ValueError('Radial region cannot fit measured groups; enlarge or use paired regions')
     elif diagram.nodes[0].position is not None: positions={n.id:n.position for n in diagram.nodes}
     else:
         arcs=[(e.target,e.source) if e.relation in ('inheritance','implementation') else (e.source,e.target) for e in diagram.edges]
-        pending={n.id for n in diagram.nodes};rank={}
-        while pending:
-            ready=[n.id for n in diagram.nodes if n.id in pending and all(a in rank for a,b in arcs if b==n.id)]
-            if not ready: raise ValueError('Automatic hierarchy is cyclic; supply explicit positions')
-            for name in ready:
-                rank[name]=max((rank[a]+1 for a,b in arcs if b==name),default=0);pending.remove(name)
-        x=56
-        for column in range(max(rank.values())+1):
-            names=[n.id for n in diagram.nodes if rank[n.id]==column];y=110
-            for name in names: positions[name]=(x,y);y+=sizes[name][1]+layout.options.row_gap+32
-            x+=max(sizes[name][0] for name in names)+max(150,layout.options.column_gap)
+        from .layout_policy import contained
+        from dataclasses import replace
+        gap=max(150,layout.options.column_gap,max((renderer.measure_text(e.label or (e.relation if diagram.show_relation_labels else ''),12)+80 for e in diagram.edges),default=0))
+        policy=replace(layout.options,column_gap=math.ceil(gap),row_gap=max(110,layout.options.row_gap))
+        local=contained([n.id for n in diagram.nodes],sizes,arcs,diagram.groups,policy,diagram.direction,diagram.layout)
+        positions={name:(56+x,110+y) for name,(x,y) in local.items()}
     boxes={name:(*positions[name],*sizes[name]) for name in positions}
     group_boxes=[]
     for group in diagram.groups:
@@ -195,16 +216,9 @@ def build_typed(diagram,layout,width,height):
     for node in diagram.nodes: items.append(node_items(node,boxes[node.id],paint))
     occupied=[*boxes.values(),*label_boxes]
     for edge,points in zip(diagram.edges,routes):
-        caption=edge.label or edge.relation;tw=layout.renderer.measure_text(caption,12)
-        for a,b in sorted(zip(points,points[1:]),key=lambda pair:-math.dist(*pair)):
-            if a[1]==b[1] and abs(a[0]-b[0])>=tw+20:
-                x=(a[0]+b[0]-tw)/2;y=a[1]-22;box=(x-4,y-4,tw+8,22)
-                item=Text(x,y,caption,paint.foreground,12)
-            elif a[0]==b[0] and abs(a[1]-b[1])>=tw+30:
-                item,box=rotated_label(layout.renderer,caption,a[0]+24,(a[1]+b[1])/2,90,paint.foreground)
-            else: continue
-            if box[0]<8 or box[1]<50 or box[0]+box[2]>width-8 or box[1]+box[3]>height-8 or any(intersects(box,o,4) for o in occupied): continue
-            if any(not clear_segment(c,d,(box,)) for other in routes for c,d in zip(other,other[1:])): continue
-            items.append(item);occupied.append(box);break
-        else: raise ValueError(f'Relationship label {caption!r} has no clear span; increase graph spacing')
+        text=edge.label or (edge.relation if diagram.show_relation_labels else '')
+        if not text:continue
+        from .edge_labels import caption
+        item,box=caption(layout.renderer,text,points,occupied,routes,width,height,paint.foreground)
+        items.append(item);occupied.append(box)
     return Scene(width,height,tuple(items))

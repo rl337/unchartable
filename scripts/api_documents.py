@@ -7,6 +7,8 @@ import re
 import unchartable
 
 API_GROUPS = {
+    'Compact observations': ('CompactWaveform','CompactSpectrum','CompactMeter'),
+    'Measured graph metadata': ('GraphPlan','SymbolMetadata'),
     'Native figure composition': ('CompositionOptions','FigureComposer','create_figure_composer','RenderingService'),
     'Explicit scientific panels': ('ScientificPanels','ScientificPanel','PanelSeries','PanelScale','PanelMarker'),
     'Displays and indicators': ('SevenSegmentDisplay','ScreenPointer','ScreenCaret'),

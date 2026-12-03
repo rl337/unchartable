@@ -65,7 +65,7 @@ class ResolvedSceneService:
             'image': ('src',),
             'pointer': ('size','scale'),
             'caret': ('thickness','scale'),
-            'text': ('text','color','font','font_size','font_weight','font_style','line_height','wrap_width','align','baseline','viewport','capabilities'),
+            'text': ('text','color','font','font_size','font_weight','font_style','line_height','wrap_width','max_width','align','baseline','viewport','capabilities'),
         }.items()}
         result['pointer'] = tuple(k for k in result['pointer'] if k not in ('width','height'))
         result['caret'] = tuple(k for k in result['caret'] if k != 'width')
@@ -105,7 +105,7 @@ class ResolvedSceneService:
             if 'visible' in node and type(node['visible']) is not bool: raise ValueError('visible: expected boolean')
             p = dict(node)
             overrides = state.get(identifier, {})
-            if set(overrides) - {'visible', 'x', 'y', 'width', 'height', 'opacity', 'fill', 'stroke', 'color', 'text', 'font_size', 'font_weight', 'font_style', 'scroll_y', 'viewport_content_height', 'size', 'scale', 'thickness'}:
+            if set(overrides) - {'visible', 'x', 'y', 'width', 'height', 'opacity', 'fill', 'stroke', 'color', 'text', 'font_size', 'font_weight', 'font_style', 'scroll_y', 'viewport_content_height', 'size', 'scale', 'thickness', 'max_width'}:
                 raise ValueError(f'Unsupported snapshot property for {identifier}')
             if set(overrides)-set(allowed): raise ValueError(f'unsupported snapshot properties: {sorted(set(overrides)-set(allowed))}')
             p.update(overrides)
@@ -208,8 +208,11 @@ class ResolvedSceneService:
         weight = {'normal': 400, 'bold': 700}.get(str(weight), weight)
         if isinstance(weight, str) and weight.isdigit(): weight = int(weight)
         style = node.get('font_style', 'normal')
-        if node.get('max_width'):
-            raise ValueError('Compressed max_width text is not supported; use wrap_width')
+        fit=node.get('max_width')
+        if fit is not None:
+            finite_number(fit)
+            if fit <= 0: raise ValueError('max_width must be positive')
+            if node.get('wrap_width') is not None: raise ValueError('Choose max_width or wrap_width, not both')
         role = node.get('font', 'ui')
         if role not in ('ui', 'mono'):
             raise ValueError(f'Unknown screen font role: {role}')
@@ -264,7 +267,7 @@ class ResolvedSceneService:
                 lines = lines[-max(1, int(vh//leading)):]
         for line in lines: measure(line)  # validate fonts even for top-baseline/invisible text
         items = tuple(Text(0, i*leading+(self.text.shape(line, size, family, font_path, weight=weight, style=style).top if baseline == 'alphabetic' else 0),
-                           line, node.get('color', '#ffffff'), size, align, family, weight, style) for i, line in enumerate(lines))
+                           line, node.get('color', '#ffffff'), size, align, family, weight, style,fit) for i, line in enumerate(lines))
         if viewport:
             return (Group(items, clip=(0, -_number(viewport, 'top_offset'), vw, vh)),)
         return items

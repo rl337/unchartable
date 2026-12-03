@@ -47,6 +47,9 @@ class GraphPort:
         validation label, not an executable type registry.
     allow_multiple : bool, default False
         Permit several incoming edges; opt in for explicit mixing/merging inputs.
+    anchor, normal : optional tuples
+        Normalized boundary x/y and outward cardinal unit vector. Omitting normal
+        infers the side; defaults preserve shape-owned port placement.
 
     >>> from unchartable import GraphPort
     >>> GraphPort('mix', 'in', allow_multiple=True).direction
@@ -57,11 +60,24 @@ class GraphPort:
     label: str = ''
     kind: str = ''
     allow_multiple: bool = False
+    anchor: tuple[float,float] | None = None
+    normal: tuple[float,float] | None = None
 
     def __post_init__(self):
         for text in (self.id,self.label,self.kind):label(text)
         if not self.id or self.direction not in ('in','out'):
             raise ValueError('Ports need an ID and in/out direction')
+        if self.anchor is not None:
+            object.__setattr__(self,'anchor',tuple(self.anchor))
+            if len(self.anchor)!=2:raise ValueError('Anchor needs normalized x/y')
+            for v in self.anchor:finite_number(v)
+            if any(not 0<=v<=1 for v in self.anchor) or not any(v in (0,1) for v in self.anchor):raise ValueError('Anchor must lie on the normalized body boundary')
+        if self.normal is not None:
+            object.__setattr__(self,'normal',tuple(self.normal))
+            if self.normal not in ((-1,0),(1,0),(0,-1),(0,1)):raise ValueError('Port normal must be cardinal')
+            if self.anchor is None:raise ValueError('Explicit normal requires explicit anchor')
+            x,y=self.anchor
+            if not ((self.normal==(-1,0) and x==0) or (self.normal==(1,0) and x==1) or (self.normal==(0,-1) and y==0) or (self.normal==(0,1) and y==1)):raise ValueError('Normal must point out of its boundary')
         if type(self.allow_multiple) is not bool:
             raise ValueError('allow_multiple must be boolean')
 
@@ -154,10 +170,10 @@ class DirectedGraph:
     Parameters
     ----------
     nodes : sequence[GraphNode]
-        1–40 nodes with unique IDs. Either give every node a nonnegative position
+        1–60 nodes with unique IDs. Either give every node a nonnegative position
         or leave all positions unset for automatic layout.
     edges : sequence[GraphEdge]
-        Up to 100 unique directed connections. Edges reference existing output
+        Up to 120 unique directed connections. Edges reference existing output
         and input port IDs. Nonempty payload kinds must agree at both ends.
     title : str, default ''
         Single-line heading above the graph.
@@ -188,12 +204,15 @@ class DirectedGraph:
     nodes: tuple[GraphNode,...]
     edges: tuple[GraphEdge,...]
     title: str = ''
+    direction: str | None = None
+    layout: str | None = None
 
     def __post_init__(self):
         object.__setattr__(self,'nodes',tuple(self.nodes));object.__setattr__(self,'edges',tuple(self.edges))
         label(self.title)
-        if not self.nodes or len(self.nodes)>40 or len(self.edges)>100:
-            raise ValueError('Use 1–40 nodes and at most 100 connections per view')
+        if not self.nodes or len(self.nodes)>60 or len(self.edges)>120:
+            raise ValueError('Use 1–60 nodes and at most 120 connections per view')
+        if self.direction not in (None,'LR','RL','TB','BT') or self.layout not in (None,'hierarchy','network'):raise ValueError('Invalid graph layout policy')
         nodes={n.id:n for n in self.nodes}
         if len(nodes)!=len(self.nodes):raise ValueError('Duplicate graph node IDs')
         if any(n.position is not None for n in self.nodes) and not all(n.position is not None for n in self.nodes):

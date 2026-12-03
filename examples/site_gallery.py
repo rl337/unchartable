@@ -133,5 +133,6 @@ def examples():
     from release_gallery import remaining_examples
     yield from remaining_examples(Example)
 
+    import adoption_gallery
     from capability_gallery import capability_examples
     yield from capability_examples(Example)

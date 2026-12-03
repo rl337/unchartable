@@ -103,7 +103,7 @@ class PanelChart:
 
 @dataclass(frozen=True)
 class ColorScale:
-    """Continuous two-colour interpolation for heatmap values.
+    """Continuous linear or symmetric-log heatmap colour mapping.
 
     Parameters
     ----------
@@ -113,6 +113,12 @@ class ColorScale:
         Finite increasing bounds; None infers the range from observed cells.
     missing : str, default '#dfe3ec'
         Six-digit hex colour used for None. Values outside the domain are clamped.
+    midpoint, neutral : optional number and RGB colour
+        An explicit interior midpoint maps to the neutral colour. Each side uses
+        half the colour range; omit midpoint to retain two-colour interpolation.
+    transform, linear_threshold : str and positive number
+        linear (default) or symlog: v/t inside |v|<=t, otherwise
+        sign(v)*(1+log10(|v|/t)). Fixed domains are shared unchanged across panels.
 
     >>> from unchartable import ColorScale
     >>> ColorScale(low='#000000', high='#ffffff').color(0.5, (0, 1))
@@ -122,20 +128,52 @@ class ColorScale:
     high: str = '#2751aa'
     domain: tuple[float, float] | None = None
     missing: str = '#dfe3ec'
+    midpoint: float | None = None
+    neutral: str = '#ffffff'
+    transform: str = 'linear'
+    linear_threshold: float = 1
 
     def __post_init__(self):
         from .scene import Skin
-        Skin(colors=(self.low, self.high, self.missing))
+        Skin(colors=(self.low, self.high, self.missing, self.neutral))
+        if self.transform not in ('linear','symlog'): raise ValueError('Unknown colour transform')
+        finite_number(self.linear_threshold)
+        if self.linear_threshold <= 0: raise ValueError('linear_threshold must be positive')
+        if self.midpoint is not None: finite_number(self.midpoint)
         if self.domain is not None:
             Scale(domain=self.domain)
             object.__setattr__(self, 'domain', tuple(self.domain))
 
+    def mapped(self,value):
+        if self.transform=='linear': return value
+        # Continuous signed transform with a linear core and log10 tails.
+        threshold=self.linear_threshold
+        return value/threshold if abs(value)<=threshold else math.copysign(1+math.log10(abs(value)/threshold),value)
+
+    def fraction(self,value,bounds):
+        lo,hi=map(self.mapped,bounds)
+        if self.midpoint is None: return max(0,min(1,(self.mapped(value)-lo)/(hi-lo)))
+        if not bounds[0]<self.midpoint<bounds[1]: raise ValueError('Midpoint must lie strictly inside colour bounds')
+        mid=self.mapped(self.midpoint);v=self.mapped(value)
+        return max(0,min(1,.5*(v-lo)/(mid-lo) if v<=mid else .5+.5*(v-mid)/(hi-mid)))
+
+    def value_at(self,fraction,bounds):
+        lo,hi=map(self.mapped,bounds)
+        if self.midpoint is None: v=lo+fraction*(hi-lo)
+        else:
+            self.fraction(self.midpoint,bounds)
+            mid=self.mapped(self.midpoint)
+            v=lo+fraction*2*(mid-lo) if fraction<=.5 else mid+(fraction-.5)*2*(hi-mid)
+        if self.transform=='linear': return v
+        return v*self.linear_threshold if abs(v)<=1 else math.copysign(self.linear_threshold*10**(abs(v)-1),v)
+
     def color(self, value, bounds):
-        if value is None:
-            return self.missing
-        t = min(1, max(0, (value-bounds[0])/(bounds[1]-bounds[0])))
-        rgb = [round(int(self.low[i:i+2], 16)*(1-t)+int(self.high[i:i+2], 16)*t) for i in (1, 3, 5)]
-        return '#' + ''.join(f'{v:02x}' for v in rgb)
+        if value is None: return self.missing
+        finite_number(value)
+        t=self.fraction(value,bounds)
+        from .connection_palette import blend
+        if self.midpoint is None:return blend(self.low,self.high,t)
+        return blend(self.low,self.neutral,t*2) if t<=.5 else blend(self.neutral,self.high,t*2-1)
 
 
 @dataclass(frozen=True)
@@ -225,10 +263,13 @@ class Heatmap:
         for i, text in enumerate(self.x_labels):
             items.append(Text(left+(i+.5)*cw, bottom+12, text, skin.ink, anchor='middle'))
         for i in range(64):
-            value = bounds[1]-(bounds[1]-bounds[0])*i/63
+            value = self.colors.value_at(1-i/63,bounds)
             items.append(Rectangle(right+20, top+i*(bottom-top)/64, 18, (bottom-top)/64+0.1, self.colors.color(value, bounds)))
         for value, yy in ((bounds[1], top), (bounds[0], bottom-14)):
             items.append(Text(right+44, yy, f'{value:.3g}', skin.ink))
+        if self.colors.midpoint is not None:
+            yy=top+(1-self.colors.fraction(self.colors.midpoint,bounds))*(bottom-top)
+            items.append(Text(right+44,yy-7,f'{self.colors.midpoint:g}',skin.ink))
         return tuple(items)
 
 

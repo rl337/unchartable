@@ -129,9 +129,10 @@ Nodes keep their authored coordinates; the adapter does not reflow a desktop.
 `state` is the host's evaluated node-property map, not timeline events. An
 omitted map draws initial node properties. NeoStudio retains event evaluation,
 pointer gestures, application commands, clocking and video composition. Pointer
-geometry may be supplied as ordinary resolved nodes. Real font weights/styles use explicit font-provider selection. Compressed
-`max_width` text remains unsupported and fails with the node ID/property; wrapping
-and clipping are separate supported operations. Unknown properties fail explicitly.
+geometry may be supplied as ordinary resolved nodes. Real font weights/styles use explicit font-provider selection. `max_width` now compresses glyph advances horizontally without changing height or
+expanding short text. Each explicit newline is fitted separately. Positive finite
+widths are supported in snapshot overrides; combining wrapping and fitting is
+rejected. Clipping remains a separate operation. Unknown properties fail explicitly.
 `NeoStudioSceneService.capabilities()` lists recognised node properties; the text
 `capabilities` field is retained application metadata, not a drawing instruction.
 

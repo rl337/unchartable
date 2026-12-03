@@ -43,9 +43,9 @@ class SVGRenderer(Renderer):
                     SubElement(parent, 'image', x=str(n.x), y=str(n.y), width=str(n.width), height=str(n.height), preserveAspectRatio='none', href='data:image/png;base64,'+base64.b64encode(n.data).decode('ascii'))
                 elif isinstance(n, Text):
                     run = self.text_layout.shape(n.text, n.size, n.family, weight=n.weight, style=n.style)
-                    x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]
+                    from unchartable.text_geometry import draw_text
                     pen = SVGPathPen(None)
-                    run.draw(pen, x, n.y)
+                    draw_text(run,n,pen)
                     group = SubElement(parent, 'g', **{'aria-label': n.text, 'role': 'img'})
                     SubElement(group, 'title').text = n.text
                     SubElement(group, 'path', d=pen.getCommands(), fill=n.fill)

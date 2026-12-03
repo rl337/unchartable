@@ -33,7 +33,7 @@ class SocialsPanels:
             rows=tuple(PanelSeries(row['id'],row['label'],tuple(row['values']),row.get('dashed',False)) for row in panel.get('rows',panel.get('series',())))
             panels.append(ScientificPanel(panel['id'],panel['title'],panel['unit'],panel['yLabel'],rows,
                           'shares' if panel['kind']=='stacked-area' else panel['kind'],panel.get('domain'),panel.get('scale')))
-        scales=tuple(PanelScale(v['id'],v['domain'],v['unit'],v['colors'],v['kind']) for v in d.get('scales',()))
+        scales=tuple(PanelScale(v['id'],v['domain'],v['unit'],v['colors'],v['kind'],v.get('midpoint'),v.get('transform','linear'),v.get('linearThreshold',1)) for v in d.get('scales',()))
         markers=tuple(PanelMarker(v['x'],v['label']) for v in d.get('markers',()))
         return ScientificPanels(d['xEdges'],d['x'],tuple(panels),d['xLabel'],d['missingLabel'],scales,markers,self.band_palette,self.missing_color)
 

@@ -55,7 +55,7 @@ class Figure:
         Canvas dimensions in scene units, each 64–4096. Child charts may require
         larger minimum viewports than the outer Figure.
     background : str or None, default None
-        Six-digit hex background, or transparent canvas. Components may draw their
+        RGB or RGBA hex background, or transparent canvas. Components may draw their
         own opaque surfaces even when the outer canvas is transparent.
     padding : int, default 24
         Nonnegative inset on every side, less than half the smaller dimension.
@@ -90,8 +90,8 @@ class Figure:
         if type(self.padding) is not int or not 0<=self.padding<min(self.width,self.height)/2:
             raise ValueError('Figure padding must leave a positive viewport')
         if self.background is not None:
-            from .scene import Skin
-            Skin(background=self.background)
+            from .paint import validate_paint
+            validate_paint(self.background)
 
 
 @dataclass(frozen=True)

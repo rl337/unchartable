@@ -37,7 +37,11 @@ def validate_panel_data(d):
         _require(scale.get('kind') in ('sequential', 'diverging') and _increasing(scale.get('domain')) and len(scale['domain']) == 2, 'Invalid color scale domain')
         _require(_label(scale.get('unit')) and scale.get('outOfRange') == 'clamp', 'Scales require units and explicit clipping')
         diverging = scale['kind'] == 'diverging'
-        _require(not diverging or scale['domain'][0] < 0 and scale['domain'][1] == -scale['domain'][0], 'Diverging scales must be symmetric')
+        midpoint=scale.get('midpoint')
+        _require(not diverging or midpoint is not None or scale['domain'][0] < 0 and scale['domain'][1] == -scale['domain'][0], 'Diverging scales need symmetric bounds or an explicit midpoint')
+        from .scientific_charts import ColorScale
+        policy=ColorScale(midpoint=(0 if midpoint is None else midpoint) if diverging else None,transform=scale.get('transform','linear'),linear_threshold=scale.get('linearThreshold',1))
+        policy.fraction(scale['domain'][0],scale['domain'])
         colors = scale.get('colors', [])
         _require(len(colors) == (3 if diverging else 2) and all(isinstance(c, str) and re.fullmatch(r'canvas|series-[1-6]|#[0-9a-fA-F]{6}', c) for c in colors), 'Invalid scale colors')
         scale_map[scale['id']] = scale
@@ -134,7 +138,9 @@ class PanelSeries:
 class PanelScale:
     """An explicit two/three-stop scientific heatmap scale with clamped endpoints.
 
-    kind is sequential or diverging; a diverging domain is symmetric around zero.
+    kind is sequential or diverging; defaults preserve symmetric zero-centred bounds.
+    midpoint permits an explicit interior neutral value; transform is linear or
+    symlog with positive linear_threshold, shared with ColorScale.
     Colours are hex RGB or canvas/series-1 through series-6 skin tokens. unit
     must match the referencing panel. Validation is completed by ScientificPanels.
 
@@ -147,13 +153,16 @@ class PanelScale:
     unit: str
     colors: tuple
     kind: str = 'sequential'
+    midpoint: float | None = None
+    transform: str = 'linear'
+    linear_threshold: float = 1
 
     def __post_init__(self):
         object.__setattr__(self,'domain',tuple(self.domain))
         object.__setattr__(self,'colors',tuple(self.colors))
 
     def as_record(self):
-        return dict(id=self.id,domain=list(self.domain),unit=self.unit,colors=list(self.colors),kind=self.kind,outOfRange='clamp')
+        return dict(id=self.id,domain=list(self.domain),unit=self.unit,colors=list(self.colors),kind=self.kind,outOfRange='clamp',midpoint=self.midpoint,transform=self.transform,linearThreshold=self.linear_threshold)
 
 
 @dataclass(frozen=True)
@@ -286,8 +295,10 @@ class ScientificPanels:
             def resolve(c):
                 return skin.background if c == 'canvas' else skin.colors[(int(c[-1])-1) % len(skin.colors)] if c.startswith('series-') else c
             stops = tuple(resolve(c) for c in scale['colors'])
-            t = max(0, min(1, (v-scale['domain'][0])/(scale['domain'][1]-scale['domain'][0])))
-            return blend(stops[0], stops[1], t) if len(stops) == 2 else blend(stops[0], stops[1], 2*t) if t <= .5 else blend(stops[1], stops[2], 2*t-1)
+            from .scientific_charts import ColorScale
+            policy=ColorScale(low=stops[0],high=stops[-1],neutral=stops[1] if len(stops)==3 else '#ffffff',midpoint=(scale.get('midpoint') if scale.get('midpoint') is not None else 0) if len(stops)==3 else None,transform=scale.get('transform','linear'),linear_threshold=scale.get('linearThreshold',1))
+            return policy.color(v,scale['domain'])
+
         line_ids = list(dict.fromkeys(s['id'] for p in d['panels'] if p['kind'] == 'line' for s in p['series']))
         line_colors = {key: skin.colors[(5 if i == 1 else i) % len(skin.colors)] for i, key in enumerate(line_ids)}
         top = 0
@@ -306,9 +317,14 @@ class ScientificPanels:
                         if v is not None:
                             items.append(Rectangle(sx(d['xEdges'][i]), ry, sx(d['xEdges'][i+1])-sx(d['xEdges'][i]), rh, color(v, scale), role='panel-heatmap-cell'))
                 for i in range(100):
-                    v = scale['domain'][1]-(i+.5)/100*(scale['domain'][1]-scale['domain'][0])
+                    from .scientific_charts import ColorScale
+                    policy=ColorScale(midpoint=(scale.get('midpoint') if scale.get('midpoint') is not None else 0) if scale['kind']=='diverging' else None,transform=scale.get('transform','linear'),linear_threshold=scale.get('linearThreshold',1))
+                    v = policy.value_at(1-(i+.5)/100,scale['domain'])
                     items.append(Rectangle(right+16, y+i*ph/100, 12, ph/100+.05, color(v, scale)))
                 items += [Text(right+36, y, f"≥ {scale['domain'][1]:g}", skin.text, 12), Text(right+36, bottom-14, f"≤ {scale['domain'][0]:g}", skin.text, 12)]
+                if scale['kind']=='diverging':
+                    midpoint=scale.get('midpoint') if scale.get('midpoint') is not None else 0
+                    items.append(Text(right+36,y+ph/2-7,f'{midpoint:g}',skin.text,12))
             else:
                 series = panel['series']; low, high = panel['domain']
                 sy = lambda v: bottom-(v-low)/(high-low)*ph

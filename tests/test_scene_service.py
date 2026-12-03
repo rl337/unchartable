@@ -40,7 +40,7 @@ class SceneAcceptance(unittest.TestCase):
         base=service.layout(document)
         changed=service.layout(document,state={'label':{'text':'Changed','font_weight':700}})
         self.assertNotEqual(base,changed);self.assertEqual(base,service.layout(document,state={}))
-        for node in ({'rotation':90},{'max_width':100},{'font':'missing'},{'font_size':-1}):
+        for node in ({'rotation':90},{'max_width':0},{'font':'missing'},{'font_size':-1}):
             bad=document|{'nodes':[document['nodes'][0]|node]}
             with self.subTest(node=node),self.assertRaisesRegex(ValueError,'label'): service.layout(bad)
         with self.assertRaisesRegex(ValueError,'unknown'): service.layout(document,state={'missing':{}})

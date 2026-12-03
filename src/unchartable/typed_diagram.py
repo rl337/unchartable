@@ -115,10 +115,14 @@ class DiagramRegion(DiagramGroup):
 class TypedDiagram:
     """Validated software, injection, signal or flow diagrams on shared routing.
 
-    kind is class, injection, signal or flow. Use 1–40 nodes, at most 100 edges,
-    up to 12 flat groups, or 2–6 exhaustive regions (paired/radial layout).
+    kind is class, injection, signal or flow. Use 1–60 nodes, at most 120 edges,
+    up to 12 flat groups and/or 2–6 exhaustive regions (paired/radial layout).
+    Each group must stay inside one region; region_orientation controls paired
+    cells independently of direction. direction is LR/RL/TB/BT; layout selects
+    hierarchy/network. show_relation_labels may hide implicit relationship names.
     Automatic placement uses semantic hierarchy without reversing arrow meaning;
-    cyclic documents require explicit positions. Signal displays observe exactly
+    cyclic flow/signal/association documents support automatic SCC placement;
+    inheritance cycles remain invalid. Signal displays observe exactly
     one sound stage and have no outgoing edges. Cramped views fail explicitly.
 
     >>> from unchartable import TypedDiagram, DiagramNode, DiagramEdge, render
@@ -133,12 +137,16 @@ class TypedDiagram:
     groups: tuple[DiagramGroup,...] = ()
     regions: tuple[DiagramRegion,...] = ()
     region_layout: str = 'paired'
+    region_orientation: str = 'horizontal'
+    direction: str | None = None
+    layout: str | None = None
+    show_relation_labels: bool = True
 
     def __post_init__(self):
         for name in ('nodes','edges','groups','regions'): object.__setattr__(self,name,tuple(getattr(self,name)))
         label(self.title)
         permitted={'class':{'class','interface'},'injection':{'class','interface','provider'},'signal':{'source','processor','mixer','output','display'},'flow':{'process','decision','terminator','input','subroutine'}}
-        if self.kind not in permitted or not 1<=len(self.nodes)<=40 or len(self.edges)>100: raise ValueError('Diagram needs supported kind, 1–40 nodes and at most 100 edges')
+        if self.kind not in permitted or not 1<=len(self.nodes)<=60 or len(self.edges)>120: raise ValueError('Diagram needs supported kind, 1–60 nodes and at most 120 edges')
         nodes={n.id:n for n in self.nodes}
         if len(nodes)!=len(self.nodes) or any(n.kind not in permitted[self.kind] for n in self.nodes): raise ValueError('Duplicate node IDs or node kind mismatches document')
         if any(n.position is not None for n in self.nodes) and not all(n.position is not None for n in self.nodes): raise ValueError('Give all positions or use automatic layout')
@@ -159,13 +167,27 @@ class TypedDiagram:
         if self.kind=='signal':
             for n in self.nodes:
                 if n.kind=='display' and sum(e.target==n.id and e.relation=='observation' for e in self.edges)!=1: raise ValueError('Each display must observe exactly one sound stage')
-        if len(self.groups)>12 or self.regions and not 2<=len(self.regions)<=6 or self.groups and self.regions: raise ValueError('Use up to 12 groups or 2–6 regions')
+        if len(self.groups)>12 or self.regions and not 2<=len(self.regions)<=6: raise ValueError('Use up to 12 groups or 2–6 regions')
         if self.region_layout not in ('paired','radial'): raise ValueError('Region layout must be paired or radial')
-        ids=set(nodes); members=set()
-        for group in (*self.groups,*self.regions):
-            if group.id in ids or any(n not in nodes or n in members for n in group.nodes): raise ValueError('Containment IDs/members must be unique existing nodes')
-            ids.add(group.id);members.update(group.nodes)
-        if self.regions and members!=set(nodes): raise ValueError('Regions must partition every node exactly once')
+        if self.direction not in (None,'LR','RL','TB','BT') or self.layout not in (None,'hierarchy','network') or self.region_orientation not in ('horizontal','vertical') or type(self.show_relation_labels) is not bool:raise ValueError('Invalid diagram layout policy')
+        ids=set(nodes)
+        for collection in (self.groups,self.regions):
+            members=set()
+            for group in collection:
+                if group.id in ids or any(n not in nodes or n in members for n in group.nodes):raise ValueError('Containment IDs/members must be unique existing nodes')
+                ids.add(group.id);members.update(group.nodes)
+            if collection is self.regions and self.regions and members!=set(nodes):raise ValueError('Regions must partition every node exactly once')
+        for group in self.groups:
+            if self.regions and not any(set(group.nodes)<=set(r.nodes) for r in self.regions):raise ValueError('Groups cannot span regions')
+        inheritance=[(e.source,e.target) for e in self.edges if e.relation in ('inheritance','implementation')]
+        from .layout_policy import ranks
+        if inheritance:
+            # Reject semantic type cycles even when explicit positions are given.
+            pending=set(nodes)
+            while pending:
+                ready={n for n in pending if not any(a==n and b in pending for a,b in inheritance)}
+                if not ready:raise ValueError('Inheritance relationships cannot be cyclic')
+                pending-=ready
         if self.regions and any(n.position is not None for n in self.nodes): raise ValueError('Region layout owns positions; omit explicit node positions')
 
     def arrange(self, context, width, height):

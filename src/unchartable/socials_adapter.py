@@ -152,10 +152,10 @@ def socials_diagram(document):
     """Translate the supported typed whiteboard document into a TypedDiagram.
 
     Accept chartType class-model/dependency-injection/signal-flow/whiteboard,
-    nodes, edges, optional title, flat groups or regions and a paired/radial
-    regionLayout string. Relationship aliases retain their semantic direction.
-    Unknown properties fail rather than disappearing. Browser placement options
-    are not interpreted; use explicit x/y or the shared measured layout.
+    nodes, edges, optional title, flat groups inside regions and a paired/radial
+    regionLayout string or {orientation: horizontal/vertical} object. Relationship aliases retain their semantic direction.
+    Unknown properties fail rather than disappearing. direction accepts LR/RL/TB/BT; layout accepts hierarchy/network (force alias).
+    Use explicit x/y to bypass automatic placement.
 
     >>> from unchartable import socials_diagram, render
     >>> model = socials_diagram({'chartType':'class-model','nodes':[{'id':'a','label':'A','kind':'class'}],'edges':[]})
@@ -163,7 +163,7 @@ def socials_diagram(document):
     'image/svg+xml'
     """
     from .typed_diagram import TypedDiagram, DiagramNode, DiagramEdge, DiagramGroup, DiagramRegion
-    if not isinstance(document,dict) or set(document)-{'chartType','nodes','edges','title','groups','regions','regionLayout'}: raise ValueError('Unsupported diagram document properties')
+    if not isinstance(document,dict) or set(document)-{'chartType','nodes','edges','title','groups','regions','regionLayout','direction','layout','showRelationLabels'}: raise ValueError('Unsupported diagram document properties')
     kinds={'class-model':'class','dependency-injection':'injection','signal-flow':'signal','whiteboard':'flow'}
     kind=kinds.get(document.get('chartType','whiteboard'))
     if kind is None: raise ValueError('Unknown chartType')
@@ -201,6 +201,11 @@ def socials_diagram(document):
         if set(value)-allowed: raise ValueError('Unsupported containment property; nested groups are not supported')
         args=(value['id'],value.get('label',value['id']),value['nodes'])
         return DiagramRegion(*args,label_angle=value.get('label_angle',0)) if region else DiagramGroup(*args)
+    region_layout=document.get('regionLayout','paired');orientation='horizontal'
+    if isinstance(region_layout,dict):
+        if set(region_layout)!={'orientation'} or region_layout['orientation'] not in ('horizontal','vertical'):raise ValueError('Region layout object needs horizontal/vertical orientation')
+        orientation=region_layout['orientation'];region_layout='paired'
+    algorithm=document.get('layout');algorithm='network' if algorithm=='force' else algorithm
     return TypedDiagram(tuple(nodes),tuple(edges),kind,document.get('title',''),
                         tuple(group(g) for g in document.get('groups',())),
-                        tuple(group(r,True) for r in document.get('regions',())),document.get('regionLayout','paired'))
+                        tuple(group(r,True) for r in document.get('regions',())),region_layout,orientation,document.get('direction'),algorithm,document.get('showRelationLabels',True))

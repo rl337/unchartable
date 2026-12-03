@@ -15,7 +15,8 @@ class SevenSegmentDisplay:
 
     text contains 1–64 supported characters; suffix is separately shaped text.
     digit_height defaults to 80, thickness to 6 and spacing to 8 scene units.
-    lit/unlit default to skin accent/grid; unlit=None selects the grid colour.
+    lit/unlit accept hex RGB/RGBA and default to skin accent/grid.
+    unlit=None still selects the grid; hide_inactive=True omits inactive segments.
     measure(context) returns content bounds; arrange never stretches the display.
     Invalid characters or insufficient viewport space raise ValueError.
 
@@ -30,6 +31,7 @@ class SevenSegmentDisplay:
     spacing: float = 8
     lit: str | None = None
     unlit: str | None = None
+    hide_inactive: bool = False
 
     def __post_init__(self):
         label(self.text); label(self.suffix)
@@ -38,7 +40,10 @@ class SevenSegmentDisplay:
         for v in (self.digit_height,self.thickness,self.spacing): finite_number(v)
         if self.digit_height < 12 or not 0 < self.thickness <= self.digit_height/8 or self.spacing < 0:
             raise ValueError('Display height >=12, thickness in (0,height/8], spacing >=0 required')
-        Skin(colors=tuple(c for c in (self.lit,self.unlit) if c is not None) or ('#000000',))
+        from .paint import validate_paint
+        for value in (self.lit,self.unlit):
+            if value is not None: validate_paint(value)
+        if type(self.hide_inactive) is not bool: raise ValueError('hide_inactive must be boolean')
 
     def _width(self, char):
         return self.thickness*2 if char in ':.' else self.digit_height*.55
@@ -64,7 +69,7 @@ class SevenSegmentDisplay:
                           'c':(x+w-t,h/2+t/2,t,h/2-1.5*t),'d':(x+t,h-t,w-2*t,t),
                           'e':(x,h/2+t/2,t,h/2-1.5*t),'f':(x,t,t,h/2-1.5*t),
                           'g':(x+t,h/2-t/2,w-2*t,t)}
-                items.extend(Rectangle(*box,on if key in SEGMENTS[char] else off,radius=t/3) for key,box in segments.items())
+                items.extend(Rectangle(*box,on if key in SEGMENTS[char] else off,radius=t/3) for key,box in segments.items() if not self.hide_inactive or key in SEGMENTS[char])
                 if char=='+': items.append(Rectangle(x+w/2-t/2,h*.3,t,h*.4,on,radius=t/3))
             x+=w+self.spacing
         if self.suffix: items.append(Text(x,h*.6,self.suffix,on,h*.3))

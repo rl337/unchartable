@@ -115,3 +115,11 @@ __all__ += ['CompositionOptions','FigureComposer','create_figure_composer','Rend
 
 from .scientific_panels import ScientificPanels, ScientificPanel, PanelSeries, PanelScale, PanelMarker
 __all__ += ['ScientificPanels','ScientificPanel','PanelSeries','PanelScale','PanelMarker']
+
+from .compact_observations import CompactWaveform, CompactSpectrum, CompactMeter
+__all__ += ['CompactWaveform','CompactSpectrum','CompactMeter']
+from .graph_layout import GraphPlan
+__all__ += ['GraphPlan']
+
+from .schematic_symbols import SymbolMetadata
+__all__ += ['SymbolMetadata']

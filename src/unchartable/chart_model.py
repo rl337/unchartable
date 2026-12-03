@@ -54,6 +54,11 @@ class Series:
     marker_radius : float, default 3.5
         Nonnegative marker radius in scene units. Zero hides ordinary point markers.
 
+    colors, color_labels : optional sequences
+        One RGB/RGBA override (or None for skin default) per bar observation.
+        Optional labels explain overrides in the legend; default uses categories.
+        Missing grouped bars are omitted; stacked/share still require full rows.
+
     Raises
     ------
     ValueError
@@ -69,9 +74,23 @@ class Series:
     kind: ChartKind | None = None
     sizes: tuple[float, ...] | None = None
     marker_radius: float = 3.5
+    colors: tuple[str | None,...] | None = None
+    color_labels: tuple[str,...] | None = None
 
     def __post_init__(self):
         object.__setattr__(self, 'values', tuple(self.values))
+        if self.colors is not None:
+            from .paint import validate_paint
+            object.__setattr__(self,'colors',tuple(self.colors))
+            if len(self.colors)!=len(self.values):raise ValueError('Observation colours must match values')
+            for color in self.colors:
+                if color is not None:validate_paint(color)
+        if self.color_labels is not None:
+            from .components import label
+            object.__setattr__(self,'color_labels',tuple(self.color_labels))
+            if self.colors is None or len(self.color_labels)!=len(self.values):raise ValueError('Colour labels require matching colours')
+            for text in self.color_labels:label(text)
+
         finite_number(self.marker_radius)
         if self.marker_radius < 0:
             raise ValueError('Marker radius must be nonnegative')
@@ -191,6 +210,7 @@ class Chart:
         if len(self.categories) > 5000 or len(self.series) > 24:
             raise ValueError('Use at most 5000 observations and 24 series')
         for s in self.series:
+            if s.colors is not None and (s.kind or self.kind)!=ChartKind.BAR:raise ValueError('Observation colours apply to bar series')
             if len(s.values) != len(self.categories):
                 raise ValueError('Each series needs one value per category')
             for v in s.values:

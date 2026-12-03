@@ -60,7 +60,7 @@ class DirectedGraphTests(unittest.TestCase):
         ports=(GraphPort('in','in'),GraphPort('out','out'))
         graph=DirectedGraph((GraphNode('a','A',ports),GraphNode('b','B',ports)),(GraphEdge('a','out','b','in'),GraphEdge('b','out','a','in')))
         layout=get_injector(ChartConfig).inject(GraphLayout)
-        with self.assertRaises(ValueError):layout.plan(graph,1000,600)
+        self.assertEqual(len(layout.plan(graph,1000,600).routes),2)
         graph=replace(graph,nodes=(replace(graph.nodes[0],position=(80,100)),replace(graph.nodes[1],position=(450,300))))
         plan=layout.plan(graph,1000,600)
         for route in plan.routes:

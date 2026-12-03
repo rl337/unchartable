@@ -71,13 +71,26 @@ class ChartLayout:
         if chart.bar_mode == BarMode.SHARE:
             tick_labels = [label + '%' for label in tick_labels]
         left = max(64, max((self.renderer.measure_text(t, 14) for t in tick_labels), default=0) + 24)
-        legend_width = max(self.renderer.measure_text(s.name, 14) for s in chart.series) + 40
+        legends=[]
+        for si,series in enumerate(chart.series):
+            default=skin.colors[si%len(skin.colors)]
+            legends.append((series.name,default))
+            if series.colors:
+                for i,color in enumerate(series.colors):
+                    if color is not None and series.values[i] is not None:
+                        entry=((series.color_labels[i] if series.color_labels else chart.categories[i]) or series.name,color)
+                        if entry not in legends:legends.append(entry)
+        legend_width = max(self.renderer.measure_text(name,14) for name,_ in legends)+40
         right = chart.width - legend_width - 28
         if margins is not None:
             left, reserved_right = margins
             right = chart.width-reserved_right
-        top, bottom = 86, chart.height - 76
-        if right-left < 160 or 90+len(chart.series)*26 > bottom:
+        from .label_layout import label_lines, label_extent
+        captions=chart.categories if chart.x_values is None else tuple(label for _,label in chart.x_axis.tick_pairs(chart.x_axis.scale.resolve(chart.x_values)))
+        blocks=[label_lines(self.renderer,t,chart.x_axis.label_wrap) for t in captions]
+        extent=max((label_extent(self.renderer,b,chart.x_axis.label_angle)[1] for b in blocks),default=14)
+        top, bottom = 86, chart.height-max(76,math.ceil(extent)+64)
+        if right-left < 160 or 90+len(legends)*26 > bottom:
             raise ValueError('Labels or legend do not fit; use a larger canvas or shorter labels')
         for caption, size, available in ((chart.title, 20, chart.width-48), (chart.y_axis.label or chart.y_label, 14, right-left)):
             if self.renderer.measure_text(caption, size) > available:
@@ -104,30 +117,39 @@ class ChartLayout:
                 xs.reverse()
             axis_pairs = list(zip(xs, chart.categories))
         previous_end = -math.inf
-        for xx, label in sorted(axis_pairs):
-            half = self.renderer.measure_text(label, 14)/2
-            if xx-half < previous_end+6 or xx-half < 0 or xx+half > chart.width:
-                raise ValueError('X-axis labels overlap; use fewer categories or a wider canvas')
-            previous_end = xx+half
-            items.append(Text(xx, bottom+14, label, skin.text, anchor='middle'))
+        for xx, caption in sorted(axis_pairs):
+            lines=label_lines(self.renderer,caption,chart.x_axis.label_wrap)
+            w,h=label_extent(self.renderer,lines,chart.x_axis.label_angle)
+            half=w/2
+            if chart.x_axis.label_overflow=='error' and (xx-half<previous_end+6 or xx-half<0 or xx+half>chart.width):
+                raise ValueError('X-axis labels overlap; wrap/rotate labels, enlarge canvas or select clip')
+            previous_end=xx+half
+            from .label_layout import label_items
+            geometry=label_items(lines,chart.x_axis.label_angle,skin.text,self.renderer)
+            if chart.x_axis.label_overflow=='clip' and (right-left)/n<=6:raise ValueError('Category slots need more than 6 units for clipping; enlarge canvas')
+            clipping=(-(right-left)/n/2+3,0,(right-left)/n-6,h+2) if chart.x_axis.label_overflow=='clip' else None
+            if chart.x_axis.label_wrap is None and chart.x_axis.label_angle==0 and clipping is None:
+                from dataclasses import replace
+                items.extend(replace(item,x=item.x+xx,y=item.y+bottom+14) for item in geometry)
+            else:items.append(Group(geometry,xx,bottom+14,clipping))
         items.append(Text((left+right)/2, chart.height-25, chart.x_axis.label or chart.x_label, skin.text, anchor='middle'))
+        for li,(name,color) in enumerate(legends):
+            items += [Rectangle(right+24,top+li*26,12,12,color),Text(right+44,top+li*26,name,skin.text)]
         data_items = []
         for si, series in enumerate(chart.series):
             color = skin.colors[si % len(skin.colors)]
-            items += [Rectangle(right+24, top+si*26, 12, 12, color), Text(right+44, top+si*26, series.name, skin.text)]
             kind = series.kind or chart.kind
             if kind == ChartKind.BAR:
-                if any(v is None for v in series.values):
-                    raise ValueError('Bar layers require complete observations')
                 bar_rows = intervals or [[(0, s.values[i] or 0) for s in chart.series] for i in range(len(chart.categories))]
                 slot = (right-left)/n
                 grouped = chart.bar_mode == BarMode.GROUPED
                 bar_indices = [i for i, s in enumerate(chart.series) if (s.kind or chart.kind) == ChartKind.BAR]
                 width = slot*.8/(len(bar_indices) if grouped else 1)
                 for i, row in enumerate(bar_rows):
+                    if series.values[i] is None:continue
                     start, end = row[si]
                     xx = xs[i]-slot*.4+(bar_indices.index(si)*width if grouped else 0)
-                    data_items.append(Rectangle(xx, min(y(start), y(end)), width*.94 if grouped else width, abs(y(end)-y(start)), color, 'bar'))
+                    data_items.append(Rectangle(xx, min(y(start), y(end)), width*.94 if grouped else width, abs(y(end)-y(start)), (series.colors[i] if series.colors else None) or color, 'bar'))
                 continue
             if kind == ChartKind.AREA and intervals is not None:
                 upper = [(xx, y(row[si][1])) for xx, row in zip(xs, intervals)]

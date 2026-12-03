@@ -59,3 +59,9 @@ constructor compatibility, injected hooks and one-shot/session parity. Existing
 consumer regression fixtures remain in `tests/test_consumer_adapters.py`.
 The gallery adds standalone native scientific-panel and compact-composer recipes;
 no public recipe requires a consumer compatibility import.
+
+## Additions after 0.2.0
+
+See the [post-adoption API mappings](adoption-followup.md) for compact displays,
+text fitting, signed scales, graph plans and layout policies. These are pending
+the planned 0.3.0 release; keep installed-version checks during migration.

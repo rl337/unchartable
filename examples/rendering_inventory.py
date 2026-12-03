@@ -30,3 +30,9 @@ CAPABILITIES = (
  ('Measured captions, keys and compact canvases',('AnnotatedFigure','FigureAnnotation','FigureComposer','CompositionOptions'),('annotated-figure','compact-composer','scientific-explicit-panels')),
  ('Coordinated skins and palettes',('WidgetSkin','AquaSkin','Skin','PaletteSkin'),('skin-neutral','skin-aqua','skin-benthic','skin-skittles','skin-watercolor','skin-dusk')),
 )
+
+CAPABILITIES += (
+ ('Compact supplied observations',('CompactWaveform','CompactSpectrum','CompactMeter'),tuple(kind+'-'+skin for kind in ('compact-waveform','compact-spectrum','compact-meter') for skin in ('neutral','aqua','benthic','skittles','watercolor','dusk'))),
+ ('Fitting, signed scales and dense labels',('Text','ColorScale','Axis'),('fitted-text','signed-scale-neutral','dense-labels-neutral')),
+ ('Measured graph policies and symbol metadata',('GraphOptions','GraphPlan','SymbolMetadata'),('graph-lr','graph-rl','graph-tb','graph-bt','graph-feedback','graph-network','grouped-regions','studio-routing')),
+)

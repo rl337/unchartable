@@ -1,11 +1,10 @@
 # Shared rendering release stories
 
-Status: all eight implementation chunks complete in the local checkout; see
-[verified increments and remaining release gates](shared-rendering-progress.md).
-The stories below remain acceptance targets, not claims of shipped capabilities. All features from
-issues [#2][i2] and [#4][i4], plus regression fixes [#1][i1] and [#3][i3], target
-one release. The version number is not yet selected. Implementation can use
-small changes; the release gate covers the whole scope.
+Status: released in 0.2.0. The historical acceptance scope below covers issues
+[#2][i2] and [#4][i4], with regression fixes [#1][i1] and [#3][i3]. See the
+[0.2.0 release note](../guides/release-0.2.0.md) and
+[implementation record](shared-rendering-progress.md). Remaining requests from
+consumer adoption are tracked in the [follow-up plan](adoption-followup-release.md).
 
 Personas are defined in [the project persona catalogue](personas.md). Existing
 [charting requirements](../requirements/charting-library.md),

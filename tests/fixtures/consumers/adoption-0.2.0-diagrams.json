@@ -1,0 +1,259 @@
+{
+  "architecture": {
+    "chartType": "whiteboard",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser UI"
+      },
+      {
+        "id": "cache",
+        "label": "Local state"
+      },
+      {
+        "id": "api",
+        "label": "Application API"
+      },
+      {
+        "id": "worker",
+        "label": "Background worker"
+      },
+      {
+        "id": "database",
+        "label": "Database"
+      }
+    ],
+    "groups": [
+      {
+        "id": "client",
+        "label": "Client side",
+        "nodes": [
+          "browser",
+          "cache"
+        ]
+      },
+      {
+        "id": "server",
+        "label": "Server side",
+        "nodes": [
+          "api",
+          "worker",
+          "database"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "browser",
+        "target": "cache",
+        "label": "view state"
+      },
+      {
+        "source": "browser",
+        "target": "api",
+        "label": "HTTPS / JSON"
+      },
+      {
+        "source": "api",
+        "target": "worker",
+        "label": "queue work"
+      },
+      {
+        "source": "api",
+        "target": "database",
+        "label": "query"
+      },
+      {
+        "source": "worker",
+        "target": "database",
+        "label": "write results"
+      }
+    ]
+  },
+  "cycle": {
+    "chartType": "whiteboard",
+    "nodes": [
+      {
+        "id": "a",
+        "label": "A"
+      },
+      {
+        "id": "b",
+        "label": "B"
+      },
+      {
+        "id": "c",
+        "label": "C"
+      }
+    ],
+    "edges": [
+      {
+        "source": "a",
+        "target": "b"
+      },
+      {
+        "source": "b",
+        "target": "c"
+      },
+      {
+        "source": "c",
+        "target": "a"
+      }
+    ]
+  },
+  "regions": {
+    "chartType": "whiteboard",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser UI"
+      },
+      {
+        "id": "cache",
+        "label": "Local state"
+      },
+      {
+        "id": "api",
+        "label": "Application API"
+      },
+      {
+        "id": "worker",
+        "label": "Background worker"
+      },
+      {
+        "id": "database",
+        "label": "Database"
+      }
+    ],
+    "edges": [
+      {
+        "source": "browser",
+        "target": "cache",
+        "label": "view state"
+      },
+      {
+        "source": "browser",
+        "target": "api",
+        "label": "HTTPS / JSON"
+      },
+      {
+        "source": "api",
+        "target": "worker",
+        "label": "queue work"
+      },
+      {
+        "source": "api",
+        "target": "database",
+        "label": "query"
+      },
+      {
+        "source": "worker",
+        "target": "database",
+        "label": "write results"
+      }
+    ],
+    "regions": [
+      {
+        "id": "client",
+        "label": "Client side",
+        "nodes": [
+          "browser",
+          "cache"
+        ]
+      },
+      {
+        "id": "server",
+        "label": "Server side",
+        "nodes": [
+          "api",
+          "worker",
+          "database"
+        ]
+      }
+    ],
+    "regionLayout": {
+      "orientation": "vertical"
+    }
+  },
+  "combined": {
+    "chartType": "whiteboard",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser UI"
+      },
+      {
+        "id": "cache",
+        "label": "Local state"
+      },
+      {
+        "id": "api",
+        "label": "Application API"
+      },
+      {
+        "id": "worker",
+        "label": "Background worker"
+      },
+      {
+        "id": "database",
+        "label": "Database"
+      }
+    ],
+    "edges": [
+      {
+        "source": "browser",
+        "target": "cache",
+        "label": "view state"
+      },
+      {
+        "source": "browser",
+        "target": "api",
+        "label": "HTTPS / JSON"
+      },
+      {
+        "source": "api",
+        "target": "worker",
+        "label": "queue work"
+      },
+      {
+        "source": "api",
+        "target": "database",
+        "label": "query"
+      },
+      {
+        "source": "worker",
+        "target": "database",
+        "label": "write results"
+      }
+    ],
+    "regions": [
+      {
+        "id": "client",
+        "label": "Client side",
+        "nodes": [
+          "browser",
+          "cache"
+        ]
+      },
+      {
+        "id": "server",
+        "label": "Server side",
+        "nodes": [
+          "api",
+          "worker",
+          "database"
+        ]
+      }
+    ],
+    "regionLayout": "paired",
+    "groups": [
+      {
+        "id": "storage",
+        "label": "Storage",
+        "nodes": [
+          "database"
+        ]
+      }
+    ]
+  }
+}

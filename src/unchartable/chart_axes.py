@@ -98,6 +98,10 @@ class Axis:
         Python numeric format specification (for example '.1f') or strftime
         pattern for dates (for example '%b %d'). None chooses a default.
 
+    label_wrap, label_angle, label_overflow
+        Optional measured word-wrap width, rotation in degrees (-90..90), and
+        error (default) or clip. These affect labels, never values or ordering.
+
     >>> from unchartable import Axis
     >>> Axis(ticks=(0, 1), format='.1f').tick_pairs((0, 1))
     ((0.0, '0.0'), (1.0, '1.0'))
@@ -106,8 +110,18 @@ class Axis:
     label: str = ''
     ticks: tuple | None = None
     format: str | None = None
+    label_wrap: float | None = None
+    label_angle: float = 0
+    label_overflow: str = 'error'
 
     def __post_init__(self):
+        def finite_number(value):
+            if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value):raise ValueError('Label geometry must be finite')
+        finite_number(self.label_angle)
+        if not -90<=self.label_angle<=90 or self.label_overflow not in ('error','clip'): raise ValueError('Invalid label angle or overflow policy')
+        if self.label_wrap is not None:
+            finite_number(self.label_wrap)
+            if self.label_wrap<8: raise ValueError('Label wrap must be at least 8 units')
         if not isinstance(self.label, str) or any(ord(c) < 32 for c in self.label):
             raise ValueError('Axis label must be single-line text')
         if self.ticks is not None:
