@@ -1,6 +1,22 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.3.0
+
+- Compact waveform, spectrum and segmented mono/stereo meters.
+- Horizontal text fitting, RGBA displays and bounded alpha reconstruction.
+- Diverging/symmetric-log scales, ink-measured category labels and per-bar colours.
+- Measured graph plans, four symbol anchors and catalogue identity.
+- Cycles, groups within regions, four directions and bounded network layout.
+- Correct divider orientation, paired dotted boundaries and deployment routing.
+- 420 checks and 144 executable gallery examples; downstream source review approved.
+
+## 0.2.0
+
+Native composition, scientific panels, typed diagrams, code figures, screen
+widgets and rendering sessions. See docs/guides/release-0.2.0.md.
+
+
+## 0.1.0
 
 Initial development release:
 
@@ -9,6 +25,3 @@ Initial development release:
 - Composed figures, grids, windows and SVG/optional PNG output.
 - A unified `render()` API, executable Python documentation and example gallery.
 - Packaged fonts, explicit dependency-injection hooks and MIT licensing.
-
-This version is not yet published. Release dates and package links are added
-only after the registry upload has been verified.

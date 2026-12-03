@@ -1,6 +1,6 @@
 # Rendering additions after 0.2.0
 
-These additions are implemented in the working tree for the planned 0.3.0 release;
+These additions are included in the 0.3.0 release candidate;
 0.2.0 installations do not contain them. Existing adapters remain supported.
 Check the installed version before removing a downstream workaround.
 
