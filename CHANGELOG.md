@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.3.0 — 2026-12-02
 
 - Compact waveform, spectrum and segmented mono/stereo meters.
 - Horizontal text fitting, RGBA displays and bounded alpha reconstruction.
@@ -14,7 +14,6 @@
 
 Native composition, scientific panels, typed diagrams, code figures, screen
 widgets and rendering sessions. See docs/guides/release-0.2.0.md.
-
 
 ## 0.1.0
 
