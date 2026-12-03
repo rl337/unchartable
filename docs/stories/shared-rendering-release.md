@@ -1,6 +1,7 @@
 # Shared rendering release stories
 
-Status: implementation in progress; see [verified increments](shared-rendering-progress.md).
+Status: all eight implementation chunks complete in the local checkout; see
+[verified increments and remaining release gates](shared-rendering-progress.md).
 The stories below remain acceptance targets, not claims of shipped capabilities. All features from
 issues [#2][i2] and [#4][i4], plus regression fixes [#1][i1] and [#3][i3], target
 one release. The version number is not yet selected. Implementation can use

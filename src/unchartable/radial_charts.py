@@ -33,7 +33,7 @@ class RingChart:
         Single-line heading.
     hole : float, default 0.45
         Fraction of radius left empty in the centre, from 0 inclusive to 0.9
-        exclusive. Zero is permitted only for a single dataset (a pie).
+        exclusive. Zero fills the innermost ring to its centre.
 
     Returns
     -------
@@ -69,8 +69,6 @@ class RingChart:
         finite_number(self.hole)
         if not 0 <= self.hole < .9 or not self.categories or not self.series:
             raise ValueError('Rings require data and a hole fraction from 0 to 0.9 exclusive')
-        if self.hole == 0 and len(self.series) != 1:
-            raise ValueError('Multiple datasets require a nonzero centre hole')
         if len(set(self.categories)) != len(self.categories):
             raise ValueError('Radial categories must be unique')
         for text in (*self.categories, self.title, *(s.name for s in self.series)):
@@ -94,12 +92,12 @@ class RingChart:
         if radius < 40 or 70+26*len(self.categories) > height or context.renderer.measure_text(self.title, 20) > width-32:
             raise ValueError('Radial chart viewport is too small')
         thickness = radius*(1-self.hole)/len(self.series)
-        if thickness < 4:
+        if thickness - (2 if len(self.series)>1 else 0) < 4:
             raise ValueError('Too many rings for this viewport')
         items = [Rectangle(0, 0, width, height, skin.background), Text(16, 16, self.title, skin.text, 20)]
         for j, series in enumerate(self.series):
             outer = radius-j*thickness
-            inner = outer-thickness + (2 if len(self.series)>1 else 0)
+            inner = max(0, outer-thickness) + (2 if len(self.series)>1 and j < len(self.series)-1 else 0)
             start = -math.pi/2
             total = sum(series.values)
             for i, value in enumerate(series.values):
@@ -205,3 +203,63 @@ def DoughnutChart(categories, values, *, title='', name='Values', hole=.45):
     True
     """
     return RingChart(tuple(categories), (Series(name, tuple(values)),), title, hole)
+
+
+@dataclass(frozen=True)
+class CategoryShareRings:
+    """One category per ring, each against the same positive dataset total.
+
+    categories/values are nonempty equally sized sequences, with unique labels
+    and finite nonnegative values. denominator defaults to sum(values); if given
+    it must be positive and at least that sum. Outer-to-inner order is input order.
+    hole is a radius fraction in [0,.9); rings thinner than four units fail.
+    Muted remainder uses the skin grid colour. SVG/PNG consume the same arcs.
+
+    >>> from unchartable import CategoryShareRings, render
+    >>> rings = CategoryShareRings(('A','B','C'), (2,3,5))
+    >>> rings.shares
+    (0.2, 0.3, 0.5)
+    >>> render(rings).media_type
+    'image/svg+xml'
+    """
+    categories: tuple
+    values: tuple
+    title: str = ''
+    hole: float = .35
+    denominator: float | None = None
+
+    def __post_init__(self):
+        categories, values = tuple(self.categories), tuple(self.values)
+        RingChart(categories, (Series('Values',values),), self.title, self.hole)
+        total = sum(values) if self.denominator is None else self.denominator
+        finite_number(total)
+        if total <= 0 or total < sum(values): raise ValueError('Denominator must cover the positive dataset total')
+        object.__setattr__(self,'categories',categories)
+        object.__setattr__(self,'values',values)
+        object.__setattr__(self,'denominator',total)
+
+    @property
+    def shares(self):
+        return tuple(v/self.denominator for v in self.values)
+
+    def arrange(self, context, width, height):
+        skin=context.skin.chart_skin()
+        labels=[f'{c}: {v:g} / {self.denominator:g} ({v/self.denominator:.1%})' for c,v in zip(self.categories,self.values)]
+        legend=max(context.renderer.measure_text(t,14) for t in labels)+50
+        cx=(width-legend)/2; cy=height/2+10; radius=min(cx-20,(height-100)/2)
+        thickness=radius*(1-self.hole)/len(labels)
+        if radius<40 or thickness-(2 if len(labels)>1 else 0)<4 or 80+26*len(labels)>height or context.renderer.measure_text(self.title,20)>width-32:
+            raise ValueError('Category rings need more space; rings must be at least four units thick')
+        items=[Rectangle(0,0,width,height,skin.background),Text(16,16,self.title,skin.text,20)]
+        for i,share in enumerate(self.shares):
+            outer=radius-i*thickness; inner=max(0,outer-thickness)+(2 if i<len(labels)-1 else 0)
+            start=-math.pi/2; middle=start+share*math.tau
+            for a,b,colour in ((start,middle,skin.colors[i%len(skin.colors)]),(middle,start+math.tau,skin.grid)):
+                if b==a: continue
+                commands=[('M',cx+outer*math.cos(a),cy+outer*math.sin(a)),*arc(cx,cy,outer,a,b)]
+                if inner:
+                    commands += [('L',cx+inner*math.cos(b),cy+inner*math.sin(b)),*arc(cx,cy,inner,b,a)]
+                else: commands += [('L',cx,cy)]
+                items.append(Path(tuple(commands+[('Z',)]),colour))
+            items += [Rectangle(width-legend,50+26*i,12,12,skin.colors[i%len(skin.colors)]),Text(width-legend+20,48+26*i,labels[i],skin.text,14)]
+        return tuple(items)

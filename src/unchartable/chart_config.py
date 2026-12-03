@@ -36,6 +36,22 @@ class ChartConfig(Config):
     >>> render(PieChart(('A','B'),(2,3)), config=ReportConfig).media_type
     'image/svg+xml'
     """
+    def get_render_session_class(self):
+        from .render_session import RenderSession
+        return RenderSession
+
+    def get_render_cache_options(self):
+        from .render_session import RenderCacheOptions
+        return RenderCacheOptions()
+
+    def get_scene_service_class(self):
+        from .scene_service import SceneService
+        return SceneService
+
+    def get_scene_limits(self):
+        from .scene_service import SceneLimits
+        return SceneLimits()
+
     def get_socials_service_class(self):
         from .socials_adapter import SocialsChartService
         return SocialsChartService
@@ -88,6 +104,12 @@ class ChartConfig(Config):
         from .socials_panels import SocialsPanelService
         from .neostudio_adapter import NeoStudioSceneService
         from .submediant_adapter import SubmediantDiagramService
+        from .scene_service import SceneService, SceneLimits
+        from .render_session import RenderSession, RenderCacheOptions
+        self.register(RenderSession, self.get_render_session_class())
+        self.register(RenderCacheOptions, self.get_render_cache_options, singleton=True)
+        self.register(SceneService, self.get_scene_service_class())
+        self.register(SceneLimits, self.get_scene_limits, singleton=True)
         self.register(SocialsChartService, self.get_socials_service_class())
         self.register(SocialsPanelService, self.get_socials_panel_service_class())
         self.register(NeoStudioSceneService, self.get_neostudio_service_class())
@@ -180,3 +202,33 @@ def create_figure_service(config=ChartConfig) -> FigureService:
     'image/svg+xml'
     """
     return get_injector(config).inject(FigureService)
+
+
+def create_scene_service(config=ChartConfig):
+    """Create a reusable validated scene service through Config hooks.
+
+    config defaults to ChartConfig (SVG); PillowChartConfig enables PNG and RGBA.
+    Override get_scene_limits() or get_scene_service_class() on a Config subclass.
+    The service writes no files and does not evaluate application events.
+
+    >>> from unchartable import create_scene_service, Scene
+    >>> create_scene_service().layout(Scene(20, 20, ())).width
+    20
+    """
+    from .scene_service import SceneService
+    return get_injector(config).inject(SceneService)
+
+
+def create_render_session(config=ChartConfig):
+    """Create caller-owned reusable services and bounded layout caches via pyiv.
+
+    config defaults to SVG; use PillowChartConfig for PNG and raw RGBA. Override
+    get_render_session_class() and get_render_cache_options() on a Config subclass.
+    Models remain injector-independent and no process-global injector is created.
+
+    >>> from unchartable import create_render_session
+    >>> create_render_session().cache_info()['layouts']
+    0
+    """
+    from .render_session import RenderSession
+    return get_injector(config).inject(RenderSession)

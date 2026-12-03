@@ -38,8 +38,10 @@ Studio, and missing line samples break paths. The adapter does not modify inputs
 Supported: grouped/signed stacked/share bars, line/area charts, numeric and ISO
 date X, log/reversed axes where meaningful, scatter/bubble charts, pie/doughnut
 and dataset rings. Bars retain Studio's 60-category bound. Other chart inputs
-currently retain Unchartable's 1000-row bound, not Studio's 5000-row ceiling.
-Duplicate category labels fail rather than being silently aggregated.
+support up to 5000 observations without implicit downsampling.
+Duplicate categorical labels fail rather than being silently aggregated. Numeric/date
+coordinates may repeat; stable input order among equal coordinates and missing
+samples are preserved. Observation identity is its sequence position, not its label.
 
 The settings names match Studio (`x`, `y`, `series`, `size`, `xkind`, `xlog`,
 `ylog`, `reverseX`, `reverseY`, `cutout`, `ratio`, `annotations`, `compact`).
@@ -53,8 +55,11 @@ this is data/settings compatibility, not pixel-identical browser output.
 work in `ChartConfig.get_widget_skin()`. CSS font stacks are not executed;
 the injected font provider determines portable text in SVG and PNG.
 
-Gaussian density, highlighted scatter groups and category-share rings currently
-raise an explicit error. Multiple dataset rings require a nonzero cutout.
+Gaussian density, highlighted scatter groups and category-share rings are supported.
+Scatter modes are bubbles, density and both; groupColumn/highlightGroups select
+existing groups without changing density. Bandwidth is .02–.18 of each displayed
+axis; the grid is 160×120 and peak-normalised. Category rings share a common
+dataset total; dataset rings normalise separately and can have a zero cutout.
 The browser editor, CSV parser and text/software-diagram families are not
 reimplemented here. A Python import cannot replace a browser JavaScript import;
 Socials will still need a bridge when its host is migrated.
@@ -124,8 +129,11 @@ Nodes keep their authored coordinates; the adapter does not reflow a desktop.
 `state` is the host's evaluated node-property map, not timeline events. An
 omitted map draws initial node properties. NeoStudio retains event evaluation,
 pointer gestures, application commands, clocking and video composition. Pointer
-geometry may be supplied as ordinary resolved nodes. Non-regular font weights,
-compressed `max_width` text and unsupported node kinds currently raise errors.
+geometry may be supplied as ordinary resolved nodes. Real font weights/styles use explicit font-provider selection. Compressed
+`max_width` text remains unsupported and fails with the node ID/property; wrapping
+and clipping are separate supported operations. Unknown properties fail explicitly.
+`NeoStudioSceneService.capabilities()` lists recognised node properties; the text
+`capabilities` field is retained application metadata, not a drawing instruction.
 
 Use `FontProvider.path()` to supply NeoStudio's original UI/mono fonts and
 `fallback_paths()` for an explicit ordered symbol-font fallback. Default fonts
@@ -180,4 +188,39 @@ packed_rgba = image.tobytes()  # row-major RGBA; row stride = width * 4 bytes
 
 The caller owns the mutable image. No pixel buffers are shared with later renders.
 This is a Pillow-specific capability; an SVG renderer does not return raster
-pixels. The proposed backend-neutral public scene service remains pending.
+pixels. Use `create_scene_service(PillowChartConfig).render_rgba(scene)` for the public
+validated path. `layout(scene)` validates without encoding; SVG configurations
+reject raw raster output explicitly.
+
+### Scatter model compatibility
+
+Scatter adapter modes, including ordinary bubbles, now return
+`GaussianScatter`. Render it through the same public rendering/composition API.
+The `x_values` compatibility property remains available; callers relying on
+`isinstance(result, Chart)` should accept the new model. Highlight selection
+preserves circle geometry and the shared area key.
+
+### Typed documents and resolved indicators
+
+`socials_diagram(document)` translates supported `class-model`,
+`dependency-injection`, `signal-flow` and `whiteboard` documents. It maps existing
+relationship aliases (`inherits`, `implements`, `requires`, `binds`, `provides`,
+`audio`) to typed semantic relations and preserves direction. Explicit signal
+roles distinguish audio stages from terminal visualizations. Node `x`/`y` may be
+supplied together for all nodes; otherwise shared layout selects positions.
+
+Flat `groups` or exhaustive `regions` are supported. `regionLayout` is currently
+a `paired`/`radial` string; browser-specific layout objects are rejected explicitly.
+The shared limits are 40 nodes and 100 edges (lower than the browser's 60/120).
+Unknown properties and unsupported mixed document kinds fail. This is a supported
+translation subset, not a claim of full browser document or pixel compatibility.
+
+The resolved-screen adapter now accepts `pointer` (`size`, `scale`) and `caret`
+(`height`, `thickness`, `scale`), with `x`/`y` anchored to the pointer tip or caret
+top-centre. Snapshot overrides include size/scale/thickness and retain base-reset
+semantics. Use `SevenSegmentDisplay` for content-sized clock/readout geometry;
+application time formatting and pointer choreography remain downstream.
+
+Use `create_render_session(PillowChartConfig)` for repeated resolved snapshots
+and raw RGBA output. Include `session.metadata()` and complete inputs in external
+cache keys, and call `invalidate()` after custom rendering-policy changes.

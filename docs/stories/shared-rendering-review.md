@@ -46,3 +46,45 @@ production-efficiency stories; added equipment-author and reader participation.
 Wayne retains technical teaching; Jill remains presentation author/reviewer.
 Story IDs, feature scope and regression gates are unchanged. Author consistency
 checks cover the nine-persona revision; it has not had a new independent review.
+
+## First four implementation chunks
+
+A fresh-context, read-only review found six actionable issues: bubble areas
+changed when highlights were enabled; bubble key radius differed from the plot;
+ring minimum thickness excluded gaps; generated viewport bars ignored opacity;
+supplied variable fonts silently clamped unavailable weights; and the density
+key endpoint was more opaque than peak density. All six were corrected with
+regression coverage. Scatter adapter modes now share one GaussianScatter model,
+including ordinary bubbles. Review covered implementation and acceptance
+evidence; release-wide consumer adoption and performance remain pending.
+
+## Final four chunks: independent review and resolutions
+
+The reviewer manifest comprised the final five stories in
+`shared-rendering-release.md`, public API/adapter documentation, new display,
+indicator, typed-diagram, code-figure and session modules and their focused tests,
+plus the local reference diagram/text implementations. Review was read-only and
+used no author conversation or prior verdict. A second fresh reviewer checked
+the resulting contracts and code.
+
+Accepted findings and resolutions:
+
+- Vertical typed edges could not place captions. Added rotated, measured labels
+  in clear vertical spans and both-backend regression coverage.
+- Session metadata included object addresses and omitted Cartesian chart skins.
+  Replaced addresses with stable class/configuration identities; included actual
+  chart/figure skins and tested both equivalence and invalidation.
+- Pointer miter joins exceeded advertised bounds. Used shared round-joined
+  polygon geometry, keeping the tip anchored and bounds conservative.
+- Parallelogram endpoints used the surrounding rectangle. Anchors now intersect
+  the visible sloping boundary, with exact endpoint regression assertions.
+- Custom font configuration/selections were absent from external cache metadata.
+  Added provider `identity()` and explicit/previously used font-selection digests,
+  tested switching custom roles between packaged faces after invalidation.
+- Valid large code figures encountered the raw-scene node budget only in sessions.
+  Aligned high-level rendering with the convenience API's model/layout limits;
+  raw scenes and resolved snapshots retain their validation/resource boundaries.
+  Added an exact 12,070-character regression and a separate raw-scene budget test.
+
+No finding was rejected. Release publication and downstream package verification
+remain separate gates, not claims made by these implementation checks.

@@ -13,8 +13,9 @@ requires-python = ">=3.11"
 dependencies = ["pyiv>=1.1.1,<2", "fonttools>=4.60,<5", "uharfbuzz>=0.50,<1", "fontpkg==0.2.2", "fontpkg-inter==4.1.post1", "fontpkg-roboto-mono==3.1"]
 
 [project.optional-dependencies]
+syntax = ["Pygments>=2.18,<3"]
 pillow = ["Pillow>=10.1", "aggdraw>=1.3,<2"]
-dev = ["Pillow>=10.1", "aggdraw>=1.3,<2", "build>=1", "resvg-py>=0.2,<1"]
+dev = ["Pygments>=2.18,<3", "Pillow>=10.1", "aggdraw>=1.3,<2", "build>=1", "resvg-py>=0.2,<1"]
 
 [project.urls]
 Homepage = "https://rl337.org/unchartable/"

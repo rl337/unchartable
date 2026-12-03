@@ -94,7 +94,7 @@ class Chart:
     Parameters
     ----------
     categories : sequence[str]
-        1–1000 unique nonempty observation labels. Every series must have one value
+        1–5000 nonempty observation labels (unique for categorical X). Every series must have one value
         per category. For numeric/date axes, labels still identify observations.
     series : sequence[Series]
         1–24 uniquely named series. At least one numeric value is required.
@@ -175,7 +175,7 @@ class Chart:
             raise ValueError('Provide categories and at least one series')
         if any(not isinstance(c, str) or not c for c in self.categories):
             raise ValueError('Category labels must be nonempty strings')
-        if len(set(self.categories)) != len(self.categories):
+        if self.x_values is None and len(set(self.categories)) != len(self.categories):
             raise ValueError('Category labels must be unique')
         if any(not isinstance(s.name, str) or not s.name for s in self.series):
             raise ValueError('Series names must be nonempty strings')
@@ -188,8 +188,8 @@ class Chart:
                 raise ValueError('Labels must be single-line text without control characters or invalid Unicode')
         if any(type(n) is not int or not 320 <= n <= 4096 for n in (self.width, self.height)):
             raise ValueError('Canvas dimensions must be integers between 320 and 4096')
-        if len(self.categories) > 1000 or len(self.series) > 24:
-            raise ValueError('Use at most 1000 categories and 24 series')
+        if len(self.categories) > 5000 or len(self.series) > 24:
+            raise ValueError('Use at most 5000 observations and 24 series')
         for s in self.series:
             if len(s.values) != len(self.categories):
                 raise ValueError('Each series needs one value per category')
@@ -220,8 +220,8 @@ class Chart:
                 raise ValueError('Numeric X values require a non-bar chart and matching length')
             for x in self.x_values:
                 finite_number(x)
-            if any((s.kind or self.kind) != ChartKind.SCATTER for s in self.series) and any(a >= b for a, b in zip(self.x_values, self.x_values[1:])):
-                raise ValueError('Line and area X values must be strictly increasing')
+            if any((s.kind or self.kind) != ChartKind.SCATTER for s in self.series) and any(a > b for a, b in zip(self.x_values, self.x_values[1:])):
+                raise ValueError('Line and area X values must be nondecreasing')
 
 
 def finite_number(value):

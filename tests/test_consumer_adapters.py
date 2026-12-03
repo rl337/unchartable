@@ -160,10 +160,10 @@ class ConsumerAdaptersTest(unittest.TestCase):
     def test_socials_rejects_semantic_loss(self):
         data = {'headers': ['X', 'Y'], 'rows': [['1', '2'], ['2', '3']]}
         base = dict(type='line', x='X', series=['Y'], xkind='number')
-        failures = [dict(family='panels'), dict(type='scatter', mode='density', y='Y'),
+        failures = [dict(family='panels'), dict(type='scatter', mode='unknown', y='Y'),
                     dict(groupColumn='X'), dict(xkind='category', xlog=True),
                     dict(type='area', mode='overlay', ylog=True), dict(series=['missing']),
-                    dict(type='pie', mode='category-rings', y='Y')]
+                    dict(type='pie', mode='unknown', y='Y')]
         for change in failures:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 socials_chart(data, base | change)

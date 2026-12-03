@@ -42,7 +42,7 @@ class SVGRenderer(Renderer):
                     import base64
                     SubElement(parent, 'image', x=str(n.x), y=str(n.y), width=str(n.width), height=str(n.height), preserveAspectRatio='none', href='data:image/png;base64,'+base64.b64encode(n.data).decode('ascii'))
                 elif isinstance(n, Text):
-                    run = self.text_layout.shape(n.text, n.size, n.family)
+                    run = self.text_layout.shape(n.text, n.size, n.family, weight=n.weight, style=n.style)
                     x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]
                     pen = SVGPathPen(None)
                     run.draw(pen, x, n.y)

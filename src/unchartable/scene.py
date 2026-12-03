@@ -4,6 +4,16 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Rectangle:
+    """A filled rectangle in scene units.
+
+    x/y specify its top-left corner; width/height are nonnegative extents.
+    fill is a colour; radius rounds corners. role is optional semantic metadata.
+    Use SceneService to validate geometry before encoding.
+
+    >>> from unchartable import Rectangle
+    >>> Rectangle(0, 0, 20, 10, '#112233').width
+    20
+    """
     x: float
     y: float
     width: float
@@ -15,6 +25,16 @@ class Rectangle:
 
 @dataclass(frozen=True)
 class Polyline:
+    """Connected scene-coordinate points with optional closed fill.
+
+    points are (x,y) pairs; stroke and width define the line. closed joins the
+    final point to the first; fill optionally colours the interior. role is
+    semantic metadata. SceneService checks finite coordinates and extents.
+
+    >>> from unchartable import Polyline
+    >>> Polyline(((0,0),(10,10)), '#112233').closed
+    False
+    """
     points: tuple[tuple[float, float], ...]
     stroke: str
     width: float = 2
@@ -25,6 +45,16 @@ class Polyline:
 
 @dataclass(frozen=True)
 class Circle:
+    """A filled circle in scene units.
+
+    x/y identify the centre, radius is nonnegative and fill supplies colour.
+    No application animation or data scaling occurs in this primitive.
+    SceneService checks finite geometry before rendering.
+
+    >>> from unchartable import Circle
+    >>> Circle(10, 10, 5, '#112233').radius
+    5
+    """
     x: float
     y: float
     radius: float
@@ -33,6 +63,17 @@ class Circle:
 
 @dataclass(frozen=True)
 class Text:
+    """A shaped single line positioned by its ink top and advance anchor.
+
+    x/y are scene units; size is a positive font size. anchor is start/middle/end.
+    family selects the configured font role; weight is a real 100–900 font weight
+    and style is normal/italic. Multiline callers split lines explicitly.
+    TextLayout exposes baseline-relative ink bounds for other alignment choices.
+
+    >>> from unchartable import Text
+    >>> Text(10, 10, 'Hello', '#112233', weight=700).weight
+    700
+    """
     x: float
     y: float
     text: str
@@ -40,10 +81,22 @@ class Text:
     size: int = 14
     anchor: str = 'start'
     family: str = 'sans-serif'
+    weight: int = 400
+    style: str = 'normal'
 
 
 @dataclass(frozen=True)
 class Group:
+    """Translated children with optional rectangular clipping and group opacity.
+
+    children are scene primitives. x/y translate their local coordinates.
+    clip is (x,y,width,height) in group-local units; opacity is from zero to one
+    and applies to the composed group. Nesting is bounded by SceneService.
+
+    >>> from unchartable import Group
+    >>> Group((), opacity=.5).opacity
+    0.5
+    """
     children: tuple
     x: float = 0
     y: float = 0
@@ -59,6 +112,16 @@ class Group:
 
 @dataclass(frozen=True)
 class Scene:
+    """Resolved geometry with explicit integer canvas dimensions.
+
+    width/height are scene units and items are ordered drawing primitives.
+    Models are experimental 0.x contracts. SceneService validates resource limits
+    and geometry without writing files; render(scene) validates then encodes.
+
+    >>> from unchartable import Scene, render
+    >>> render(Scene(100, 60, ())).media_type
+    'image/svg+xml'
+    """
     width: int
     height: int
     items: tuple[Rectangle | Polyline | Circle | Text | Group, ...]
@@ -135,7 +198,16 @@ class Path:
 
 @dataclass(frozen=True)
 class Image:
-    """Self-contained PNG bytes; renderers never fetch external image resources."""
+    """Self-contained PNG placed at x/y with explicit display width/height.
+
+    data contains PNG bytes, never a network URL. Dimensions must be positive.
+    Construction checks the header; SceneService checks CRC, pixel budgets and
+    compressed scanlines before encoding. Interlaced PNG is not supported there.
+
+    >>> from unchartable import SceneImage
+    >>> SceneImage.__name__
+    'Image'
+    """
     x: float
     y: float
     width: float

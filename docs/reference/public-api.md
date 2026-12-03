@@ -129,3 +129,168 @@ aliases are retained for existing callers. New callers should use the core data
 models. Named palettes belong to `widget_skin`, with `palette_skin(name)` as the
 public helper and `PaletteSkin` for explicit palette data. The public gallery
 uses these generic APIs and does not import compatibility modules.
+
+
+## Validated scenes and portable text
+
+`Scene`, `Text`, `Group`, `Rectangle`, `Circle`, `Polyline`, `Path` and `SceneImage`
+are public resolved geometry. `render(scene)` validates then encodes;
+`create_scene_service(config)` returns a reusable service with `layout`, `render`
+and Pillow-only `render_rgba`. Layout performs no encoding or filesystem writes.
+Scene APIs remain experimental 0.x contracts. Unknown primitives and properties
+fail; they are never silently omitted.
+
+`SceneLimits` bounds canvas/image dimensions, total decoded image pixels, embedded
+bytes, nodes, path commands, text and nesting. PNG validation checks chunk CRCs
+and compressed scanlines; interlaced PNG is explicitly unsupported. Error messages
+identify a scene item/property, or a resolved adapter node ID/property. Scenes
+accept hex RGB/RGBA and basic named colours; use hex for portable custom colours.
+Snapshots always override the base document, not the preceding snapshot.
+
+`TextLayout.shape(text, size, family, weight=400, style='normal')` returns a
+`TextRun` with `advance_width`, `ink_bounds`, `ascent`, `descent`, `line_gap` and
+`line_height`. Bounds use baseline origin and positive Y downward. Empty/space-only
+runs have no ink (`None`); whitespace still advances. Newlines are rejected:
+shape each line and explicitly space baselines. `Text` positions its ink top;
+use the baseline-relative bounds to calculate other alignment choices.
+
+`FontProvider.resolve(family, weight, style)` selects real files and variable
+weight coordinates without simulated bold/italic. Override it for supplied fonts
+such as IBM Plex; regular-only legacy `path()` overrides continue to work.
+Unknown families or unavailable styles fail. Measurement and both renderers use
+the same shaping pipeline. Horizontal compression remains unsupported by the
+resolved-node adapter and is distinct from wrapping and clipping.
+
+## Larger and self-explaining figures
+
+Numeric/date observations may share X coordinates and labels. Their identity is
+sequence position; supplied equal-X order and missing-line breaks are preserved.
+The core chart limit is 5000 observations and 24 series; the row adapter retains
+its independent 60-category bar limit and six-series limit. Categorical labels
+remain unique and still must physically fit. Rendering does not downsample.
+
+`CategoryShareRings` shows each category against one common denominator with a
+muted remainder. `RingChart` retains independently normalised dataset rings;
+a zero cutout fills the innermost ring. Thin/unreadable rings fail explicitly.
+
+`FigureAnnotation` describes notes, legends, quantitative colour scales and
+bubble-area keys. `AnnotatedFigure` uses the existing measured composer with
+left/right explanations and fixed allocated size. The row adapter also supports
+`figure_annotations` and compact height. Both reject overflow without hiding text.
+Fonts and skin colours remain configured through the usual hooks.
+
+`GaussianScatter` provides density/circles/both modes, displayed-axis bandwidth,
+log/reversed transforms, group highlights and bubble areas. `gaussian_grid` exposes
+the deterministic numerical result (row-major, Y downward). The default 160×120
+grid evaluates cell centres within the bounded three-bandwidth neighbourhood,
+normalised to peak one. Bandwidth is .02–.18 of each axis; limits are 5000 points
+and 160×120 cells. Selection never changes density inputs or maximum bubble size.
+Exported figures include density definitions and keys. The existing `density()`
+helper remains a count histogram. Runtime scales with the grid neighbourhood per
+point; see `scripts/benchmark_observations.py` for reproducible time/memory checks.
+
+## Digital readouts and resolved indicators
+
+`SevenSegmentDisplay(text, suffix='', digit_height=80, thickness=6, spacing=8)`
+measures its intrinsic content; it never stretches to fill a panel. It supports
+digits, signs, spaces, colon and decimal point, plus a separately shaped suffix.
+Colours default to the injected skin; lit/unlit colours can be supplied explicitly.
+Unsupported characters and insufficient viewports raise `ValueError`.
+
+`ScreenPointer(size=32, scale=1)` and `ScreenCaret(height=24, thickness=2, scale=1)`
+provide `hotspot`, `bounds(x,y)` and `geometry(skin,x,y)`. Coordinates name the
+pointer tip or caret top-centre; scale applies around that anchor. Both are also
+components. The resolved-node adapter accepts `pointer` and `caret` with position,
+scale and opacity. Motion, focus, blinking and time remain application state.
+
+## Typed diagrams
+
+`TypedDiagram` composes `DiagramNode`, `DiagramEdge`, `DiagramGroup` and
+`DiagramRegion` through shared measured geometry and obstacle-aware routing.
+Document kinds are `class`, `injection`, `signal` and `flow`. Class/interface/
+provider cards have fields, methods, abstract state, scope and qualifier.
+Relationships are validated against endpoint roles. Inheritance/implementation
+triangles touch their target; composition diamonds touch the source owner.
+Binding is a configuration relationship, not ownership. Relationship captions
+and distinct markers/dashes keep the meanings explicit.
+
+Flow shapes include process, decision, terminator, input and subroutine. Signal
+stages may select one of those appearances independently of semantic role. Each
+terminal display must have one incoming observation and no outgoing edge.
+Automatic placement reverses hierarchy ordering without reversing semantic
+arrows; cyclic graphs require explicit positions on every node.
+
+Use up to 40 nodes, 100 edges and 12 flat groups, or 2–6 exhaustive regions.
+Groups fit measured member bounds; unrelated enclosed nodes and overlapping
+groups fail. Regions use paired grid cells or radial sectors; rotated labels
+are converted to portable outlines and participate in clearance checks. Large
+labels or dense radial regions may require a larger figure or paired layout.
+Node, group and edge label collisions fail explicitly rather than hiding text.
+The scene and diagram APIs remain experimental 0.x interfaces.
+
+## Literal code figures
+
+`CodeFigure` preserves literal characters, LF newlines, blank lines and tab stops
+on a measured monospace grid. The initial cell contract accepts printable ASCII
+and Latin-1, excluding soft hyphen. Wide, combining, control and unsupported font
+glyphs fail explicitly. Source limits are 40,000 characters and 800 lines.
+
+`TokenSpan(start,end,role)` uses half-open Python character offsets in the supplied
+source. Roles are text, comment, keyword, string, number, entity and punctuation.
+Tokens never replace source text. `syntax_spans(source, language)` optionally uses
+Pygments (`pip install 'unchartable[syntax]'`), tokenizing the entire document
+before wrapping or splitting columns so multiline state survives column breaks.
+Pass LF-normalised source to both tokenizer and component.
+
+Columns read down then across; optional line numbers remain consecutive. Visual
+wraps show `>` in a separate gutter. Independent line bars and range underlines
+provide emphasis without replacing syntax colours. Every text colour is adjusted
+to at least 4.5:1 against the selected canvas. `render(CodeFigure(...))` defaults
+to full width and content-fitted height; explicit `Figure` dimensions are honoured
+and overflow raises an error. The optional title occupies a small heading row.
+
+## Reusable rendering and invalidation
+
+`create_render_session(config)` returns a caller-owned `RenderSession` sharing
+injected chart, figure, scene, snapshot, renderer and typography services. Use
+`layout`, `render`, `render_rgba` or `snapshot(document,state=...,raw=False)`.
+Each snapshot overrides the base document independently. Raw frames remain fresh
+caller-owned straight-alpha Pillow images; cached geometry never shares pixels.
+
+`RenderCacheOptions(max_layouts=32)` bounds the resolved-layout LRU (0–256; zero
+disables it). Mutable/custom inputs bypass layout caching. Shape caches hold at
+most 512 runs per text service; shared face and font-digest caches hold 16 and 32
+entries. Font path/stat identities, text, size, styles, dimensions, input values,
+backend options, skins and graph options determine reuse. `invalidate()` explicitly
+clears session layouts and typography/digest caches. Call it after changes to
+custom providers or extension policies not represented by their configuration.
+Services are not thread-safe; use one per worker.
+
+`metadata()` reports package/backend versions, renderer options, provider identity,
+font SHA-256 digests and styling/layout configuration. External caches should
+combine this metadata with the complete input document, dimensions and snapshot.
+Custom renderer/provider extensions should expose stable serialisable configuration
+and invalidate after changes. No rendered-frame cache or animation model is added;
+use fixed `Axis(Scale(domain=...))` domains for changing chart observations.
+
+Run `python scripts/benchmark_render_session.py` in the activated environment.
+It writes `build/benchmarks/render-session.json` with environment details and five
+cold/warm samples for fixed scenes, changing text, changing series and repeated
+base→changed→base snapshots, including traced peak memory. Cold samples include
+service construction and explicitly cleared font caches. Times are observations,
+not a performance guarantee or release speedup threshold.
+
+Custom font providers expose `identity()` with stable serialisable selection
+configuration. The default implementation serialises instance fields; providers
+holding runtime objects/caches override it. Previously shaped font selections
+are included in metadata (up to 512). Before the first render of custom roles,
+use `metadata(font_selections=(('custom-role', 400, 'normal'),))` to include their
+resolved file digests in an external cache key. Include every role/style used by
+the input; provider configuration alone does not fingerprint file contents.
+
+Scene resource budgets apply to caller-supplied `Scene` values and resolved
+snapshot documents. High-level Chart/Figure/Component inputs retain the same
+model and layout limits in a session as in `render()`, including code figures
+whose generated geometry exceeds the raw-scene node budget. Components remain
+responsible for their own validation; sessions do not silently reduce source
+limits or discard glyphs.

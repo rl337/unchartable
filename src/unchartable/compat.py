@@ -17,3 +17,6 @@ __all__ = [
     'socials_panels', 'NeoStudioSceneService', 'SubmediantDiagramService',
     'submediant_skin', 'component_graph', 'studio_graph',
 ]
+
+from .socials_adapter import socials_diagram
+__all__ += ['socials_diagram']

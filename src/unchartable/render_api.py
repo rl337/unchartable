@@ -1,18 +1,20 @@
 """Convenient rendering through locally scoped, configurable pyiv services."""
 from .chart_model import Chart
+from .scene import Scene
 from .components import Component, Figure
 from .chart_config import ChartConfig, create_chart_service, create_figure_service
 from .renderers.base import RenderedChart
 
 
-def render(value: Chart | Figure | Component, *, config: type[ChartConfig] = ChartConfig) -> RenderedChart:
+def render(value: Chart | Figure | Component | Scene, *, config: type[ChartConfig] = ChartConfig) -> RenderedChart:
     """Render a chart, component or figure to self-contained image bytes.
 
     Parameters
     ----------
-    value : Chart, Figure or Component
+    value : Chart, Figure, Component or Scene
         A Chart retains its width/height. A Figure controls its own canvas,
-        padding and background. Any other component (for example PieChart,
+        padding and background. A resolved Scene is validated before encoding.
+        Any other component (for example PieChart,
         Heatmap or DirectedGraph) is wrapped in a default 1280-by-800 Figure
         with 24 units of padding. Wrap it explicitly to change these defaults.
     config : type[ChartConfig], keyword-only
@@ -30,7 +32,7 @@ def render(value: Chart | Figure | Component, *, config: type[ChartConfig] = Cha
     Raises
     ------
     TypeError
-        value is neither a Chart, Figure nor an object with callable arrange().
+        value is neither a Scene, Chart, Figure nor an object with callable arrange().
     ValueError
         Invalid model data, unsupported glyphs or insufficient layout space.
         Increase the Figure size or shorten labels when a viewport is too small.
@@ -58,10 +60,21 @@ def render(value: Chart | Figure | Component, *, config: type[ChartConfig] = Cha
     >>> ET.fromstring(image.data).attrib['width']
     '700'
     """
+    from .scene import Scene
+    from .chart_config import create_scene_service
+    if isinstance(value, Scene):
+        return create_scene_service(config).render(value)
     if isinstance(value, Chart):
         return create_chart_service(config).render(value)
     if not isinstance(value, Figure):
         if not callable(getattr(value, 'arrange', None)):
-            raise TypeError('render expects a Chart, Figure or Component with arrange()')
+            raise TypeError('render expects Scene, Chart, Figure or Component with arrange()')
+        service = create_figure_service(config)
+        if callable(getattr(value, 'preferred_height', None)):
+            from .components import LayoutContext
+            import math
+            context = LayoutContext(service.renderer, service.chart_layout, service.skin, service.graphs)
+            height = max(64, math.ceil(value.preferred_height(context, 1232))+48)
+            return service.render(Figure(value, height=height))
         value = Figure(value)
     return create_figure_service(config).render(value)

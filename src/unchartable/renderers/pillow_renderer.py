@@ -149,7 +149,7 @@ class PillowRenderer(Renderer):
                         def _lineTo(self, p): self.path.lineto(*p)
                         def _curveToOne(self, a, b, c): self.path.curveto(*a, *b, *c)
                         def _closePath(self): self.path.close()
-                    run = self.text_layout.shape(n.text, n.size, n.family, self.options.font_path)
+                    run = self.text_layout.shape(n.text, n.size, n.family, self.options.font_path, weight=n.weight, style=n.style)
                     x = n.x - run.width * {'start': 0, 'middle': .5, 'end': 1}[n.anchor]
                     pen = RasterPen()
                     run.draw(TransformPen(pen, (s, 0, 0, s, 0, 0)), x, n.y)

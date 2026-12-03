@@ -2,6 +2,7 @@
 from dataclasses import dataclass, replace
 import math
 from unchartable import (
+    CategoryShareRings, GaussianScatter, FigureAnnotation, AnnotatedFigure,
     Chart, Series, ChartKind, BarMode, ChartView, Figure, Grid, Window,
     WidgetSkin, AquaSkin, PieChart, DoughnutChart, RingChart, Heatmap,
     PanelChart, waveform, spectrum, density, LevelMeter, DirectedGraph,
@@ -108,3 +109,26 @@ def examples():
         yield entry(f'skin-{name}', 'skins', name.replace('-', ' ').title(), 'Schematic symbols with coordinated colours and stroke weights.', routing(True), skin=skin)
     for style in ConnectionStyle:
         yield entry(f'line-{style.value}', 'diagrams', style.value.replace('-', ' ').title(), 'A distinct line vocabulary for this connection meaning.', routing(style=style))
+
+    for name in PALETTES:
+        yield entry(f'category-rings-{name}', 'radial', f'Category shares: {name}',
+                    'Each ring uses the same denominator; muted arcs show the remainder.',
+                    CategoryShareRings(('A','B','C'), (2,3,5), title='Shares of ten'), skin=palette_skin(name))
+        yield entry(f'gaussian-{name}', 'scientific', f'Gaussian density: {name}',
+                    'Displayed-axis density and highlighted observations with explicit keys.',
+                    GaussianScatter((1,2,3,4,5),(2,4,3,5,4),groups=('A','B','A','B','A'),highlighted=('A',),sizes=(1,2,3,4,5)),skin=palette_skin(name))
+    for mode in ('density','circles','both'):
+        yield entry(f'gaussian-{mode}', 'scientific', f'Gaussian scatter: {mode}',
+                    'Relative Gaussian density, observations, or their combination.',
+                    GaussianScatter((1,2,3,4,5),(2,4,3,5,4),mode=mode))
+    yield entry('annotated-figure', 'composition', 'Explained figure',
+                'Measured legends, notes and scales alongside a chart.',
+                AnnotatedFigure(PieChart(('A','B'),(2,3)),
+                    (FigureAnnotation('Synthetic observations; all quantities share one denominator.'),
+                     FigureAnnotation('A','legend'),FigureAnnotation('Relative scale','scale',(0,1))),title='An explained comparison'))
+    yield entry('rings-zero-cutout', 'radial', 'Dataset rings with filled centre',
+                'Multiple independently normalised datasets with a filled innermost ring.',
+                RingChart(('A','B'),(Series('Now',(2,3)),Series('Before',(3,2))),hole=0))
+
+    from release_gallery import remaining_examples
+    yield from remaining_examples(Example)

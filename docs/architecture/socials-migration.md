@@ -3,7 +3,9 @@
 Source inspected: local `~/dev/socials/tools/studio`, including uncommitted work.
 Its current implementation is browser JavaScript/SVG, with Canvas PNG export;
 Python serves assets. No existing Pillow renderer was found. The Pillow backend
-in Unchartable is new. Socials remains unchanged.
+in Unchartable is new. The consumer subsequently reported adoption of published 0.1.0 in issue #2.
+The additions below are implemented in this checkout; downstream adoption of
+the next release is not yet verified.
 
 | Capability | Status in Unchartable |
 | --- | --- |
@@ -29,6 +31,24 @@ The original root-level SVG prototype is preserved but excluded from packaging.
 See [consumer adapters](../guides/consumer-adapters.md) for supported settings,
 bounded differences and validation. The Python APIs do not replace JavaScript
 imports in a browser; connecting the host remains a separate consumer change.
-Gaussian density, highlighted scatter groups and category-share rings are not
-accepted by the current Socials adapter. The general `density` helper remains
+Gaussian density, highlighted scatter groups and category-share rings are now
+accepted by the adapter in this checkout. The general `density` helper remains
 a histogram and is not a Gaussian-density compatibility implementation.
+
+## Remaining release chunks implemented in the checkout
+
+The typed diagram implementation was compared with `whiteboard.mjs` endpoint
+rules, `diagrams.mjs` card/group/region validation and `text.mjs` literal-cell,
+contrast and column semantics. These informed the Python models; browser editing,
+layout options and worker orchestration were not copied. Typed document aliases
+are accepted by `socials_diagram`; unsupported options fail explicitly. Shared
+40-node/100-edge bounds and paired/radial region options are documented differences.
+
+`CodeFigure` now owns literal monospace cells, token spans, contrast correction,
+wrapping, emphasis and consecutive columns. Optional Pygments grammars replace
+the browser worker's tokenization mechanism. Synthetic fixtures verify multiline
+state and source fidelity; no sibling checkout is required by automated tests.
+New display/indicator components and reusable sessions share existing services.
+These source changes are not evidence of downstream adoption or
+verification against a published package. Consumers must test the eventual exact
+release before removing fallbacks.

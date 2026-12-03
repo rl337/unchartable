@@ -32,9 +32,13 @@ class GalleryTests(unittest.TestCase):
     def test_supported_kinds_and_skins_have_examples(self):
         entries = tuple(examples())
         slugs = {e.slug for e in entries}
-        expected = {kind.value for kind in ChartKind}
+        expected = {'digital-display-neutral', 'typed-flow', 'code-watercolor', 'typed-composition', 'typed-implementation', 'digital-display-aqua', 'screen-indicators-neutral', 'code-dusk', 'typed-injection', 'code-skittles', 'code-benthic', 'code-literal', 'code-markdown', 'typed-association', 'typed-signal', 'screen-indicators-aqua', 'code-columns', 'typed-regions-paired', 'typed-regions-radial', 'typed-dependency', 'code-yaml', 'typed-class'}
+        expected |= {kind.value for kind in ChartKind}
         expected |= {f'skin-{name}' for name in PALETTES}
         expected |= {f'line-{style.value}' for style in ConnectionStyle}
+        expected |= {f'category-rings-{name}' for name in PALETTES}
+        expected |= {f'gaussian-{name}' for name in PALETTES}
+        expected |= {'gaussian-density', 'gaussian-circles', 'gaussian-both', 'annotated-figure', 'rings-zero-cutout'}
         expected |= {'pie', 'doughnut', 'rings', 'heatmap', 'density', 'waveform',
                      'spectrum', 'panels', 'meter', 'directed', 'schematic',
                      'skin-neutral', 'skin-aqua', 'connection-arrows',

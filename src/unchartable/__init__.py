@@ -75,3 +75,35 @@ __all__ += ['render', 'create_figure_service', 'RenderedChart']
 
 from .widget_skin import PaletteSkin, palette_skin
 __all__ += ['PaletteSkin', 'palette_skin']
+
+from .scene import Scene, Text, Group, Rectangle, Circle, Polyline, Image as SceneImage
+from .scene_service import SceneService, SceneLimits
+from .chart_config import create_scene_service
+from .text_layout import TextRun, TextLayout
+from .font_provider import FontProvider
+__all__ += ['Scene', 'Text', 'Group', 'Rectangle', 'Circle', 'Polyline', 'SceneImage',
+            'SceneService', 'SceneLimits', 'create_scene_service', 'TextRun', 'TextLayout', 'FontProvider']
+
+from .radial_charts import CategoryShareRings
+__all__ += ['CategoryShareRings']
+
+from .figure_annotations import FigureAnnotation, AnnotatedFigure
+from .gaussian_density import GaussianScatter, gaussian_grid
+__all__ += ['FigureAnnotation', 'AnnotatedFigure', 'GaussianScatter', 'gaussian_grid']
+
+from .digital_display import SevenSegmentDisplay
+from .screen_indicators import ScreenPointer, ScreenCaret
+from .code_figure import CodeFigure, TokenSpan, syntax_spans
+
+from .typed_diagram import TypedDiagram, DiagramNode, DiagramEdge, DiagramGroup, DiagramRegion
+__all__ += ['SevenSegmentDisplay','ScreenPointer','ScreenCaret','CodeFigure','TokenSpan','syntax_spans',
+            'TypedDiagram','DiagramNode','DiagramEdge','DiagramGroup','DiagramRegion']
+
+from .render_session import RenderSession, RenderCacheOptions
+from .chart_config import create_render_session
+__all__ += ['RenderSession','RenderCacheOptions','create_render_session']
+from .socials_adapter import socials_diagram
+__all__ += ['socials_diagram']
+
+from .resolved_scene import ResolvedSceneService
+__all__ += ['ResolvedSceneService']

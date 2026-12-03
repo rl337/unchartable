@@ -7,6 +7,12 @@ import re
 import unchartable
 
 API_GROUPS = {
+    'Displays and indicators': ('SevenSegmentDisplay','ScreenPointer','ScreenCaret'),
+    'Typed diagrams': ('TypedDiagram','DiagramNode','DiagramEdge','DiagramGroup','DiagramRegion'),
+    'Literal source figures': ('CodeFigure','TokenSpan','syntax_spans'),
+    'Reusable rendering': ('ResolvedSceneService','RenderSession','RenderCacheOptions','create_render_session'),
+    'Scenes and typography': ('Scene', 'Text', 'Group', 'Rectangle', 'Circle', 'Polyline', 'SceneImage', 'SceneService', 'SceneLimits', 'create_scene_service', 'TextRun', 'TextLayout', 'FontProvider'),
+    'Explained figures': ('CategoryShareRings', 'FigureAnnotation', 'AnnotatedFigure', 'GaussianScatter', 'gaussian_grid'),
     'Render and save': ('render', 'RenderedChart', 'ChartConfig', 'PillowChartConfig', 'create_chart_service', 'create_figure_service', 'ChartService', 'FigureService'),
     'Cartesian data and axes': ('Chart', 'Series', 'ChartKind', 'BarMode', 'Axis', 'Scale', 'Annotation'),
     'Radial charts': ('PieChart', 'DoughnutChart', 'RingChart'),
