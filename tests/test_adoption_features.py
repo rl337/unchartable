@@ -119,7 +119,7 @@ class AdoptionFeatureTests(unittest.TestCase):
             self.assertEqual(record.canonical_id,key)
             self.assertTrue(symbols.geometry(key))
             for alias in record.aliases:self.assertEqual(symbols.metadata(alias),record)
-            for _,x,y in record.anchors:self.assertTrue(0<=x<=1 and 0<=y<=1)
+            self.assertEqual(record.anchors,(('left',0,.5),('right',1,.5),('top',.5,0),('bottom',.5,1)))
         with self.assertRaises(FrozenInstanceError):symbols.metadata('violin').family='changed'
         self.assertEqual(identity,SchematicSymbols().content_identity)
         symbols._catalogue['symbols'][0]['label']='Changed'

@@ -1,0 +1,132 @@
+{
+  "chartType": "whiteboard",
+  "regions": [
+    {
+      "id": "kubernetes",
+      "label": "Within Kubernetes",
+      "nodes": [
+        "a_api",
+        "a_worker",
+        "b_ingest",
+        "b_export"
+      ]
+    },
+    {
+      "id": "internal",
+      "label": "Internal cluster / outside Kubernetes",
+      "nodes": [
+        "db",
+        "filer"
+      ]
+    },
+    {
+      "id": "external",
+      "label": "External third-party services",
+      "nodes": [
+        "s3",
+        "airtable",
+        "docs"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "helm_a",
+      "label": "Helm chart A",
+      "nodes": [
+        "a_api",
+        "a_worker"
+      ]
+    },
+    {
+      "id": "helm_b",
+      "label": "Helm chart B",
+      "nodes": [
+        "b_ingest",
+        "b_export"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a_api",
+      "label": "Application API"
+    },
+    {
+      "id": "a_worker",
+      "label": "Job worker"
+    },
+    {
+      "id": "b_ingest",
+      "label": "Data connector"
+    },
+    {
+      "id": "b_export",
+      "label": "Document exporter"
+    },
+    {
+      "id": "db",
+      "label": "Database"
+    },
+    {
+      "id": "filer",
+      "label": "Internal filer"
+    },
+    {
+      "id": "s3",
+      "label": "Amazon S3"
+    },
+    {
+      "id": "airtable",
+      "label": "Airtable"
+    },
+    {
+      "id": "docs",
+      "label": "Google Docs"
+    }
+  ],
+  "edges": [
+    {
+      "id": "jobs",
+      "source": "a_api",
+      "target": "a_worker",
+      "label": "jobs"
+    },
+    {
+      "id": "content",
+      "source": "b_ingest",
+      "target": "b_export",
+      "label": "content"
+    },
+    {
+      "id": "query",
+      "source": "a_api",
+      "target": "db",
+      "label": "query"
+    },
+    {
+      "id": "files",
+      "source": "a_worker",
+      "target": "filer",
+      "label": "files"
+    },
+    {
+      "id": "uploads",
+      "source": "a_worker",
+      "target": "s3",
+      "label": "uploads"
+    },
+    {
+      "id": "records",
+      "source": "b_ingest",
+      "target": "airtable",
+      "label": "records"
+    },
+    {
+      "id": "documents",
+      "source": "b_export",
+      "target": "docs",
+      "label": "documents"
+    }
+  ]
+}

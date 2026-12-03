@@ -7,25 +7,32 @@ from .scene import Path, Text
 from .schematic_style import SchematicStyle
 
 
+_VIEWPORT_ANCHORS = (('left',0,.5),('right',1,.5),('top',.5,0),('bottom',.5,1))
+
+
 @dataclass(frozen=True)
 class SymbolMetadata:
     """Immutable catalogue identity and normalized viewport attachment references.
 
     canonical_id, aliases, label, family and parent preserve the authored catalogue.
     parent may name an abstract family rather than a drawable glyph. anchors are
-    (name,x,y) in the 64-unit glyph viewport, not physical equipment terminals.
+    (name,x,y) with normalized 0–1 coordinates: left/right/top/bottom edge
+    midpoints. Multiply x/y by 64 for the bundled glyph viewport coordinates.
+    These are viewport references, not physical equipment terminals.
     Override catalogue providers for application-specific semantic classifications.
 
     >>> from unchartable import SchematicSymbols
     >>> SchematicSymbols().metadata('violin').canonical_id
     'instrument-bowed-strings'
+    >>> SchematicSymbols().metadata('violin').anchors
+    (('left', 0, 0.5), ('right', 1, 0.5), ('top', 0.5, 0), ('bottom', 0.5, 1))
     """
     canonical_id: str
     aliases: tuple[str,...]
     label: str
     family: str
     parent: str | None
-    anchors: tuple = (('left',0,.5),('right',1,.5))
+    anchors: tuple = _VIEWPORT_ANCHORS
 
 
 class SchematicSymbols:
@@ -65,8 +72,8 @@ class SchematicSymbols:
 
     @property
     def content_identity(self):
-        """SHA-256 of canonical catalogue content, including aliases and geometry."""
-        return hashlib.sha256(json.dumps(self._catalogue,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        """SHA-256 of catalogue content and metadata anchors, including aliases/geometry."""
+        return hashlib.sha256(json.dumps({'catalogue':self._catalogue,'anchors':_VIEWPORT_ANCHORS},sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
     def metadata(self,symbol):
         key=self.resolve(symbol);record=self._symbols[key]

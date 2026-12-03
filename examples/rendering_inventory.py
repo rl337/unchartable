@@ -36,3 +36,5 @@ CAPABILITIES += (
  ('Fitting, signed scales and dense labels',('Text','ColorScale','Axis'),('fitted-text','signed-scale-neutral','dense-labels-neutral')),
  ('Measured graph policies and symbol metadata',('GraphOptions','GraphPlan','SymbolMetadata'),('graph-lr','graph-rl','graph-tb','graph-bt','graph-feedback','graph-network','grouped-regions','studio-routing')),
 )
+
+CAPABILITIES += (("Paired dotted boundaries and regional deployment",("TypedDiagram","DiagramRegion","DiagramGroup"),("dotted-regions-horizontal","dotted-regions-vertical",*("regional-deployment-"+skin for skin in ("neutral","aqua","benthic","skittles","watercolor","dusk")))),)

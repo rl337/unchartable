@@ -42,7 +42,11 @@ Graph plans expose immutable tuples of measured boxes, port anchors, routes,
 edge endpoint IDs and caption bounds. Normalized explicit anchors lie on a body
 boundary, with cardinal outward routing normals. Custom bodies still implement
 `NodeShape`; this does not infer physical terminals from decorative symbols.
-Symbol metadata anchors are viewport attachment references, not equipment pins.
+Symbol metadata anchors are normalized viewport references: left `(0, .5)`,
+right `(1, .5)`, top `(.5, 0)` and bottom `(.5, 1)`, in that order. Multiply
+coordinates by 64 to use the bundled glyph viewport. They are not equipment pins.
+The content identity includes these anchors so metadata caches invalidate when
+the attachment contract changes.
 Parents may identify abstract families with no drawable glyph; application-only
 classifications belong in a custom catalogue provider. Unknown IDs raise
 `ValueError`. Catalogue content identity includes aliases and geometry.
@@ -52,6 +56,31 @@ changing semantic edges. Inheritance cycles remain invalid. Flat groups cannot
 cross regions or overlap membership. Region orientation controls the region
 cells independently of edge direction; member placement uses available space.
 Radial regions preserve declared order and may require a larger canvas.
+
+`TypedDiagram(boundary_style='paired-dotted')` draws two dotted strokes per
+region divider, each in its owning region's skin colour, and dotted group
+outlines. Headings sit on their own side of the divider and normally align with
+it; a nonzero `DiagramRegion.label_angle` overrides that alignment. Dots are
+shared scene geometry, so SVG and Pillow use the same spacing and widths. The
+native default `outline` retains closed solid boundaries.
+
+The compatibility adapter translates divider orientation explicitly:
+
+| Adapter `regionLayout.orientation` | Native `region_orientation` | Regions |
+|---|---|---|
+| `vertical` | `horizontal` | Left / right |
+| `horizontal` | `vertical` | Above / below |
+
+With more than two regions the adapter defaults to radial partitions; explicit
+`regionLayout='paired'` selects paired cells. Adapter `boundaryStyle` defaults
+to `paired-dotted`, with `outline` available explicitly. Native orientation
+continues to describe arrangement rather than divider direction.
+
+Routing checks outward terminal leads as well as the connecting path. It tries
+a bounded set of terminal-side pairs and reserves each measured edge caption
+before routing later edges. The full nine-node deployment fixture retains all
+seven semantic edges and labels at 2400×1800 through 4000×4000. Smaller canvases
+may correctly report insufficient region space.
 
 Network placement uses a seeded, bounded force calculation followed by measured
 grid packing to prevent overlaps. It is not an unconstrained force simulation.

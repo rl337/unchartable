@@ -365,3 +365,51 @@ Final independent recheck confirmed every reported finding resolved, including
 the exact six-combining-mark fixture at 0°, 90° and −90°. No concrete review
 blockers remain. Full validation: `./run_checks.sh` — 408 tests, 136 generated
 gallery examples, metadata checks and whitespace checks pass.
+
+### Consumer review: symbol anchor completion
+
+[Submediant's source-commit review](https://github.com/rl337/unchartable/issues/5#issuecomment-7366831990)
+qualified commit `8e45a63e9e9d27320fd3859ce5292b2377c37cdc`: nine downstream
+chart/artwork checks, the actual five-node/six-edge recording fixture in both
+formats, compact/scientific renders and all 53 symbol metadata records passed.
+This is source qualification; the consumer's production pin remains 0.2.0.
+
+The remaining four-slot metadata gap is corrected locally: anchors now preserve
+left/right and append top/bottom. Coordinates are explicitly normalized 0–1;
+multiply by 64 for bundled glyph coordinates. Content identity includes anchors
+to invalidate stale metadata caches. The exact four-anchor regression failed
+before the correction and covers every canonical symbol and alias afterwards.
+Other consumer reviews are still pending; no new release is authorized yet.
+
+### Consumer review: regional deployment and boundary notation
+
+Socials' source review found three remaining gaps in the first candidate: its
+full nine-node deployment still failed routing, adapter divider orientation was
+reversed, and solid closed outlines lost the paired dotted notation. The review
+also specified radial default partitioning for more than two regions. The exact
+input is retained in `tests/fixtures/consumers/socials-deployment.json`, including
+three regions, two Helm groups and all seven labelled edges.
+
+- Routing now checks terminal exits and tries at most sixteen side pairs. Each
+  edge caption is measured and reserved before later connectors are routed.
+  Actual curved paths are checked against nodes, boundary headings and captions.
+  The full deployment passes at 2400×1800 and 4000×4000 in SVG and Pillow, in both
+  explicit paired and radial modes, without deleting edges or captions.
+- Adapter vertical/horizontal describe divider direction and map to native
+  horizontal/vertical region arrangement. Coordinate assertions cover both.
+  More than two adapter regions default to radial; explicit mode strings remain
+  available. Native arrangement semantics are unchanged.
+- The explicit native `boundary_style='paired-dotted'` policy draws two coloured
+  dot rows per divider, headings on their owning side, and dotted group outlines.
+  The adapter selects this policy by default. Native `outline` remains available.
+  Shared Circle/path geometry keeps dots and rotated headings consistent across
+  SVG and Pillow. Eight runnable gallery recipes cover both paired orientations
+  and the full radial deployment across all six skins.
+
+Independent review reproduced one regression in slanted input-node anchors:
+rectangular clearance bounds initially rejected a valid terminal leaving its
+own silhouette. Accepted and fixed by exempting only that terminal's own
+bounding enclosure; other nodes and all captions remain obstacles. The existing
+parallelogram regression and all eleven focused typed/consumer-region checks pass.
+The independent recheck reports no remaining concrete routing/geometry/policy
+findings. Downstream approval and release publication are still pending.

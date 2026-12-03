@@ -99,7 +99,9 @@ class DiagramRegion(DiagramGroup):
 
     Every node must belong to exactly one region. label_angle is a finite number
     in degrees; rotated outline labels participate in bounds and routing checks.
-    Regions are spatial boundaries, not executable or ownership relationships.
+    With paired-dotted boundary styling, label_angle=0 selects alignment along
+    the owning boundary; nonzero angles override that alignment. Regions are
+    spatial boundaries, not executable or ownership relationships.
 
     >>> from unchartable import DiagramRegion
     >>> DiagramRegion('r','Boundary',('a',),label_angle=90).label_angle
@@ -120,6 +122,9 @@ class TypedDiagram:
     Each group must stay inside one region; region_orientation controls paired
     cells independently of direction. direction is LR/RL/TB/BT; layout selects
     hierarchy/network. show_relation_labels may hide implicit relationship names.
+    boundary_style is outline (closed solid regions/groups) or paired-dotted
+    (two owner-coloured dotted strokes per divider, dotted groups and headings
+    placed on their own boundary side). Colours and widths follow the skin.
     Automatic placement uses semantic hierarchy without reversing arrow meaning;
     cyclic flow/signal/association documents support automatic SCC placement;
     inheritance cycles remain invalid. Signal displays observe exactly
@@ -141,8 +146,10 @@ class TypedDiagram:
     direction: str | None = None
     layout: str | None = None
     show_relation_labels: bool = True
+    boundary_style: str = 'outline'
 
     def __post_init__(self):
+        if self.boundary_style not in ('outline','paired-dotted'):raise ValueError('Boundary style must be outline or paired-dotted')
         for name in ('nodes','edges','groups','regions'): object.__setattr__(self,name,tuple(getattr(self,name)))
         label(self.title)
         permitted={'class':{'class','interface'},'injection':{'class','interface','provider'},'signal':{'source','processor','mixer','output','display'},'flow':{'process','decision','terminator','input','subroutine'}}

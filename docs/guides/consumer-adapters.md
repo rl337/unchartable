@@ -225,3 +225,19 @@ application time formatting and pointer choreography remain downstream.
 Use `create_render_session(PillowChartConfig)` for repeated resolved snapshots
 and raw RGBA output. Include `session.metadata()` and complete inputs in external
 cache keys, and call `invalidate()` after custom rendering-policy changes.
+
+
+### Regional diagram translation after 0.2.0
+
+`socials_diagram` preserves the studio's divider interpretation: vertical means
+left/right regions; horizontal means above/below. More than two regions default
+to radial partitions. Explicit `regionLayout: "paired"` / `"radial"` overrides
+that default. `boundaryStyle` defaults to `"paired-dotted"`: paired owner-coloured
+dotted dividers, side-aligned headings and dotted group outlines. Select
+`"outline"` explicitly for closed solid boundaries. Native `region_orientation`
+retains its arrangement interpretation; see the [policy mapping](adoption-followup.md).
+
+The retained `tests/fixtures/consumers/socials-deployment.json` is the actual
+nine-node, three-region, two-group deployment document, including all seven edge
+labels. Qualification uses that document in SVG and Pillow, not a simplified
+containment substitute. This remains unreleased source pending consumer review.

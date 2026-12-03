@@ -64,14 +64,15 @@ def node_items(node,box,paint):
     return Group((*body,*content),x,y)
 
 
-def plan_typed(diagram,layout,width,height):
+def plan_typed(diagram,layout,width,height,*,with_labels=False):
     if len(diagram.nodes)>layout.options.max_nodes or len(diagram.edges)>layout.options.max_edges:raise ValueError('Diagram exceeds configured layout limits')
     renderer=layout.renderer; sizes={n.id:measure(n,renderer) for n in diagram.nodes}
     # Reserve group titles before placement so downstream routing sees the space.
     for group in diagram.groups:
         name=group.nodes[0];w,h=sizes[name]
         sizes[name]=(max(w,renderer.measure_text(group.label,14)),h)
-    positions={}; boundaries=[]; label_boxes=[]; boundary_ink=[]
+    positions={}; boundaries=[]; label_boxes=[]; boundary_ink=[];frames=[]
+    dotted=diagram.boundary_style=='paired-dotted'
     paint=layout.skin.schematic_style()
     if renderer.measure_text(diagram.title,22)>width-48: raise ValueError('Diagram title does not fit')
     if diagram.regions:
@@ -80,9 +81,10 @@ def plan_typed(diagram,layout,width,height):
             columns=min(2,n) if diagram.region_orientation=='horizontal' else 1;rows=math.ceil(n/columns);cw=(width-48)/columns;ch=(height-104)/rows
             for i,region in enumerate(diagram.regions):
                 x=24+(i%columns)*cw;y=64+(i//columns)*ch
-                boundaries.append(Path((('M',x,y),('L',x+cw,y),('L',x+cw,y+ch),('L',x,y+ch),('Z',)),stroke=paint.border))
+                frames.append(dict(kind='rect',x=x,y=y,w=cw,h=ch))
+                if not dotted:boundaries.append(Path((('M',x,y),('L',x+cw,y),('L',x+cw,y+ch),('L',x,y+ch),('Z',)),stroke=paint.border))
                 text,box=rotated_label(renderer,region.label,x+cw/2,y+14,region.label_angle,paint.foreground)
-                boundary_ink.append(text);label_boxes.append(box)
+                if not dotted:boundary_ink.append(text);label_boxes.append(box)
                 from .layout_policy import contained
                 from dataclasses import replace
                 local_groups=tuple(g for g in diagram.groups if set(g.nodes)<=set(region.nodes))
@@ -105,10 +107,11 @@ def plan_typed(diagram,layout,width,height):
             cx=width/2;cy=(height+40)/2;radius=min(width/2-30,(height-100)/2)
             for i,region in enumerate(diagram.regions):
                 a=-math.pi/2+i*2*math.pi/n;b=a+2*math.pi/n;middle=(a+b)/2
-                boundaries.append(Path((('M',cx,cy),('L',cx+radius*math.cos(a),cy+radius*math.sin(a)),*arc(cx,cy,radius,a,b),('Z',)),stroke=paint.border))
+                frames.append(dict(kind='radial',cx=cx,cy=cy,r=radius,a=a,b=b))
+                if not dotted:boundaries.append(Path((('M',cx,cy),('L',cx+radius*math.cos(a),cy+radius*math.sin(a)),*arc(cx,cy,radius,a,b),('Z',)),stroke=paint.border))
                 lx=cx+.9*radius*math.cos(middle);ly=cy+.9*radius*math.sin(middle)
                 text,box=rotated_label(renderer,region.label,lx,ly,region.label_angle,paint.foreground)
-                boundary_ink.append(text);label_boxes.append(box)
+                if not dotted:boundary_ink.append(text);label_boxes.append(box)
                 from .layout_policy import contained
                 local_groups=tuple(g for g in diagram.groups if set(g.nodes)<=set(region.nodes))
                 local_arcs=[(e.source,e.target) for e in diagram.edges if e.source in region.nodes and e.target in region.nodes]
@@ -143,10 +146,17 @@ def plan_typed(diagram,layout,width,height):
         if any(intersects(box,b) for name,b in boxes.items() if name not in group.nodes): raise ValueError('Group boundary encloses unrelated nodes; adjust positions')
         if any(intersects(box,old) for old in group_boxes): raise ValueError('Group boundaries overlap; adjust positions')
         group_boxes.append(box)
-        boundaries.append(Path((('M',x,y),('L',right,y),('L',right,bottom),('L',x,bottom),('Z',)),stroke=paint.border))
+        if dotted:
+            from .diagram_boundaries import dotted_box
+            boundaries.extend(dotted_box(box,paint.foreground,paint.stroke_width))
+        else:boundaries.append(Path((('M',x,y),('L',right,y),('L',right,bottom),('L',x,bottom),('Z',)),stroke=paint.border))
         tw=renderer.measure_text(group.label,14)
         if tw>right-x-24: raise ValueError('Group label does not fit')
         boundary_ink.append(Text(x+12,y+10,group.label,paint.foreground,14));label_boxes.append((x+7,y+5,tw+10,24))
+    if dotted and frames:
+        from .diagram_boundaries import region_decorations
+        decoration,region_labels=region_decorations(diagram,layout,frames,boxes,group_boxes,width,height)
+        boundaries.extend(decoration);label_boxes.extend(region_labels)
     obstacles=[]
     for name,box in boxes.items():
         x,y,w,h=box
@@ -156,33 +166,57 @@ def plan_typed(diagram,layout,width,height):
         obstacles.append(box)
     for x,y,w,h in label_boxes:
         if x<8 or y<50 or x+w>width-8 or y+h>height-8: raise ValueError('Boundary label exceeds diagram bounds')
-    routes=[];used=[]
-    inflated=[(x-22,y-22,w+44,h+44) for x,y,w,h in obstacles]+label_boxes
+    routes=[];used=[];captions=[];caption_boxes=[]
+    inflated=[(x-22,y-22,w+44,h+44) for x,y,w,h in obstacles]+list(label_boxes)
+    kinds={n.id:n.shape or n.kind for n in diagram.nodes}
+    from .edge_labels import caption
     for edge in diagram.edges:
-        ax,ay,aw,ah=boxes[edge.source];bx,by,bw,bh=boxes[edge.target]
-        dx=bx+bw/2-ax-aw/2;dy=by+bh/2-ay-ah/2
-        if abs(dx)>=abs(dy):
-            sign=1 if dx>=0 else -1
-            a=(ax+aw if sign==1 else ax,ay+ah/2);b=(bx if sign==1 else bx+bw,by+bh/2);v=(sign,0)
+        source=boxes[edge.source];target=boxes[edge.target]
+        dx=target[0]+target[2]/2-source[0]-source[2]/2
+        dy=target[1]+target[3]/2-source[1]-source[3]/2
+        preferred=(1 if dx>=0 else -1,0) if abs(dx)>=abs(dy) else (0,1 if dy>=0 else -1)
+        sides=(preferred,*[v for v in ((1,0),(-1,0),(0,1),(0,-1)) if v!=preferred])
+        pairs=[(v,(-v[0],-v[1])) for v in sides]
+        pairs += [(u,v) for u in sides for v in sides if (u,v) not in pairs]
+        text=edge.label or (edge.relation if diagram.show_relation_labels else '')
+        failure=None
+        for outgoing,incoming in pairs:
+            def anchor(box,normal,kind):
+                x,y,w,h=box;nx,ny=normal
+                point=(x+w/2+nx*w/2,y+h/2+ny*h/2)
+                if nx and kind=='input':point=(point[0]-9*nx,point[1])
+                return point
+            a=anchor(source,outgoing,kinds[edge.source]);b=anchor(target,incoming,kinds[edge.target])
+            start=tuple(a[k]+36*outgoing[k] for k in (0,1))
+            end=tuple(b[k]+36*incoming[k] for k in (0,1))
+            occupied=obstacles+list(label_boxes)+caption_boxes
+            if any(not (8<=p[0]<=width-8 and 8<=p[1]<=height-8) for p in (start,end)):continue
+            # Anchors on slanted input bodies lie inside their enclosing rectangle.
+            # Outward leads may leave their own enclosure, but no other obstacle.
+            if not clear_segment(a,start,[o for o in occupied if o!=source]) or not clear_segment(end,b,[o for o in occupied if o!=target]):continue
+            try:
+                middle=route(start,end,inflated,width,height,used)
+                compact=[]
+                for point in (a,*middle,b):
+                    if compact and point==compact[-1]:continue
+                    if len(compact)>1 and (compact[-2][0]==compact[-1][0]==point[0] or compact[-2][1]==compact[-1][1]==point[1]):compact.pop()
+                    compact.append(point)
+                points=tuple(compact);curve=BezierRoute(points,12)
+                if any(x<px<x+w and y<py<y+h for px,py in curve.samples[1:-1] for x,y,w,h in occupied):
+                    raise ValueError('Rounded route crosses a node or label')
+                planned=caption(renderer,text,points,occupied,(*routes,points),width,height,paint.foreground) if text else None
+            except ValueError as exc:
+                failure=exc;continue
+            break
         else:
-            sign=1 if dy>=0 else -1
-            a=(ax+aw/2,ay+ah if sign==1 else ay);b=(bx+bw/2,by if sign==1 else by+bh);v=(0,sign)
-        kinds={n.id:n.shape or n.kind for n in diagram.nodes}
-        if v[0] and kinds[edge.source]=='input': a=(a[0]-9*v[0],a[1])
-        if v[0] and kinds[edge.target]=='input': b=(b[0]+9*v[0],b[1])
-        start=tuple(a[k]+36*v[k] for k in (0,1));end=tuple(b[k]-36*v[k] for k in (0,1))
-        middle=route(start,end,inflated,width,height,used)
-        compact=[]
-        for point in (a,*middle,b):
-            if compact and point==compact[-1]: continue
-            if len(compact)>1 and (compact[-2][0]==compact[-1][0]==point[0] or compact[-2][1]==compact[-1][1]==point[1]): compact.pop()
-            compact.append(point)
-        points=tuple(compact); curve=BezierRoute(points,12)
-        # A rounded corner must remain outside uninflated boxes and label bounds.
-        for px,py in curve.samples[1:-1]:
-            if any(x<px<x+w and y<py<y+h for x,y,w,h in obstacles+label_boxes): raise ValueError('Smooth route violates obstacle clearance')
+            raise ValueError(f'Edge {edge.source} -> {edge.target} cannot fit a clear route and label: {failure or "terminal leads obstructed"}; enlarge or reposition nodes')
+        if planned:
+            item,box=planned;captions.append(item);caption_boxes.append(box)
+            # Future connectors must reserve the actual shaped caption ink.
+            x,y,w,h=box;inflated.append((x-14,y-14,w+28,h+28))
         used.extend(zip(points,points[1:]));routes.append(points)
-    return boxes,tuple(routes),tuple(boundaries+boundary_ink),tuple(label_boxes)
+    result=(boxes,tuple(routes),tuple(boundaries+boundary_ink),tuple(label_boxes))
+    return (*result,tuple(captions)) if with_labels else result
 
 
 def relationship_geometry(points,relation,paint):
@@ -210,15 +244,9 @@ def relationship_geometry(points,relation,paint):
 
 
 def build_typed(diagram,layout,width,height):
-    boxes,routes,boundaries,label_boxes=plan_typed(diagram,layout,width,height)
+    boxes,routes,boundaries,label_boxes,captions=plan_typed(diagram,layout,width,height,with_labels=True)
     paint=layout.skin.schematic_style();items=[Rectangle(0,0,width,height,paint.background),Text(24,16,diagram.title,paint.foreground,22),*boundaries]
     for edge,points in zip(diagram.edges,routes): items.extend(relationship_geometry(points,edge.relation,paint))
     for node in diagram.nodes: items.append(node_items(node,boxes[node.id],paint))
-    occupied=[*boxes.values(),*label_boxes]
-    for edge,points in zip(diagram.edges,routes):
-        text=edge.label or (edge.relation if diagram.show_relation_labels else '')
-        if not text:continue
-        from .edge_labels import caption
-        item,box=caption(layout.renderer,text,points,occupied,routes,width,height,paint.foreground)
-        items.append(item);occupied.append(box)
+    items.extend(captions)
     return Scene(width,height,tuple(items))
