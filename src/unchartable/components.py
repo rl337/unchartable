@@ -14,6 +14,7 @@ class LayoutContext:
     charts: ChartLayout
     skin: WidgetSkin
     graphs: object = None
+    composer: object = None
 
 
 class Component(Protocol):

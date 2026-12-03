@@ -4,16 +4,13 @@ from dataclasses import dataclass, asdict, fields, is_dataclass
 from functools import lru_cache
 import hashlib
 import importlib.metadata
-import math
 from pathlib import Path
-from .chart_model import Chart
-from .components import Figure, LayoutContext
-from .scene import Scene
 from .chart_service import ChartService
 from .figure_service import FigureService
 from .scene_service import SceneService
 from .resolved_scene import ResolvedSceneService
 from .text_layout import TextLayout
+from .rendering_service import RenderingService
 
 
 @lru_cache(maxsize=32)
@@ -69,8 +66,10 @@ class RenderSession:
     'image/svg+xml'
     """
     def __init__(self, charts: ChartService, figures: FigureService, scenes: SceneService,
-                 snapshots: ResolvedSceneService, text: TextLayout, options: RenderCacheOptions):
-        self.charts=charts;self.figures=figures;self.scenes=scenes
+                 snapshots: ResolvedSceneService, text: TextLayout, options: RenderCacheOptions, rendering: RenderingService = None):
+        self.rendering=rendering or RenderingService(charts,figures,scenes)
+        # Cache identity and rendering must observe the same owned services.
+        self.charts=self.rendering.charts;self.figures=self.rendering.figures;self.scenes=self.rendering.scenes
         self.snapshots=snapshots;self.text=text;self.options=options
         self._layouts=OrderedDict();self._identity=None;self.hits=0;self.misses=0
 
@@ -104,7 +103,7 @@ class RenderSession:
                 'versions':versions,'renderer_options':asdict(opts) if opts else {},
                 'font_provider':self.text.fonts.identity(),
                 'fonts':fonts,'skin':object_identity(self.figures.skin), 'chart_skin':object_identity(self.charts.chart_layout.skin), 'figure_chart_skin':object_identity(self.figures.chart_layout.skin),'limits':asdict(self.scenes.limits),
-                'layout_types':[type(self.charts).__qualname__,type(self.figures.chart_layout).__qualname__,type(self.figures.graphs).__qualname__],
+                'layout_types':[type(self.rendering).__qualname__,type(self.figures.composer).__qualname__,type(self.charts).__qualname__,type(self.figures.chart_layout).__qualname__,type(self.figures.graphs).__qualname__],
                 'graph_options':object_identity(self.figures.graphs.options),'connection_skin':object_identity(self.figures.graphs.connections)}
 
     def invalidate(self):
@@ -124,15 +123,7 @@ class RenderSession:
         if key is not None and key in self._layouts:
             self.hits+=1;self._layouts.move_to_end(key);return self._layouts[key]
         self.misses+=1
-        if isinstance(value,Scene): scene=self.scenes.layout(value)
-        elif isinstance(value,Chart): scene=self.charts.layout(value)
-        else:
-            if not isinstance(value,Figure):
-                if not callable(getattr(value,'arrange',None)): raise TypeError('Expected Chart, Figure, Scene or Component')
-                context=LayoutContext(self.figures.renderer,self.figures.chart_layout,self.figures.skin,self.figures.graphs)
-                height=max(64,math.ceil(value.preferred_height(context,1232))+48) if callable(getattr(value,'preferred_height',None)) else 800
-                value=Figure(value,height=height)
-            scene=self.figures.layout(value)
+        scene=self.rendering.layout(value)
         if key is not None and self.options.max_layouts:
             try: hash(scene)
             except TypeError: pass

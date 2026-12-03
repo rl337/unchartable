@@ -7,6 +7,8 @@ import re
 import unchartable
 
 API_GROUPS = {
+    'Native figure composition': ('CompositionOptions','FigureComposer','create_figure_composer','RenderingService'),
+    'Explicit scientific panels': ('ScientificPanels','ScientificPanel','PanelSeries','PanelScale','PanelMarker'),
     'Displays and indicators': ('SevenSegmentDisplay','ScreenPointer','ScreenCaret'),
     'Typed diagrams': ('TypedDiagram','DiagramNode','DiagramEdge','DiagramGroup','DiagramRegion'),
     'Literal source figures': ('CodeFigure','TokenSpan','syntax_spans'),
@@ -73,7 +75,7 @@ def reference(name):
 
 
 def build_api_pages(root, output, entries, page):
-    install = '''<h2>Install and render</h2><p>Requires Python 3.11 or later. Until a package release is available, install the source:</p><pre><code>python -m pip install "git+https://github.com/rl337/unchartable.git"</code></pre><p>PNG needs the optional Pillow backend:</p><pre><code>python -m pip install "unchartable[pillow] @ git+https://github.com/rl337/unchartable.git"</code></pre>'''
+    install = '''<h2>Install and render</h2><p>Requires Python 3.11 or later. Install the released package:</p><pre><code>python -m pip install "unchartable==0.2.0"</code></pre><p>PNG needs the optional Pillow backend:</p><pre><code>python -m pip install "unchartable[pillow]==0.2.0"</code></pre>'''
     quickstart = '''<pre><code>from pathlib import Path
 from unchartable import Chart, Series, render
 

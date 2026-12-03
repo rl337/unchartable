@@ -4,6 +4,7 @@ from .chart_layout import ChartLayout
 from .renderers.base import Renderer, RenderedChart
 from .widget_skin import WidgetSkin
 from .graph_layout import GraphLayout
+from .figure_composer import FigureComposer
 from .scene import Scene, Group, Rectangle
 
 
@@ -21,7 +22,8 @@ class FigureService:
     >>> service.render(Figure(PieChart(('A','B'),(2,3)))).media_type
     'image/svg+xml'
     """
-    def __init__(self, renderer: Renderer, layout: ChartLayout, skin: WidgetSkin, graphs: GraphLayout):
+    def __init__(self, renderer: Renderer, layout: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, composer: FigureComposer = None):
+        self.composer=composer
         self.graphs=graphs
         self.renderer=renderer
         self.chart_layout=layout
@@ -36,7 +38,7 @@ class FigureService:
         raises ValueError before image encoding.
         """
         p=figure.padding;w=figure.width-2*p;h=figure.height-2*p
-        context=LayoutContext(self.renderer,self.chart_layout,self.skin,self.graphs)
+        context=LayoutContext(self.renderer,self.chart_layout,self.skin,self.graphs,self.composer)
         items=[] if figure.background is None else [Rectangle(0,0,figure.width,figure.height,figure.background)]
         items.append(Group(figure.content.arrange(context,w,h),p,p,(0,0,w,h)))
         return Scene(figure.width,figure.height,tuple(items))

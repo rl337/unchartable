@@ -20,7 +20,7 @@ the next release is not yet verified.
 | Pie, doughnut, category/dataset rings | Implemented as composable components |
 | Side annotations, measured wrapping, compact height | `SocialsChartService` accepts existing rows/settings and preserves measured title, subtitle and source; side/top captions and compact sizing implemented with Unchartable geometry |
 | Scientific panels and heatmaps | `SocialsPanelService` accepts studio.panels v1 with explicit bins/samples, masks, shares, markers and named scales |
-| Whiteboard, class model, DI and signal-flow diagrams | Directed signal-flow graphs implemented; whiteboard/class/DI-specific notation deferred |
+| Whiteboard, class model, DI and signal-flow diagrams | Native TypedDiagram now supports flow, class, injection and signal kinds; browser editing remains external |
 | CSV import, browser editor and drafts | Remain in Socials |
 
 This first library increment establishes the renderer boundary and tested core

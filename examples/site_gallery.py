@@ -20,7 +20,7 @@ class Example:
     family: str
     title: str
     description: str
-    figure: Figure
+    figure: object
     skin: WidgetSkin = WidgetSkin()
     connection: ConnectionSkin | None = None
 
@@ -132,3 +132,6 @@ def examples():
 
     from release_gallery import remaining_examples
     yield from remaining_examples(Example)
+
+    from capability_gallery import capability_examples
+    yield from capability_examples(Example)

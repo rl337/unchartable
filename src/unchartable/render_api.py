@@ -2,7 +2,7 @@
 from .chart_model import Chart
 from .scene import Scene
 from .components import Component, Figure
-from .chart_config import ChartConfig, create_chart_service, create_figure_service
+from .chart_config import ChartConfig
 from .renderers.base import RenderedChart
 
 
@@ -60,21 +60,6 @@ def render(value: Chart | Figure | Component | Scene, *, config: type[ChartConfi
     >>> ET.fromstring(image.data).attrib['width']
     '700'
     """
-    from .scene import Scene
-    from .chart_config import create_scene_service
-    if isinstance(value, Scene):
-        return create_scene_service(config).render(value)
-    if isinstance(value, Chart):
-        return create_chart_service(config).render(value)
-    if not isinstance(value, Figure):
-        if not callable(getattr(value, 'arrange', None)):
-            raise TypeError('render expects Scene, Chart, Figure or Component with arrange()')
-        service = create_figure_service(config)
-        if callable(getattr(value, 'preferred_height', None)):
-            from .components import LayoutContext
-            import math
-            context = LayoutContext(service.renderer, service.chart_layout, service.skin, service.graphs)
-            height = max(64, math.ceil(value.preferred_height(context, 1232))+48)
-            return service.render(Figure(value, height=height))
-        value = Figure(value)
-    return create_figure_service(config).render(value)
+    from pyiv import get_injector
+    from .rendering_service import RenderingService
+    return get_injector(config).inject(RenderingService).render(value)

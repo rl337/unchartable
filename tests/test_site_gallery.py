@@ -29,6 +29,26 @@ class Links(HTMLParser):
 
 
 class GalleryTests(unittest.TestCase):
+    def test_inventory_and_standalone_native_recipes(self):
+        import unchartable
+        from rendering_inventory import CAPABILITIES
+        from capability_gallery import RECIPES
+        slugs = {e.slug for e in examples()}
+        for capability, apis, samples in CAPABILITIES:
+            with self.subTest(capability=capability):
+                self.assertTrue(samples)
+                self.assertFalse(set(samples)-slugs)
+                self.assertFalse(set(apis)-set(unchartable.__all__))
+        covered = {name for _, apis, _ in CAPABILITIES for name in apis}
+        renderables = {name for name in unchartable.__all__ if hasattr(getattr(unchartable,name),'arrange')} - {'Component'}
+        self.assertFalse(renderables-covered, 'New renderable APIs need gallery inventory coverage')
+        for recipe in RECIPES:
+            text = (ROOT / 'docs/reference/charts' / (recipe.slug+'.rst')).read_text()
+            import doctest
+            statements = '\n'.join(e.source.rstrip() for e in doctest.DocTestParser().get_examples(text))
+            self.assertIn('\n'.join(line for line in recipe.source.splitlines() if not line.lstrip().startswith('#')), statements)
+            self.assertNotIn('compat', recipe.source)
+
     def test_supported_kinds_and_skins_have_examples(self):
         entries = tuple(examples())
         slugs = {e.slug for e in entries}

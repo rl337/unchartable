@@ -107,3 +107,11 @@ __all__ += ['socials_diagram']
 
 from .resolved_scene import ResolvedSceneService
 __all__ += ['ResolvedSceneService']
+
+from .figure_composer import CompositionOptions, FigureComposer
+from .chart_config import create_figure_composer
+from .rendering_service import RenderingService
+__all__ += ['CompositionOptions','FigureComposer','create_figure_composer','RenderingService']
+
+from .scientific_panels import ScientificPanels, ScientificPanel, PanelSeries, PanelScale, PanelMarker
+__all__ += ['ScientificPanels','ScientificPanel','PanelSeries','PanelScale','PanelMarker']

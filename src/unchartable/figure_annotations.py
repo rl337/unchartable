@@ -78,7 +78,7 @@ class AnnotatedFigure:
 
     side is left or right; entries are FigureAnnotation objects. title/subtitle/
     source remain visible captions. The allocated Figure size is fixed; use the
-    adapter's compact setting when content-driven height is desired. Overflow
+    FigureComposer compact policy when content-driven height is desired. Overflow
     raises rather than shrinking text or discarding notes.
 
     >>> from unchartable import AnnotatedFigure, FigureAnnotation, PieChart, render
@@ -100,8 +100,14 @@ class AnnotatedFigure:
         if any(not isinstance(v,FigureAnnotation) for v in self.entries): raise ValueError('Expected FigureAnnotation entries')
 
     def arrange(self, context, width, height):
-        from .socials_adapter import SocialsChartService
-        settings=dict(title=self.title,subtitle=self.subtitle,source=self.source,
-                      annotations=self.side,compact=False,figure_annotations=self.entries)
-        return SocialsChartService(context.renderer,context.charts).compose(
-            self.content,settings,_size=(width,height),_skin=context.skin).items
+        from .figure_composer import compose_figure
+        options=self._options(width,height)
+        if context.composer:
+            return context.composer.layout(self.content,options,context=context).items
+        return compose_figure(self.content,options,context).items
+
+    def _options(self,width,height):
+        from .figure_composer import CompositionOptions
+        return CompositionOptions(width,height,self.side,False,
+                                  getattr(self.content,'minimum_height',520),
+                                  self.title,self.subtitle,self.source,self.entries)

@@ -30,6 +30,7 @@ __pycache__/
 *$py.class
 *.so
 .Python
+# Build outputs, including build/generated_images/
 build/
 develop-eggs/
 dist/

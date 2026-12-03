@@ -87,3 +87,5 @@ symbols and image outputs. Generated files live under `build/`.
 
 [MIT](LICENSE). Copyright (c) 2026 Richard Lee.
 Dependencies and font assets retain their respective licences.
+
+See the [rendering capability inventory](docs/reference/rendering-capabilities.md) for every rendering family and its runnable gallery examples, including static desktops and mobile screen snapshots.

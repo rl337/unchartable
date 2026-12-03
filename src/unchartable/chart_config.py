@@ -36,6 +36,18 @@ class ChartConfig(Config):
     >>> render(PieChart(('A','B'),(2,3)), config=ReportConfig).media_type
     'image/svg+xml'
     """
+    def get_figure_composer_class(self):
+        from .figure_composer import FigureComposer
+        return FigureComposer
+
+    def get_resolved_scene_service_class(self):
+        from .resolved_scene import ResolvedSceneService
+        return ResolvedSceneService
+
+    def get_rendering_service_class(self):
+        from .rendering_service import RenderingService
+        return RenderingService
+
     def get_render_session_class(self):
         from .render_session import RenderSession
         return RenderSession
@@ -61,8 +73,7 @@ class ChartConfig(Config):
         return SocialsPanelService
 
     def get_neostudio_service_class(self):
-        from .neostudio_adapter import NeoStudioSceneService
-        return NeoStudioSceneService
+        return self.get_resolved_scene_service_class()
 
     def get_submediant_service_class(self):
         from .submediant_adapter import SubmediantDiagramService
@@ -121,6 +132,10 @@ class ChartConfig(Config):
         self.register(TextLayout, self.get_text_layout_class(), singleton=True)
         self.register(FontProvider, self.get_font_provider_class(), singleton=True)
         self.register(WidgetSkin, self.get_widget_skin, singleton=True)
+        from .figure_composer import FigureComposer
+        from .rendering_service import RenderingService
+        self.register(FigureComposer, self.get_figure_composer_class())
+        self.register(RenderingService, self.get_rendering_service_class())
         self.register(FigureService, FigureService)
         self.register(Skin, self.get_skin, singleton=True)
         self.register(Renderer, self.get_renderer_class(), singleton=True)
@@ -232,3 +247,18 @@ def create_render_session(config=ChartConfig):
     """
     from .render_session import RenderSession
     return get_injector(config).inject(RenderSession)
+
+
+def create_figure_composer(config=ChartConfig):
+    """Create native caption/compact composition through local pyiv bindings.
+
+    config defaults to SVG; PillowChartConfig selects PNG. Override
+    get_figure_composer_class() for a custom policy without changing adapters.
+    The returned FigureComposer accepts native models and CompositionOptions.
+
+    >>> from unchartable import create_figure_composer, FigureComposer
+    >>> isinstance(create_figure_composer(), FigureComposer)
+    True
+    """
+    from .figure_composer import FigureComposer
+    return get_injector(config).inject(FigureComposer)

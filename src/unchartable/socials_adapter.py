@@ -1,6 +1,4 @@
 """Socials Plot Studio row/settings adapter; no browser or server dependency."""
-from copy import copy
-from dataclasses import replace
 from datetime import datetime
 import math
 import re
@@ -11,8 +9,7 @@ from .chart_model import Chart, Series, ChartKind, BarMode
 from .components import LayoutContext
 from .radial_charts import RingChart
 from .renderers.base import Renderer
-from .scene import Skin, Scene, Rectangle, Text, Group, Polyline
-from .widget_skin import PaletteSkin
+from .figure_composer import FigureComposer
 
 
 DIMENSIONS = {'landscape': (1600, 1000), 'square': (1200, 1200),
@@ -124,76 +121,28 @@ def socials_chart(data, settings):
 
 class SocialsChartService:
     """Render Studio rows/settings using the injected backend and layout strategy."""
-    def __init__(self, renderer: Renderer, charts: ChartLayout):
+    def __init__(self, renderer: Renderer, charts: ChartLayout, composer: FigureComposer = None):
         self.renderer, self.charts = renderer, charts
+        self.composer = composer
 
     def layout(self, data, settings):
         model = socials_chart(data, settings)
         return self.compose(model, settings)
 
     def compose(self, model, settings, *, minimum_height=520, _size=None, _skin=None):
-        """Compose a validated consumer component with measured Studio captions."""
-        skin = _skin or socials_skin(settings.get('skin', 'skittles'))
-        palette = skin.chart_skin()
-        layout = copy(self.charts)
-        layout.skin = palette
-        width, height = _size or DIMENSIONS[settings.get('ratio', 'landscape')]
-        side = settings.get('annotations', 'auto')
-        compact = settings.get('compact', side != 'top')
-        if side not in ('left', 'right', 'auto', 'top') or type(compact) is not bool:
-            raise ValueError('Invalid annotation placement or compact setting')
-        if side == 'auto':
-            side = 'left' if compact or width > height else 'top'
-        if side == 'top' and compact:
-            raise ValueError('Compact height requires side annotations')
-        panel_width = int(max(280, min(560, width*.27))) if side != 'top' else width-120
-        caption_items = []; y = 0
-        for key, size in (('title', 32), ('subtitle', 20), ('source', 16)):
-            value = settings.get(key, '')
-            if not isinstance(value, str):
-                raise ValueError('Captions must be text')
-            if not value:
-                continue
-            lines = []; line = ''
-            for word in value.split():
-                if self.renderer.measure_text(word, size) > panel_width:
-                    raise ValueError('Caption word is too wide; shorten it')
-                candidate = f'{line} {word}' if line else word
-                if self.renderer.measure_text(candidate, size) > panel_width:
-                    lines.append(line); line = word
-                else:
-                    line = candidate
-            if line:
-                lines.append(line)
-            for line in lines:
-                caption_items.append(Text(0, y, line, palette.text, size))
-                y += math.ceil(size*1.3)
-            y += 20
-        from .figure_annotations import annotation_layout
-        extra = tuple(settings.get('figure_annotations', ())) + tuple(getattr(model,'annotation_items',()))
-        annotation_items, y = annotation_layout(extra, self.renderer, palette, panel_width, y)
-        caption_items.extend(annotation_items)
-        if compact:
-            height = max(minimum_height, y+120, 320+120)
-        if height > 3200 or side != 'top' and y > height-120:
-            raise ValueError('Captions exceed the available canvas')
-        px = 60 if side in ('right', 'top') else 60+panel_width+48
-        py = 60+y+24 if side == 'top' else 60
-        pw = width-120 if side == 'top' else width-120-panel_width-48
-        ph = height-py-60
-        if min(pw, ph) < 320:
-            raise ValueError('Captions leave insufficient chart space')
-        if isinstance(model, Chart):
-            chart_items = layout.build(replace(model, width=pw, height=ph)).items
-        else:
-            chart_items = getattr(model,'arrange_plot',model.arrange)(LayoutContext(self.renderer, layout, skin), pw, ph)
-        cx = width-60-panel_width if side == 'right' else 60
-        items = [Rectangle(0, 0, width, height, palette.background),
-                 Group(tuple(caption_items), cx, 60), Group(chart_items, px, py)]
-        if side != 'top':
-            divider = px-24 if side == 'left' else cx-24
-            items.append(Polyline(((divider, 60), (divider, height-60)), palette.grid, 1))
-        return Scene(width, height, tuple(items))
+        """Translate legacy presentation settings to native composition options."""
+        from .figure_composer import CompositionOptions, compose_figure
+        skin = _skin or socials_skin(settings.get('skin','skittles'))
+        width,height = _size or DIMENSIONS[settings.get('ratio','landscape')]
+        side = settings.get('annotations','auto')
+        options = CompositionOptions(width,height,side,settings.get('compact',side!='top'),
+                                     minimum_height,*(' '.join(settings.get(key,'').split()) if isinstance(settings.get(key,''),str) else settings.get(key) for key in ('title','subtitle','source')),
+                                     tuple(settings.get('figure_annotations',())))
+        context = LayoutContext(self.renderer,self.charts,skin,
+                                self.composer.graphs if self.composer else None,self.composer)
+        if self.composer:
+            return self.composer.layout(model,options,context=context)
+        return compose_figure(model,options,context)
 
     def render(self, data, settings):
         return self.renderer.render(self.layout(data, settings))
