@@ -43,6 +43,7 @@ For remote GitHub operations, prefer the GitHub plugin over `gh`. Use the
 | `data-driven-tests` | Fixture matrices instead of clone tests |
 | `user-stories` | Acceptance stories tied to validation |
 | `write-requirements` | Normative MUST/SHOULD under `docs/requirements/` |
+| `svg-skin-pack` | Bake/validate/load SVG Skin Pack v1 artifacts |
 | `docker-dev-workflow` | Reproducible CLI/tests via Docker |
 | `ub-mode` | `/ub-mode` — Make it Work → Right → Practice (see also `work-right-practice` rule) |
 | `skill-eval-gate` | Before/after/no-skill evals before promoting a skill revision |

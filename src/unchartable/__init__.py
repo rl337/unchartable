@@ -64,6 +64,15 @@ __all__ += ['render', 'create_figure_service', 'RenderedChart']
 from .widget_skin import PaletteSkin, palette_skin
 __all__ += ['PaletteSkin', 'palette_skin']
 
+from .skin_pack import (
+    SkinPack, SkinPackConfig, SkinPackError, PackManifest,
+    validate_skin_pack, load_skin_pack, bake_svg_skin_pack,
+)
+__all__ += [
+    'SkinPack', 'SkinPackConfig', 'SkinPackError', 'PackManifest',
+    'validate_skin_pack', 'load_skin_pack', 'bake_svg_skin_pack',
+]
+
 from .scene import Scene, Text, Group, Rectangle, Circle, Polyline, Image as SceneImage
 from .scene_service import SceneService, SceneLimits
 from .chart_config import create_scene_service

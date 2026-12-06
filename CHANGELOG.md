@@ -7,6 +7,14 @@
   breaking source change; published 0.3.0 remains unchanged.
 - Keep native models, palettes, graph/symbol metadata, resolved scenes and
   regression fixtures. See [replacement mappings](docs/guides/native-api-migration.md).
+- Add SVG Skin Pack v1 foundations (SKIN-01…SKIN-11): normative requirements,
+  `SkinPackConfig`, `validate_skin_pack`, `load_skin_pack` (directory; fail-fast),
+  and `bake_svg_skin_pack` for the `chrome-basic` profile (Aqua/neutral tokens).
+  Anyone may author a conformant pack; Unchartable owns the spec and validator.
+  Archive/ZIP loading, JS loader, and host consumption that **hard-removes**
+  `WidgetSkin.window_chrome` / `button` in the same release are follow-on slices
+  in this breaking train. Defaults: provisional `.skinpack` (always accept
+  `.zip` later), JS loader as repo ES module, Bubble Trouble after chrome+loader.
 - No package release or tag accompanies this cleanup.
 
 ## 0.3.0 — 2026-12-02

@@ -26,6 +26,7 @@ API_GROUPS = {
     'Diagram extension points': ('ConnectionStyle', 'GraphLayout', 'GraphOptions', 'SchematicStyle', 'NodeShape', 'BombNodeShape', 'ConnectionPalette'),
     'Palette and signal helpers': ('PaletteSkin', 'palette_skin', 'dbfs'),
     'Composition and styling': ('Figure', 'ChartView', 'Grid', 'Window', 'Skin', 'WidgetSkin', 'AquaSkin', 'ConnectionSkin', 'FuseConnectionSkin', 'QuarterInchCableSkin'),
+    'SVG Skin Pack v1': ('SkinPackConfig', 'SkinPack', 'SkinPackError', 'PackManifest', 'validate_skin_pack', 'load_skin_pack', 'bake_svg_skin_pack'),
 }
 
 
