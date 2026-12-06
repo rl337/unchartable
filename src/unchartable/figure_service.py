@@ -6,6 +6,7 @@ from .widget_skin import WidgetSkin
 from .graph_layout import GraphLayout
 from .figure_composer import FigureComposer
 from .scene import Scene, Group, Rectangle
+from .skin_pack.model import SkinPack
 
 
 class FigureService:
@@ -13,21 +14,22 @@ class FigureService:
 
     Obtain with create_figure_service(config). layout(figure) resolves padding,
     widgets, charts and routed graphs to a Scene; render(figure) serialises that
-    scene. Both methods preserve the configured renderer and skin. Reuse a service
-    when producing multiple related figures. Use render(component) for a default
-    canvas without managing services explicitly.
+    scene. Both methods preserve the configured renderer, skin and skin pack.
+    Reuse a service when producing multiple related figures. Use render(component)
+    for a default canvas without managing services explicitly.
 
     >>> from unchartable import Figure, PieChart, create_figure_service
     >>> service = create_figure_service()
     >>> service.render(Figure(PieChart(('A','B'),(2,3)))).media_type
     'image/svg+xml'
     """
-    def __init__(self, renderer: Renderer, layout: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, composer: FigureComposer = None):
+    def __init__(self, renderer: Renderer, layout: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, composer: FigureComposer = None, skin_pack: SkinPack = None):
         self.composer=composer
         self.graphs=graphs
         self.renderer=renderer
         self.chart_layout=layout
         self.skin=skin
+        self.skin_pack=skin_pack
 
     def layout(self, figure: Figure) -> Scene:
         """Resolve an explicit canvas and its component tree to shared geometry.
@@ -38,7 +40,7 @@ class FigureService:
         raises ValueError before image encoding.
         """
         p=figure.padding;w=figure.width-2*p;h=figure.height-2*p
-        context=LayoutContext(self.renderer,self.chart_layout,self.skin,self.graphs,self.composer)
+        context=LayoutContext(self.renderer,self.chart_layout,self.skin,self.graphs,self.composer,self.skin_pack)
         items=[] if figure.background is None else [Rectangle(0,0,figure.width,figure.height,figure.background)]
         items.append(Group(figure.content.arrange(context,w,h),p,p,(0,0,w,h)))
         return Scene(figure.width,figure.height,tuple(items))

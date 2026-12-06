@@ -6,6 +6,12 @@ from .chart_layout import ChartLayout
 from .renderers.base import Renderer
 from .scene import Group, Rectangle, Text
 from .widget_skin import WidgetSkin
+from .skin_pack.model import SkinPack
+from .skin_pack.instantiate import (
+    chrome_content_inset,
+    instantiate_chrome_button,
+    instantiate_chrome_window,
+)
 
 
 @dataclass(frozen=True)
@@ -15,6 +21,7 @@ class LayoutContext:
     skin: WidgetSkin
     graphs: object = None
     composer: object = None
+    skin_pack: SkinPack | None = None
 
 
 class Component(Protocol):
@@ -134,7 +141,7 @@ class Window:
         Single-line title. Layout rejects titles that do not fit the title bar.
     content : Component
         Inner chart/layout. Wrap Cartesian Chart values in ChartView.
-        WidgetSkin supplies title-bar height, padding, colours and chrome geometry.
+        Chrome geometry comes from ``context.skin_pack`` (SVG Skin Pack v1).
 
     Raises
     ------
@@ -160,16 +167,20 @@ class Window:
         label(self.title)
 
     def arrange(self, context, width, height):
-        skin = context.skin
+        if context.skin_pack is None:
+            raise ValueError('Window requires a loaded skin pack on LayoutContext')
+        pack = context.skin_pack
         if width<220 or height<100:
             raise ValueError('Window viewport is too small')
         if context.renderer.measure_text(self.title,16)>width-190:
             raise ValueError('Window title does not fit; use a wider window or shorter title')
-        p, top = skin.padding, skin.title_height+skin.padding
-        w, h = width-2*p, height-top-p
+        inset = chrome_content_inset(pack)
+        left, right, top, bottom = inset['left'], inset['right'], inset['top'], inset['bottom']
+        w, h = width-left-right, height-top-bottom
         if min(w,h)<=0:
             raise ValueError('Window chrome leaves no content space')
-        return (*skin.window_chrome(self.title,width,height), Group(self.content.arrange(context,w,h),p,top,(0,0,w,h)))
+        return (*instantiate_chrome_window(pack, self.title, width, height),
+                Group(self.content.arrange(context,w,h),left,top,(0,0,w,h)))
 
 
 @dataclass(frozen=True)
@@ -408,9 +419,9 @@ class Button:
     Parameters and behaviour
     ------------------------
     text is a single-line label. enabled is a bool (default True), affecting
-    colour but not interaction. WidgetSkin supplies geometry. Layout needs at
-    least 32 scene units of height and enough width for the measured label.
-    Invalid labels, flags or insufficient space raise ValueError.
+    colour but not interaction. Geometry comes from ``context.skin_pack``.
+    Layout needs at least 32 scene units of height and enough width for the
+    measured label. Invalid labels, flags or insufficient space raise ValueError.
 
     Examples
     --------
@@ -427,6 +438,8 @@ class Button:
             raise ValueError('Button enabled must be boolean')
 
     def arrange(self, context, width, height):
+        if context.skin_pack is None:
+            raise ValueError('Button requires a loaded skin pack on LayoutContext')
         if height < 32 or context.renderer.measure_text(self.text, 14)+24 > width:
             raise ValueError('Button label does not fit')
-        return context.skin.button(self.text, width, height, self.enabled)
+        return instantiate_chrome_button(context.skin_pack, self.text, width, height, enabled=self.enabled)

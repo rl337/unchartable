@@ -13,10 +13,12 @@ its assigned size rather than scaling a pre-rendered bitmap. Existing chart inpu
 stacking and rendering APIs remain available.
 
 FigureService is constructor-injected through ChartConfig/PillowChartConfig.
-Override `get_widget_skin()` to select a skin; its `chart_skin()` supplies the
-embedded chart palette. Existing `get_skin()` overrides still take precedence for
-charts. Skins own terminal colours and window appearance; custom chrome can
-subclass WidgetSkin. Domain components never retrieve an injector.
+Override `get_widget_skin()` for chart/token colours; its `chart_skin()` supplies
+the embedded chart palette. Override `get_skin_pack()` (or rely on the default
+Aqua→`aqua` / else→`neutral` mapping) for Window/Button chrome from an SVG Skin
+Pack. Existing `get_skin()` overrides still take precedence for bare charts.
+`WidgetSkin.window_chrome` / `button` are removed — do not restore them.
+Domain components never retrieve an injector.
 
 ```python
 from pyiv import get_injector
@@ -79,7 +81,7 @@ remainders. `TextBlock(text, font_size=16)` wraps words using renderer metrics a
 fails explicitly if a word or the complete block cannot fit. This initial text
 block accepts one plain-text paragraph and normalizes inter-word whitespace.
 `Button(text, enabled=True)` renders declarative enabled/disabled state through
-`WidgetSkin.button()`. Buttons have no event loop or click handlers.
+the loaded skin pack. Buttons have no event loop or click handlers.
 
 `Desktop(windows, menu_title=...)` places `PlacedWindow(window, x, y, width,
 height)` objects over a skin-coloured desktop and a static menu bar. Coordinates

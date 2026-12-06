@@ -1,24 +1,25 @@
-"""Python loader entry for SVG Skin Pack v1 (directory form)."""
+"""Python loader entry for SVG Skin Pack v1 (directory and archive forms)."""
 from __future__ import annotations
 
 from pathlib import Path
 
+from .archive import unpack_skin_pack_archive
 from .model import SkinPack, SkinPackError
 from .validate import validate_skin_pack
 
 
 def load_skin_pack(root: str | Path) -> SkinPack:
-    """Load a pack directory after hard conformance validation.
+    """Load a pack directory or ZIP/.skinpack after hard conformance validation.
 
     Hosts should obtain packs only through this loader (or the JS loader).
     Non-conformant packs cannot be used: raises ``SkinPackError`` instead of
-    returning a partial pack. Directory form is supported now; ZIP/``.skinpack``
-    archive loading is a follow-on slice.
+    returning a partial pack. Archives are unpacked to a temporary directory
+    with traversal and size safeguards before validation.
 
     Parameters
     ----------
     root :
-        Pack directory path.
+        Pack directory path, or a ``.zip`` / ``.skinpack`` archive file.
 
     Returns
     -------
@@ -28,7 +29,7 @@ def load_skin_pack(root: str | Path) -> SkinPack:
     Raises
     ------
     SkinPackError
-        On non-conformance or unsupported archive paths.
+        On non-conformance or unsafe/malformed archives.
 
     Examples
     --------
@@ -46,11 +47,8 @@ def load_skin_pack(root: str | Path) -> SkinPack:
     """
     path = Path(root)
     if path.is_file():
-        suffix = path.suffix.lower()
-        if suffix in {'.zip', '.skinpack'}:
-            raise SkinPackError(
-                'Archive skin packs are not loaded yet; unpack to a directory or wait for archive support'
-            )
-        raise SkinPackError(f'Skin pack root must be a directory: {path}')
+        path = unpack_skin_pack_archive(path)
+    elif not path.is_dir():
+        raise SkinPackError(f'Skin pack root must be a directory or archive: {path}')
     manifest = validate_skin_pack(path)
     return SkinPack(root=path.resolve(), manifest=manifest)

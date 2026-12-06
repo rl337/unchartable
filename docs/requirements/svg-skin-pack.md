@@ -73,15 +73,15 @@ assets) and [public-api](./public-api.md).
    docs update when host consumption lands.
 4. `./run_checks.sh` covers validator and bake fixtures.
 
-## Out of scope (v1 first slices)
+## Out of scope (remaining)
 
 - In-browser Unchartable layout/window management.
 - Requiring every family in every pack.
 - Pixel-perfect OS clones.
 - Folding chart `Skin`, `ConnectionSkin`, or `NodeShape` into the pack format
   (separate concerns until explicitly revised).
-- Bubble Trouble glyph family and full BiscuitBox desktop profile (follow-on
-  slices after chrome-basic + loaders).
+- Bubble Trouble glyph family and full BiscuitBox desktop profile (follow-on).
+- Bundled ZIP unzip inside the JS loader (hosts may pass `options.unzip`).
 
 ## Open defaults (non-blocking)
 

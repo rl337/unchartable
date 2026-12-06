@@ -7,14 +7,13 @@
   breaking source change; published 0.3.0 remains unchanged.
 - Keep native models, palettes, graph/symbol metadata, resolved scenes and
   regression fixtures. See [replacement mappings](docs/guides/native-api-migration.md).
-- Add SVG Skin Pack v1 foundations (SKIN-01…SKIN-11): normative requirements,
-  `SkinPackConfig`, `validate_skin_pack`, `load_skin_pack` (directory; fail-fast),
-  and `bake_svg_skin_pack` for the `chrome-basic` profile (Aqua/neutral tokens).
-  Anyone may author a conformant pack; Unchartable owns the spec and validator.
-  Archive/ZIP loading, JS loader, and host consumption that **hard-removes**
-  `WidgetSkin.window_chrome` / `button` in the same release are follow-on slices
-  in this breaking train. Defaults: provisional `.skinpack` (always accept
-  `.zip` later), JS loader as repo ES module, Bubble Trouble after chrome+loader.
+- Add SVG Skin Pack v1 (SKIN-01…SKIN-11): normative requirements, `SkinPackConfig`,
+  fail-fast `validate_skin_pack` / `load_skin_pack` (directory + ZIP/`.skinpack`),
+  `bake_svg_skin_pack` for `chrome-basic`, packaged `neutral`/`aqua` packs, and
+  Python instantiate for Window/Button chrome. **Breaking:** remove
+  `WidgetSkin.window_chrome` / `button`; hosts consume chrome only via skin packs
+  (`ChartConfig.get_skin_pack()`). JS loader MVP lives at `js/svg-skin-pack/`.
+  Follow-ons: richer BiscuitBox profile, Bubble Trouble family, fuller ZIP JS unzip.
 - No package release or tag accompanies this cleanup.
 
 ## 0.3.0 — 2026-12-02

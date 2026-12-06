@@ -100,16 +100,18 @@ accepts Chart. `create_figure_service().render(figure)` accepts Figure. Their
 `layout()` methods return the resolved Scene without serialising it. Models and
 components never construct an injector themselves.
 
-## SVG Skin Pack v1 (early)
+## SVG Skin Pack v1
 
-Bake and validate portable chrome packs. Non-conformant packs cannot be used —
-`validate_skin_pack` / `load_skin_pack` raise `SkinPackError`. Host Window/Button
-consumption and removal of `window_chrome` / `button` land in a follow-on slice
-of the same breaking train. Requirements: [svg-skin-pack](../requirements/svg-skin-pack.md).
+Bake, validate, and load portable chrome packs. Non-conformant packs cannot be
+used — `validate_skin_pack` / `load_skin_pack` raise `SkinPackError`. Window and
+Button chrome come from `ChartConfig.get_skin_pack()` (packaged `neutral` /
+`aqua` by default). `WidgetSkin.window_chrome` / `button` are removed. Browser
+hosts use `js/svg-skin-pack/loader.js`. Requirements:
+[svg-skin-pack](../requirements/svg-skin-pack.md).
 
 ```python
 from pathlib import Path
-from unchartable import SkinPackConfig, bake_svg_skin_pack, load_skin_pack
+from unchartable import SkinPackConfig, bake_svg_skin_pack, load_skin_pack, render, Window, TextBlock
 
 manifest = bake_svg_skin_pack(
     SkinPackConfig(id='neutral', surface='#edf1f7', ink='#253048', accent='#4459b8'),
@@ -117,6 +119,7 @@ manifest = bake_svg_skin_pack(
 )
 pack = load_skin_pack(Path('build/skins/neutral'))
 assert pack.manifest.id == manifest.id
+assert render(Window('Report', TextBlock('Ready'))).media_type == 'image/svg+xml'
 ```
 
 ## Discover and validate

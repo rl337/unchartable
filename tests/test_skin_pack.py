@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from unchartable import (
@@ -12,8 +13,17 @@ from unchartable import (
     bake_svg_skin_pack,
     load_skin_pack,
     validate_skin_pack,
+    render,
+    Window,
+    Button,
+    TextBlock,
+    ChartConfig,
+    FigureService,
 )
 from unchartable.skin_pack.model import SCHEMA
+from unchartable.skin_pack.builtin import load_packaged_skin_pack
+from unchartable.skin_pack.instantiate import plan_nine_slice, instantiate_chrome_window
+from pyiv import get_injector
 
 FIXTURES = Path(__file__).parent / 'fixtures' / 'skin_pack'
 
@@ -44,11 +54,30 @@ class SkinPackValidationTests(unittest.TestCase):
                 with self.assertRaises(SkinPackError):
                     load_skin_pack(root)
 
-    def test_archive_path_refused_for_now(self):
-        with tempfile.NamedTemporaryFile(suffix='.zip') as handle:
+    def test_zip_and_skinpack_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baked = root / 'neutral'
+            bake_svg_skin_pack(WidgetSkin(), baked, pack_id='neutral')
+            for suffix in ('.zip', '.skinpack'):
+                archive = root / f'pack{suffix}'
+                with zipfile.ZipFile(archive, 'w') as zf:
+                    for path in baked.rglob('*'):
+                        if path.is_file():
+                            zf.write(path, path.relative_to(baked).as_posix())
+                pack = load_skin_pack(archive)
+                self.assertEqual(pack.manifest.id, 'neutral')
+                self.assertEqual(pack.manifest.schema, SCHEMA)
+
+    def test_zip_rejects_traversal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / 'bad.zip'
+            with zipfile.ZipFile(archive, 'w') as zf:
+                zf.writestr('../evil.json', '{}')
+                zf.writestr('manifest.json', '{}')
             with self.assertRaises(SkinPackError) as raised:
-                load_skin_pack(handle.name)
-            self.assertIn('Archive skin packs are not loaded yet', str(raised.exception))
+                load_skin_pack(archive)
+            self.assertIn('traversal', str(raised.exception).lower())
 
 
 class SkinPackBakeTests(unittest.TestCase):
@@ -95,6 +124,29 @@ class SkinPackBakeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SkinPackError):
                 bake_svg_skin_pack(WidgetSkin(), Path(tmp) / 'x')
+
+
+class SkinPackHostConsumptionTests(unittest.TestCase):
+    def test_window_button_use_packaged_packs(self):
+        self.assertEqual(render(Window('Pack', TextBlock('Ready'))).media_type, 'image/svg+xml')
+        self.assertEqual(render(Button('Export')).media_type, 'image/svg+xml')
+        self.assertFalse(hasattr(WidgetSkin(), 'window_chrome'))
+        self.assertFalse(hasattr(WidgetSkin(), 'button'))
+
+    def test_aqua_config_selects_aqua_pack(self):
+        class Config(ChartConfig):
+            def get_widget_skin(self):
+                return AquaSkin()
+        service = get_injector(Config).inject(FigureService)
+        self.assertEqual(service.skin_pack.manifest.id, 'aqua')
+        self.assertEqual(load_packaged_skin_pack('aqua').manifest.id, 'aqua')
+
+    def test_nine_slice_plan_keeps_edge_pitch(self):
+        pieces = plan_nine_slice(320, 200, 10, 16)
+        self.assertTrue(any(p['piece'] == 'n' and abs(p['h'] - 10) < 1e-9 for p in pieces))
+        pack = load_packaged_skin_pack('neutral')
+        chrome = instantiate_chrome_window(pack, 'Title', 400, 240)
+        self.assertTrue(any(getattr(item, 'role', '').startswith('chrome-window') for item in chrome))
 
 
 if __name__ == '__main__':

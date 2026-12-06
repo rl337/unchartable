@@ -1,5 +1,12 @@
-"""SVG Skin Pack v1: model, validate, load, and bake."""
+"""SVG Skin Pack v1: model, validate, load, bake, and instantiate."""
 from .bake import bake_svg_skin_pack, skin_pack_config_from_widget_skin
+from .builtin import load_packaged_skin_pack, packaged_skin_pack_root
+from .instantiate import (
+    chrome_content_inset,
+    instantiate_chrome_button,
+    instantiate_chrome_window,
+    plan_nine_slice,
+)
 from .load import load_skin_pack
 from .model import (
     PROFILE_CHROME_BASIC,
@@ -26,4 +33,10 @@ __all__ = [
     'load_skin_pack',
     'bake_svg_skin_pack',
     'skin_pack_config_from_widget_skin',
+    'load_packaged_skin_pack',
+    'packaged_skin_pack_root',
+    'plan_nine_slice',
+    'chrome_content_inset',
+    'instantiate_chrome_window',
+    'instantiate_chrome_button',
 ]
