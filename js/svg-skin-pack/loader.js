@@ -11,6 +11,14 @@
 const SCHEMA = 'svg-skin-pack/v1';
 const FIT_MODES = new Set(['stretch', 'nine_slice', 'tile', 'none']);
 const REQUIRED_TOKENS = ['surface', 'ink', 'accent', 'selected', 'edge_idle', 'edge_live'];
+const CHROME_BASIC_SYMBOLS = ['window', 'button'];
+const BISCUITBOX_MIN_SYMBOLS = ['window', 'button', 'launcher'];
+const FLOWCHART_SYMBOLS = ['process', 'decision', 'terminator', 'input', 'subroutine'];
+const GLYPH_SYMBOLS = ['chamber', 'door', 'dive', 'bead', 'plaque', 'badge'];
+const FRONTIER_STATES = ['idle', 'recent', 'occupied', 'running', 'failed'];
+const PROFILE_CHROME_BASIC = 'chrome-basic';
+const PROFILE_BISCUITBOX_DESKTOP_V1 = 'biscuitbox-desktop-v1';
+const PROFILE_JUNE_BUBBLE_TROUBLE = 'june-bubble-trouble';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const EVENT_HANDLER_ATTR = /\bon\s*[a-z]+\s*=/i;
 const JS_PROTOCOL = /javascript\s*:/i;
@@ -112,9 +120,13 @@ function assertManifest(raw) {
   if (raw.defs_href.includes('..') || raw.defs_href.startsWith('/')) {
     throw new SkinPackError('Skin pack defs_href must be pack-relative without traversal');
   }
-  if (!raw.families || typeof raw.families !== 'object') {
-    throw new SkinPackError('Skin pack families must be an object');
+  if (!raw.families || typeof raw.families !== 'object' || !Object.keys(raw.families).length) {
+    throw new SkinPackError('Skin pack families must be a nonempty object');
   }
+  if (raw.profile != null && (typeof raw.profile !== 'string' || !raw.profile.trim())) {
+    throw new SkinPackError('Skin pack profile must be a nonempty string when present');
+  }
+  const profile = typeof raw.profile === 'string' ? raw.profile.trim() : null;
   for (const family of Object.values(raw.families)) {
     for (const entry of Object.values(family)) {
       if (!FIT_MODES.has(entry.fit)) {
@@ -132,7 +144,51 @@ function assertManifest(raw) {
       }
     }
   }
+  assertProfileAndFamilies(profile, raw.families, raw.states);
+  if (profile != null) {
+    raw.profile = profile;
+  }
   return raw;
+}
+
+function requireSymbols(familyName, family, required, label) {
+  if (!family || typeof family !== 'object') {
+    throw new SkinPackError(`${label} requires families.${familyName}`);
+  }
+  for (const name of required) {
+    if (!(name in family)) {
+      throw new SkinPackError(`${label} requires families.${familyName}.${name}`);
+    }
+  }
+}
+
+function assertProfileAndFamilies(profile, families, states) {
+  if (families.flowchart) {
+    requireSymbols('flowchart', families.flowchart, FLOWCHART_SYMBOLS, 'flowchart family');
+  }
+  if (families.glyph) {
+    requireSymbols('glyph', families.glyph, GLYPH_SYMBOLS, 'glyph family');
+  }
+  if (profile === PROFILE_BISCUITBOX_DESKTOP_V1) {
+    requireSymbols('chrome', families.chrome, BISCUITBOX_MIN_SYMBOLS, profile);
+    return;
+  }
+  if (profile === PROFILE_JUNE_BUBBLE_TROUBLE) {
+    requireSymbols('chrome', families.chrome, CHROME_BASIC_SYMBOLS, profile);
+    requireSymbols('glyph', families.glyph, GLYPH_SYMBOLS, profile);
+    if (!states || typeof states !== 'object' || !states.frontier || typeof states.frontier !== 'object') {
+      throw new SkinPackError(`${profile} requires states.frontier`);
+    }
+    for (const name of FRONTIER_STATES) {
+      if (!(name in states.frontier)) {
+        throw new SkinPackError(`${profile} requires states.frontier.${name}`);
+      }
+    }
+    return;
+  }
+  if (profile === PROFILE_CHROME_BASIC || families.chrome) {
+    requireSymbols('chrome', families.chrome, CHROME_BASIC_SYMBOLS, profile || 'chrome family');
+  }
 }
 
 async function readDirectoryPack(baseUrl) {

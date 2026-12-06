@@ -69,14 +69,16 @@ def instantiate_chrome_window(pack: SkinPack, title: str, width: float, height: 
         if symbol.nine_slice is None:
             raise SkinPackError('window fit nine_slice requires nine_slice metadata')
         nine = symbol.nine_slice
-        # Piece rects stay sharp so uniform radius does not notch inner corners;
-        # a single outer path carries the rounded chrome outline.
+        # Filled rounded body provides the actual rounded surface; edge/center
+        # tiles cover the interior without square caps poking past the arc.
+        items.append(_rounded_rect_fill(width, height, nine.corner, surface, edge))
         for piece in plan_nine_slice(width, height, nine.corner, nine.edge):
+            if piece['piece'] in {'nw', 'ne', 'sw', 'se'}:
+                continue
             items.append(Rectangle(
                 piece['x'], piece['y'], piece['w'], piece['h'], surface,
                 role=f"chrome-window-{piece['piece']}", radius=0,
             ))
-        items.append(_rounded_rect_outline(width, height, nine.corner, edge))
         items.append(Rectangle(
             1, 1, max(width - 2, 0), title_band, _title_fill(pack),
             role='chrome-title-band', radius=max(nine.corner - 1, 0),
@@ -121,22 +123,26 @@ def _title_fill(pack: SkinPack) -> str:
     return '#dce3ef'
 
 
-def _rounded_rect_outline(width: float, height: float, radius: int, stroke: str) -> Path:
+def _rounded_rect_commands(width: float, height: float, radius: float) -> tuple:
     r = min(float(radius), width / 2, height / 2)
+    return (
+        ('M', r, 0),
+        ('L', width - r, 0),
+        ('Q', width, 0, width, r),
+        ('L', width, height - r),
+        ('Q', width, height, width - r, height),
+        ('L', r, height),
+        ('Q', 0, height, 0, height - r),
+        ('L', 0, r),
+        ('Q', 0, 0, r, 0),
+        ('Z',),
+    )
+
+
+def _rounded_rect_fill(width: float, height: float, radius: int, fill: str, stroke: str) -> Path:
     return Path(
-        (
-            ('M', r, 0),
-            ('L', width - r, 0),
-            ('Q', width, 0, width, r),
-            ('L', width, height - r),
-            ('Q', width, height, width - r, height),
-            ('L', r, height),
-            ('Q', 0, height, 0, height - r),
-            ('L', 0, r),
-            ('Q', 0, 0, r, 0),
-            ('Z',),
-        ),
-        fill=None,
+        _rounded_rect_commands(width, height, radius),
+        fill=fill,
         stroke=stroke,
         width=1,
     )

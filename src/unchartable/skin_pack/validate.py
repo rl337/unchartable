@@ -129,7 +129,9 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
             symbols[symbol_name] = _parse_symbol(family_name, symbol_name, entry)
         families[family_name] = symbols
     states = _parse_states(raw.get('states'))
-    _check_profile_and_families(profile, families, states)
+    # Strip before profile checks so padded names cannot skip requirements.
+    profile_name = profile.strip() if isinstance(profile, str) else None
+    _check_profile_and_families(profile_name, families, states)
     return PackManifest(
         schema=schema,
         id=pack_id.strip(),
@@ -138,7 +140,7 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
         tokens={key: tokens[key] for key in REQUIRED_TOKENS},
         defs_href=defs_href,
         families=families,
-        profile=profile.strip() if isinstance(profile, str) else None,
+        profile=profile_name,
         states=states,
     )
 

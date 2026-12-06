@@ -227,6 +227,26 @@ class SkinPackBakeTests(unittest.TestCase):
                 validate_skin_pack(out)
             self.assertIn('launcher', str(raised.exception))
 
+    def test_profile_requirements_use_stripped_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'padded'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='padded', surface='#edf1f7', ink='#253048', accent='#4459b8'),
+                out,
+            )
+            data = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+            data['profile'] = ' biscuitbox-desktop-v1\n'
+            (out / 'manifest.json').write_text(json.dumps(data), encoding='utf-8')
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(out)
+            self.assertIn('launcher', str(raised.exception))
+            data['profile'] = ' june-bubble-trouble '
+            (out / 'manifest.json').write_text(json.dumps(data), encoding='utf-8')
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(out)
+            message = str(raised.exception)
+            self.assertTrue('glyph' in message or 'frontier' in message)
+
 
 class SkinPackHostConsumptionTests(unittest.TestCase):
     def test_window_button_use_packaged_packs(self):
@@ -259,9 +279,20 @@ class SkinPackHostConsumptionTests(unittest.TestCase):
                 'chrome-window-nw', 'chrome-window-ne', 'chrome-window-sw', 'chrome-window-se',
             }
         ]
-        self.assertTrue(corner_pieces)
-        self.assertTrue(all(getattr(item, 'radius', None) == 0 for item in corner_pieces))
-        self.assertTrue(any(type(item).__name__ == 'Path' and item.stroke for item in chrome))
+        self.assertFalse(corner_pieces)
+        body = next(item for item in chrome if type(item).__name__ == 'Path' and item.fill)
+        self.assertEqual(body.fill, pack.manifest.tokens['surface'])
+        self.assertEqual(body.stroke, pack.manifest.tokens['edge_idle'])
+        self.assertEqual(body.commands[0][0], 'M')
+        self.assertTrue(any(cmd[0] == 'Q' for cmd in body.commands))
+
+    def test_js_loader_enforces_profiles(self):
+        source = (Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js').read_text(encoding='utf-8')
+        self.assertIn('assertProfileAndFamilies', source)
+        self.assertIn('biscuitbox-desktop-v1', source)
+        self.assertIn('june-bubble-trouble', source)
+        self.assertIn('launcher', source)
+        self.assertIn('states.frontier', source)
 
 
 if __name__ == '__main__':
