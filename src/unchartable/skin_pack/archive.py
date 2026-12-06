@@ -15,9 +15,10 @@ _MAX_ENTRY_BYTES = 2 * 1024 * 1024
 def unpack_skin_pack_archive(archive: str | Path, dest: str | Path | None = None) -> Path:
     """Unpack a ZIP or .skinpack into dest (or a new temp dir) with hard safety checks.
 
-    Rejects traversal, absolute paths, symlinks, encrypted entries, duplicate
-    normalized names, and oversized archives. Returns the directory that contains
-    manifest.json (archive root).
+    Rejects traversal, absolute paths, drive-relative names, symlinks, encrypted
+    entries, duplicate normalized names, and oversized archives. After
+    normalization, resolved targets MUST stay under the unpack root. Returns the
+    directory that contains manifest.json (archive root).
     """
     path = Path(archive)
     if not path.is_file():
@@ -27,6 +28,7 @@ def unpack_skin_pack_archive(archive: str | Path, dest: str | Path | None = None
         raise SkinPackError('Skin pack archive must use .zip or .skinpack')
     root = Path(dest) if dest is not None else Path(tempfile.mkdtemp(prefix='unchartable-skinpack-'))
     root.mkdir(parents=True, exist_ok=True)
+    root_resolved = root.resolve()
     try:
         with zipfile.ZipFile(path) as zf:
             _validate_zip(zf)
@@ -45,7 +47,7 @@ def unpack_skin_pack_archive(archive: str | Path, dest: str | Path | None = None
                 total += info.file_size
                 if total > _MAX_TOTAL_BYTES:
                     raise SkinPackError('Archive decompressed size exceeds limit')
-                target = root / normalized
+                target = _resolved_under_root(root_resolved, normalized)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with zf.open(info) as src, target.open('wb') as out:
                     out.write(src.read())
@@ -71,7 +73,24 @@ def _validate_zip(zf: zipfile.ZipFile) -> None:
 def _safe_member_name(name: str) -> str:
     if not name or name.startswith('/') or name.startswith('\\'):
         raise SkinPackError(f'Absolute archive paths are not allowed: {name!r}')
-    parts = [p for p in name.split('/') if p not in ('', '.')]
+    # Reject Windows drive / UNC forms before pathlib can drop the unpack root.
+    if name.startswith('//') or name.startswith('\\\\'):
+        raise SkinPackError(f'Absolute archive paths are not allowed: {name!r}')
+    parts = [p for p in name.replace('\\', '/').split('/') if p not in ('', '.')]
     if any(p == '..' for p in parts) or not parts:
         raise SkinPackError(f'Archive path traversal is not allowed: {name!r}')
+    for part in parts:
+        if ':' in part:
+            raise SkinPackError(f'Drive-relative archive paths are not allowed: {name!r}')
+        if Path(part).is_absolute():
+            raise SkinPackError(f'Absolute archive paths are not allowed: {name!r}')
     return '/'.join(parts)
+
+
+def _resolved_under_root(root_resolved: Path, normalized: str) -> Path:
+    target = (root_resolved / normalized).resolve()
+    try:
+        target.relative_to(root_resolved)
+    except ValueError as exc:
+        raise SkinPackError(f'Archive path escapes unpack root: {normalized!r}') from exc
+    return target

@@ -8,9 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from .model import (
+    BISCUITBOX_MIN_SYMBOLS,
     CHROME_BASIC_SYMBOLS,
     FIT_MODES,
+    FLOWCHART_SYMBOLS,
+    FRONTIER_STATES,
+    GLYPH_SYMBOLS,
+    PROFILE_BISCUITBOX_DESKTOP_V1,
     PROFILE_CHROME_BASIC,
+    PROFILE_JUNE_BUBBLE_TROUBLE,
     REQUIRED_TOKENS,
     SCHEMA,
     NineSliceSpec,
@@ -122,13 +128,8 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
         for symbol_name, entry in family.items():
             symbols[symbol_name] = _parse_symbol(family_name, symbol_name, entry)
         families[family_name] = symbols
-    if profile == PROFILE_CHROME_BASIC or 'chrome' in families:
-        chrome = families.get('chrome')
-        if chrome is None:
-            raise SkinPackError('chrome-basic profile requires families.chrome')
-        for name in CHROME_BASIC_SYMBOLS:
-            if name not in chrome:
-                raise SkinPackError(f'chrome-basic profile requires families.chrome.{name}')
+    states = _parse_states(raw.get('states'))
+    _check_profile_and_families(profile, families, states)
     return PackManifest(
         schema=schema,
         id=pack_id.strip(),
@@ -138,7 +139,75 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
         defs_href=defs_href,
         families=families,
         profile=profile.strip() if isinstance(profile, str) else None,
+        states=states,
     )
+
+
+def _parse_states(raw: Any) -> dict[str, dict[str, dict[str, str]]] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not raw:
+        raise SkinPackError('Skin pack states must be a nonempty object when present')
+    states: dict[str, dict[str, dict[str, str]]] = {}
+    for group_name, group in raw.items():
+        if not isinstance(group_name, str) or not group_name.strip():
+            raise SkinPackError('Skin pack state group names must be nonempty strings')
+        if not isinstance(group, dict) or not group:
+            raise SkinPackError(f'Skin pack states.{group_name} must be a nonempty object')
+        entries: dict[str, dict[str, str]] = {}
+        for state_name, paints in group.items():
+            if not isinstance(state_name, str) or not state_name.strip():
+                raise SkinPackError(f'Skin pack states.{group_name} keys must be nonempty strings')
+            if not isinstance(paints, dict) or not paints:
+                raise SkinPackError(f'Skin pack states.{group_name}.{state_name} must be a nonempty object')
+            cleaned: dict[str, str] = {}
+            for paint_key, paint_value in paints.items():
+                if not isinstance(paint_key, str) or not paint_key.strip():
+                    raise SkinPackError(
+                        f'Skin pack states.{group_name}.{state_name} paint keys must be nonempty strings'
+                    )
+                if not isinstance(paint_value, str) or not _HEX.fullmatch(paint_value):
+                    raise SkinPackError(
+                        f'Skin pack states.{group_name}.{state_name}.{paint_key} must be a six-digit hex colour'
+                    )
+                cleaned[paint_key] = paint_value
+            entries[state_name] = cleaned
+        states[group_name] = entries
+    return states
+
+
+def _require_symbols(family_name: str, family: dict[str, PackSymbol] | None, required: tuple[str, ...], label: str) -> None:
+    if family is None:
+        raise SkinPackError(f'{label} requires families.{family_name}')
+    for name in required:
+        if name not in family:
+            raise SkinPackError(f'{label} requires families.{family_name}.{name}')
+
+
+def _check_profile_and_families(
+    profile: str | None,
+    families: dict[str, dict[str, PackSymbol]],
+    states: dict[str, dict[str, dict[str, str]]] | None,
+) -> None:
+    if 'flowchart' in families:
+        _require_symbols('flowchart', families.get('flowchart'), FLOWCHART_SYMBOLS, 'flowchart family')
+    if 'glyph' in families:
+        _require_symbols('glyph', families.get('glyph'), GLYPH_SYMBOLS, 'glyph family')
+    if profile == PROFILE_BISCUITBOX_DESKTOP_V1:
+        _require_symbols('chrome', families.get('chrome'), BISCUITBOX_MIN_SYMBOLS, profile)
+        return
+    if profile == PROFILE_JUNE_BUBBLE_TROUBLE:
+        _require_symbols('chrome', families.get('chrome'), CHROME_BASIC_SYMBOLS, profile)
+        _require_symbols('glyph', families.get('glyph'), GLYPH_SYMBOLS, profile)
+        if states is None or 'frontier' not in states:
+            raise SkinPackError(f'{profile} requires states.frontier')
+        frontier = states['frontier']
+        for name in FRONTIER_STATES:
+            if name not in frontier:
+                raise SkinPackError(f'{profile} requires states.frontier.{name}')
+        return
+    if profile == PROFILE_CHROME_BASIC or 'chrome' in families:
+        _require_symbols('chrome', families.get('chrome'), CHROME_BASIC_SYMBOLS, profile or 'chrome family')
 
 
 def _parse_symbol(family: str, name: str, entry: Any) -> PackSymbol:
@@ -239,10 +308,16 @@ def _check_family_symbols(manifest: PackManifest, symbol_ids: set[str]) -> None:
                         )
 
 
+_EVENT_HANDLER_ATTR = re.compile(r'\bon\s*[a-z]+\s*=', re.IGNORECASE)
+_JS_PROTOCOL = re.compile(r'javascript\s*:', re.IGNORECASE)
+
+
 def _check_svg_safety(defs_path: Path) -> None:
     text = defs_path.read_text(encoding='utf-8')
     lowered = text.lower()
-    if '<script' in lowered or 'onload=' in lowered or 'javascript:' in lowered:
+    if '<script' in lowered or 'foreignobject' in lowered:
+        raise SkinPackError('Skin pack defs SVG must not include script or foreignObject')
+    if _EVENT_HANDLER_ATTR.search(text) or _JS_PROTOCOL.search(text):
         raise SkinPackError('Skin pack defs SVG must not include script or event handlers')
     if re.search(r'\bhref\s*=\s*["\']https?://', lowered) or re.search(r'\bxlink:href\s*=\s*["\']https?://', lowered):
         raise SkinPackError('Skin pack defs SVG must not fetch unexpected external resources')

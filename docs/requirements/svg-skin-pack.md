@@ -57,8 +57,19 @@ assets) and [public-api](./public-api.md).
   `validate_skin_pack`. The initial profile MUST include `chrome-basic`
   (`families.chrome` window and button, nine-slice where required).
 - **SKIN-10:** Capability profiles MUST document required symbols and
-  fallbacks. `chrome-basic` is the first required profile; richer desktop
-  profiles (e.g. BiscuitBox) SHOULD follow without breaking v1 packs.
+  fallbacks. Required profiles in this train:
+  - `chrome-basic` — `families.chrome` `window` + `button`
+  - `biscuitbox-desktop-v1` — minimum `window` + `button` + `launcher`;
+    remaining chrome symbols (`title_close`, `title_minimize`,
+    `title_maximize`, `scrollbar_track`, `scrollbar_thumb`, `menu_bar`,
+    `menu_item`, `text_field`, `checkbox`, `radio`, `progress`, `slider`,
+    `tooltip`) are documented for later slices and MUST NOT be required yet
+  - `june-bubble-trouble` — `families.chrome` window+button, `families.glyph`
+    (`chamber`, `door`, `dive`, `bead`, `plaque`, `badge`), and
+    `states.frontier` (`idle`, `recent`, `occupied`, `running`, `failed`)
+  Flowchart packs MAY include `families.flowchart` (`process`, `decision`,
+  `terminator`, `input`, `subroutine`) under any profile that already
+  satisfies its chrome rules.
 - **SKIN-11:** Pack-relative paths MUST reject traversal, absolute paths, and
   references that escape the package root.
 
@@ -80,7 +91,9 @@ assets) and [public-api](./public-api.md).
 - Pixel-perfect OS clones.
 - Folding chart `Skin`, `ConnectionSkin`, or `NodeShape` into the pack format
   (separate concerns until explicitly revised).
-- Bubble Trouble glyph family and full BiscuitBox desktop profile (follow-on).
+- Full Bubble Trouble chamber art / interaction (pack ships geometric glyph
+  stubs + frontier paints; replace defs without renaming keys).
+- Remaining `biscuitbox-desktop-v1` chrome symbols beyond window/button/launcher.
 - Bundled ZIP unzip inside the JS loader (hosts may pass `options.unzip`).
 
 ## Open defaults (non-blocking)

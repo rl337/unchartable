@@ -18,6 +18,11 @@ REQUIRED_SOURCE = ('LICENSE', 'README.md', 'run_checks.sh', 'scripts/run_checks.
                    'scripts/build_site.py', 'examples/site_gallery.py', 'site/index.html',
                    'docs/reference/charts/heatmap.rst',
                    'tests/fixtures/consumers/socials-panels.json',
+                   'tests/fixtures/skin_pack/chrome_basic_valid/manifest.json',
+                   'tests/fixtures/skin_pack/chrome_basic_valid/skin-defs.svg',
+                   'tests/fixtures/skin_pack/missing_manifest/skin-defs.svg',
+                   'tests/fixtures/skin_pack/script_in_defs/skin-defs.svg',
+                   'js/svg-skin-pack/loader.js',
                    '.cursor/skills/project-docs/SKILL.md', '.agents/skills/project-docs/SKILL.md')
 
 
@@ -32,6 +37,9 @@ def verify_archives(dist):
         assert metadata['License'] == 'MIT' or metadata['License-Expression'] == 'MIT'
         assert any(n.endswith('/LICENSE') for n in names)
         assert 'unchartable/data/schematic/symbols.json' in names
+        assert 'unchartable/data/skins/neutral/manifest.json' in names
+        assert 'unchartable/data/skins/neutral/skin-defs.svg' in names
+        assert 'unchartable/data/skins/aqua/skin-defs.svg' in names
     with tarfile.open(sources[0]) as archive:
         names = {name.split('/', 1)[1] for name in archive.getnames() if '/' in name}
         missing = set(REQUIRED_SOURCE) - names

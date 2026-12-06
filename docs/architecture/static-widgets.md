@@ -16,7 +16,9 @@ FigureService is constructor-injected through ChartConfig/PillowChartConfig.
 Override `get_widget_skin()` for chart/token colours; its `chart_skin()` supplies
 the embedded chart palette. Override `get_skin_pack()` (or rely on the default
 Aqua→`aqua` / else→`neutral` mapping) for Window/Button chrome from an SVG Skin
-Pack. Existing `get_skin()` overrides still take precedence for bare charts.
+Pack. Packaged demos also ship `flowchart-basic`, stub `bubble-trouble`, and
+minimum `biscuitbox-desktop` (window/button/launcher). Existing `get_skin()`
+overrides still take precedence for bare charts.
 `WidgetSkin.window_chrome` / `button` are removed — do not restore them.
 Domain components never retrieve an injector.
 

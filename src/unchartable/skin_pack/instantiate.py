@@ -1,7 +1,7 @@
 """Instantiate pack chrome symbols as scene primitives (Python loader path)."""
 from __future__ import annotations
 
-from ..scene import Rectangle, Circle, Text
+from ..scene import Rectangle, Circle, Text, Path
 from .model import SkinPack, SkinPackError
 
 
@@ -9,6 +9,10 @@ def plan_nine_slice(width: float, height: float, corner: int, edge: int) -> list
     """Plan nine-slice placements (same rules as the JS loader)."""
     if width <= 0 or height <= 0:
         return []
+    if type(corner) is not int or isinstance(corner, bool) or corner < 1:
+        raise SkinPackError('nine_slice.corner must be a positive integer')
+    if type(edge) is not int or isinstance(edge, bool) or edge < 1:
+        raise SkinPackError('nine_slice.edge must be a positive integer')
     c = corner
     if width < 2 * c or height < 2 * c:
         return [{'piece': 'c', 'x': 0, 'y': 0, 'w': width, 'h': height}]
@@ -65,14 +69,14 @@ def instantiate_chrome_window(pack: SkinPack, title: str, width: float, height: 
         if symbol.nine_slice is None:
             raise SkinPackError('window fit nine_slice requires nine_slice metadata')
         nine = symbol.nine_slice
+        # Piece rects stay sharp so uniform radius does not notch inner corners;
+        # a single outer path carries the rounded chrome outline.
         for piece in plan_nine_slice(width, height, nine.corner, nine.edge):
-            radius = 0
-            if piece['piece'] in {'nw', 'ne', 'sw', 'se'}:
-                radius = min(nine.corner, piece['w'], piece['h']) / 2
             items.append(Rectangle(
                 piece['x'], piece['y'], piece['w'], piece['h'], surface,
-                role=f"chrome-window-{piece['piece']}", radius=radius,
+                role=f"chrome-window-{piece['piece']}", radius=0,
             ))
+        items.append(_rounded_rect_outline(width, height, nine.corner, edge))
         items.append(Rectangle(
             1, 1, max(width - 2, 0), title_band, _title_fill(pack),
             role='chrome-title-band', radius=max(nine.corner - 1, 0),
@@ -115,3 +119,24 @@ def _title_fill(pack: SkinPack) -> str:
     if pack.manifest.id == 'aqua':
         return '#d8d8d8'
     return '#dce3ef'
+
+
+def _rounded_rect_outline(width: float, height: float, radius: int, stroke: str) -> Path:
+    r = min(float(radius), width / 2, height / 2)
+    return Path(
+        (
+            ('M', r, 0),
+            ('L', width - r, 0),
+            ('Q', width, 0, width, r),
+            ('L', width, height - r),
+            ('Q', width, height, width - r, height),
+            ('L', r, height),
+            ('Q', 0, height, 0, height - r),
+            ('L', 0, r),
+            ('Q', 0, 0, r, 0),
+            ('Z',),
+        ),
+        fill=None,
+        stroke=stroke,
+        width=1,
+    )

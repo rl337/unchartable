@@ -12,6 +12,8 @@ const SCHEMA = 'svg-skin-pack/v1';
 const FIT_MODES = new Set(['stretch', 'nine_slice', 'tile', 'none']);
 const REQUIRED_TOKENS = ['surface', 'ink', 'accent', 'selected', 'edge_idle', 'edge_live'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const EVENT_HANDLER_ATTR = /\bon\s*[a-z]+\s*=/i;
+const JS_PROTOCOL = /javascript\s*:/i;
 
 export class SkinPackError extends Error {
   constructor(message) {
@@ -20,8 +22,16 @@ export class SkinPackError extends Error {
   }
 }
 
+function assertPositiveInt(value, label) {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new SkinPackError(`${label} must be a positive integer`);
+  }
+}
+
 export function planNineSlice(width, height, corner, edge) {
   if (width <= 0 || height <= 0) return [];
+  assertPositiveInt(corner, 'nine_slice.corner');
+  assertPositiveInt(edge, 'nine_slice.edge');
   const c = corner;
   if (width < 2 * c || height < 2 * c) {
     return [{ piece: 'c', x: 0, y: 0, w: width, h: height }];
@@ -60,6 +70,16 @@ export function planNineSlice(width, height, corner, edge) {
     }
   }
   return pieces;
+}
+
+function assertDefsSafe(defsText) {
+  const lowered = String(defsText).toLowerCase();
+  if (lowered.includes('<script') || lowered.includes('foreignobject')) {
+    throw new SkinPackError('Skin pack defs SVG must not include script or foreignObject');
+  }
+  if (EVENT_HANDLER_ATTR.test(defsText) || JS_PROTOCOL.test(defsText)) {
+    throw new SkinPackError('Skin pack defs SVG must not include script or event handlers');
+  }
 }
 
 function assertManifest(raw) {
@@ -103,6 +123,13 @@ function assertManifest(raw) {
       if (typeof entry.symbol !== 'string' || !entry.symbol) {
         throw new SkinPackError('Symbol entries require a symbol id');
       }
+      if (entry.fit === 'nine_slice') {
+        if (!entry.nine_slice || typeof entry.nine_slice !== 'object') {
+          throw new SkinPackError('nine_slice metadata is required when fit is nine_slice');
+        }
+        assertPositiveInt(entry.nine_slice.corner, 'nine_slice.corner');
+        assertPositiveInt(entry.nine_slice.edge, 'nine_slice.edge');
+      }
     }
   }
   return raw;
@@ -120,9 +147,7 @@ async function readDirectoryPack(baseUrl) {
     throw new SkinPackError(`Failed to fetch ${manifest.defs_href} (${defsRes.status})`);
   }
   const defsText = await defsRes.text();
-  if (/<script/i.test(defsText) || /javascript:/i.test(defsText)) {
-    throw new SkinPackError('Skin pack defs SVG must not include script');
-  }
+  assertDefsSafe(defsText);
   return { manifest, defsText, baseUrl: base };
 }
 
@@ -150,9 +175,7 @@ export async function loadPack(source, options = {}) {
     if (typeof defsText !== 'string') {
       throw new SkinPackError(`Archive missing ${manifest.defs_href}`);
     }
-    if (/<script/i.test(defsText) || /javascript:/i.test(defsText)) {
-      throw new SkinPackError('Skin pack defs SVG must not include script');
-    }
+    assertDefsSafe(defsText);
     return { manifest, defsText, baseUrl: null, files };
   }
   throw new SkinPackError('loadPack expects a directory URL string or Blob/File');
@@ -169,18 +192,38 @@ function el(name, attrs = {}) {
   return node;
 }
 
+function assertImportedNodeSafe(node) {
+  if (node.nodeType !== 1) return;
+  const tag = node.localName || node.nodeName || '';
+  if (/^script$/i.test(tag) || /^foreignObject$/i.test(tag)) {
+    throw new SkinPackError('Skin pack defs SVG must not include script or foreignObject');
+  }
+  for (const attr of [...node.attributes]) {
+    if (/^on/i.test(attr.name) || JS_PROTOCOL.test(attr.value || '')) {
+      throw new SkinPackError('Skin pack defs SVG must not include script or event handlers');
+    }
+  }
+  for (const child of [...node.childNodes]) {
+    assertImportedNodeSafe(child);
+  }
+}
+
 /**
  * Inject pack defs into an svg root (idempotent per pack id).
+ * Refuses to import script/handlers/foreignObject into the host document.
  */
 export function ensureDefs(svg, pack) {
+  assertDefsSafe(pack.defsText);
   const id = `skin-pack-${pack.manifest.id}`;
   if (svg.querySelector(`defs#${CSS.escape(id)}`)) return;
   const parsed = new DOMParser().parseFromString(pack.defsText, 'image/svg+xml');
   const src = parsed.querySelector('defs');
   if (!src) throw new SkinPackError('defs SVG missing <defs>');
+  assertImportedNodeSafe(src);
   const dest = document.createElementNS(NS, 'defs');
   dest.setAttribute('id', id);
   for (const child of [...src.childNodes]) {
+    assertImportedNodeSafe(child);
     dest.appendChild(document.importNode(child, true));
   }
   svg.insertBefore(dest, svg.firstChild);

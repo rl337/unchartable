@@ -42,7 +42,7 @@ use `render(chart, config=PillowChartConfig)`; save the result as `.png`.
 | Graphs | `DirectedGraph`, `GraphNode`, `GraphPort`, `GraphEdge`, `SchematicSymbols` | Explicit topology and symbolic node appearance |
 | Composition | `Figure`, `ChartView`, `Grid`, `Window` | Canvas, Cartesian adapter and component layouts |
 | Styling | `Skin`, `WidgetSkin`, `AquaSkin`, `ConnectionSkin`, `FuseConnectionSkin`, `QuarterInchCableSkin` | Palette/chrome and routed connection appearance |
-| Skin packs | `SkinPackConfig`, `PackManifest`, `SkinPack`, `SkinPackError`, `validate_skin_pack`, `load_skin_pack`, `bake_svg_skin_pack` | SVG Skin Pack v1 artifacts (chrome-basic bake; fail-fast validate/load) |
+| Skin packs | `SkinPackConfig`, `PackManifest`, `SkinPack`, `SkinPackError`, `validate_skin_pack`, `load_skin_pack`, `bake_svg_skin_pack` | SVG Skin Pack v1 (chrome / flowchart / glyph bake; fail-fast validate/load) |
 | Advanced configuration | `ChartConfig`, `PillowChartConfig` | pyiv composition roots and replacement hooks |
 | Reusable services | `create_chart_service`, `create_figure_service`, `ChartService`, `FigureService` | Reuse configured layout and rendering across many outputs |
 
@@ -105,8 +105,10 @@ components never construct an injector themselves.
 Bake, validate, and load portable chrome packs. Non-conformant packs cannot be
 used — `validate_skin_pack` / `load_skin_pack` raise `SkinPackError`. Window and
 Button chrome come from `ChartConfig.get_skin_pack()` (packaged `neutral` /
-`aqua` by default). `WidgetSkin.window_chrome` / `button` are removed. Browser
-hosts use `js/svg-skin-pack/loader.js`. Requirements:
+`aqua` by default). Packaged demos also include `flowchart-basic`,
+`bubble-trouble` (glyph + frontier stub), and `biscuitbox-desktop`
+(window/button/launcher). `WidgetSkin.window_chrome` / `button` are removed.
+Browser hosts use `js/svg-skin-pack/loader.js`. Requirements:
 [svg-skin-pack](../requirements/svg-skin-pack.md).
 
 ```python
@@ -117,6 +119,8 @@ manifest = bake_svg_skin_pack(
     SkinPackConfig(id='neutral', surface='#edf1f7', ink='#253048', accent='#4459b8'),
     Path('build/skins/neutral'),
 )
+# Optional: families=('chrome','flowchart') | profile='june-bubble-trouble'
+# | profile='biscuitbox-desktop-v1'
 pack = load_skin_pack(Path('build/skins/neutral'))
 assert pack.manifest.id == manifest.id
 assert render(Window('Report', TextBlock('Ready'))).media_type == 'image/svg+xml'

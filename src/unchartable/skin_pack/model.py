@@ -9,7 +9,29 @@ SCHEMA = 'svg-skin-pack/v1'
 FIT_MODES = frozenset({'stretch', 'nine_slice', 'tile', 'none'})
 REQUIRED_TOKENS = ('surface', 'ink', 'accent', 'selected', 'edge_idle', 'edge_live')
 CHROME_BASIC_SYMBOLS = ('window', 'button')
+BISCUITBOX_MIN_SYMBOLS = ('window', 'button', 'launcher')
+FLOWCHART_SYMBOLS = ('process', 'decision', 'terminator', 'input', 'subroutine')
+GLYPH_SYMBOLS = ('chamber', 'door', 'dive', 'bead', 'plaque', 'badge')
+FRONTIER_STATES = ('idle', 'recent', 'occupied', 'running', 'failed')
 PROFILE_CHROME_BASIC = 'chrome-basic'
+PROFILE_BISCUITBOX_DESKTOP_V1 = 'biscuitbox-desktop-v1'
+PROFILE_JUNE_BUBBLE_TROUBLE = 'june-bubble-trouble'
+# Remaining biscuitbox-desktop-v1 chrome symbols (not required in the minimum slice).
+BISCUITBOX_REMAINING_SYMBOLS = (
+    'title_close',
+    'title_minimize',
+    'title_maximize',
+    'scrollbar_track',
+    'scrollbar_thumb',
+    'menu_bar',
+    'menu_item',
+    'text_field',
+    'checkbox',
+    'radio',
+    'progress',
+    'slider',
+    'tooltip',
+)
 
 
 class SkinPackError(ValueError):
@@ -94,7 +116,10 @@ class PackManifest:
     defs_href, families :
         Pack-relative defs file and family/symbol map.
     profile :
-        Optional capability profile such as ``chrome-basic``.
+        Optional capability profile such as ``chrome-basic``,
+        ``biscuitbox-desktop-v1``, or ``june-bubble-trouble``.
+    states :
+        Optional named state tables (e.g. ``frontier`` paints for glyphs).
 
     Examples
     --------
@@ -118,6 +143,7 @@ class PackManifest:
     defs_href: str
     families: Mapping[str, Mapping[str, PackSymbol]]
     profile: str | None = None
+    states: Mapping[str, Mapping[str, Mapping[str, str]]] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         families = {
@@ -135,6 +161,11 @@ class PackManifest:
         }
         if self.profile is not None:
             data['profile'] = self.profile
+        if self.states is not None:
+            data['states'] = {
+                group: {name: dict(paints) for name, paints in entries.items()}
+                for group, entries in self.states.items()
+            }
         return data
 
 

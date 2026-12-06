@@ -48,11 +48,32 @@ class SkinPackValidationTests(unittest.TestCase):
         for stem, needle in cases:
             root = FIXTURES / stem
             with self.subTest(stem=stem):
+                self.assertTrue(root.exists(), f'fixture missing from tree: {root}')
                 with self.assertRaises(SkinPackError) as raised:
                     validate_skin_pack(root)
                 self.assertIn(needle, str(raised.exception))
                 with self.assertRaises(SkinPackError):
                     load_skin_pack(root)
+
+    def test_reject_event_handlers_and_foreign_object(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'unsafe'
+            bake_svg_skin_pack(WidgetSkin(), root, pack_id='unsafe')
+            defs = root / 'skin-defs.svg'
+            text = defs.read_text(encoding='utf-8')
+            for payload, needle in (
+                (text.replace('<defs>', '<defs><rect width="1" height="1" onerror="alert(1)"/>'), 'event handlers'),
+                (text.replace('<defs>', '<defs><rect width="1" height="1" onerror = "alert(1)"/>'), 'event handlers'),
+                (text.replace('<defs>', '<defs><a href="javascript:alert(1)"><rect width="1" height="1"/></a>'), 'event handlers'),
+                (text.replace('<defs>', '<defs><foreignObject width="1" height="1"></foreignObject>'), 'foreignObject'),
+            ):
+                with self.subTest(needle=needle, sample=payload[:40]):
+                    defs.write_text(payload, encoding='utf-8')
+                    with self.assertRaises(SkinPackError) as raised:
+                        validate_skin_pack(root)
+                    self.assertTrue(
+                        needle in str(raised.exception) or 'script' in str(raised.exception).lower()
+                    )
 
     def test_zip_and_skinpack_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -69,15 +90,22 @@ class SkinPackValidationTests(unittest.TestCase):
                 self.assertEqual(pack.manifest.id, 'neutral')
                 self.assertEqual(pack.manifest.schema, SCHEMA)
 
-    def test_zip_rejects_traversal(self):
+    def test_zip_rejects_traversal_and_drive_relative(self):
         with tempfile.TemporaryDirectory() as tmp:
-            archive = Path(tmp) / 'bad.zip'
-            with zipfile.ZipFile(archive, 'w') as zf:
-                zf.writestr('../evil.json', '{}')
-                zf.writestr('manifest.json', '{}')
-            with self.assertRaises(SkinPackError) as raised:
-                load_skin_pack(archive)
-            self.assertIn('traversal', str(raised.exception).lower())
+            cases = (
+                ('../evil.json', 'traversal'),
+                ('C:evil.json', 'drive-relative'),
+                ('D:/outside/evil.json', 'drive-relative'),
+            )
+            for member, needle in cases:
+                archive = Path(tmp) / f'bad-{needle}.zip'
+                with zipfile.ZipFile(archive, 'w') as zf:
+                    zf.writestr(member, '{}')
+                    zf.writestr('manifest.json', '{}')
+                with self.subTest(member=member):
+                    with self.assertRaises(SkinPackError) as raised:
+                        load_skin_pack(archive)
+                    self.assertIn(needle, str(raised.exception).lower())
 
 
 class SkinPackBakeTests(unittest.TestCase):
@@ -108,6 +136,9 @@ class SkinPackBakeTests(unittest.TestCase):
                 window = reloaded.manifest.families['chrome']['window']
                 self.assertEqual(window.fit, 'nine_slice')
                 self.assertIsNotNone(window.nine_slice)
+                defs = (out / 'skin-defs.svg').read_text(encoding='utf-8')
+                self.assertNotIn('>Button</text>', defs)
+                self.assertIn('id="chrome-button"', defs)
 
     def test_bake_output_rejects_when_tampered(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -124,6 +155,77 @@ class SkinPackBakeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SkinPackError):
                 bake_svg_skin_pack(WidgetSkin(), Path(tmp) / 'x')
+
+    def test_bake_flowchart_family(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'flow'
+            manifest = bake_svg_skin_pack(
+                SkinPackConfig(id='flow', surface='#edf1f7', ink='#253048', accent='#4459b8'),
+                out,
+                families=('chrome', 'flowchart'),
+            )
+            self.assertEqual(set(manifest.families['flowchart']), {
+                'process', 'decision', 'terminator', 'input', 'subroutine',
+            })
+            self.assertTrue((out / 'skin-defs.svg').read_text(encoding='utf-8').count('id="flowchart-'))
+            pack = load_skin_pack(out)
+            self.assertIn('flowchart', pack.manifest.families)
+
+    def test_bake_bubble_trouble_stub_glyph_frontier(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'bt'
+            manifest = bake_svg_skin_pack(
+                SkinPackConfig(id='bt', surface='#edf1f7', ink='#253048', accent='#4459b8'),
+                out,
+                families=('chrome', 'glyph'),
+                profile='june-bubble-trouble',
+            )
+            self.assertEqual(manifest.profile, 'june-bubble-trouble')
+            self.assertEqual(set(manifest.families['glyph']), {
+                'chamber', 'door', 'dive', 'bead', 'plaque', 'badge',
+            })
+            self.assertEqual(
+                set(manifest.states['frontier']),
+                {'idle', 'recent', 'occupied', 'running', 'failed'},
+            )
+
+    def test_bake_biscuitbox_desktop_minimum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'bb'
+            manifest = bake_svg_skin_pack(
+                SkinPackConfig(id='bb', surface='#edf1f7', ink='#253048', accent='#4459b8'),
+                out,
+                families=('chrome',),
+                profile='biscuitbox-desktop-v1',
+            )
+            self.assertEqual(manifest.profile, 'biscuitbox-desktop-v1')
+            self.assertEqual(set(manifest.families['chrome']), {'window', 'button', 'launcher'})
+
+    def test_packaged_family_packs_validate(self):
+        expectations = {
+            'flowchart-basic': ('chrome-basic', {'chrome', 'flowchart'}),
+            'bubble-trouble': ('june-bubble-trouble', {'chrome', 'glyph'}),
+            'biscuitbox-desktop': ('biscuitbox-desktop-v1', {'chrome'}),
+        }
+        for pack_id, (profile, families) in expectations.items():
+            with self.subTest(pack_id=pack_id):
+                pack = load_packaged_skin_pack(pack_id)
+                self.assertEqual(pack.manifest.profile, profile)
+                self.assertEqual(set(pack.manifest.families), families)
+
+    def test_reject_incomplete_biscuitbox_and_frontier(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'partial'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='partial', surface='#edf1f7', ink='#253048', accent='#4459b8'),
+                out,
+            )
+            data = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+            data['profile'] = 'biscuitbox-desktop-v1'
+            (out / 'manifest.json').write_text(json.dumps(data), encoding='utf-8')
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(out)
+            self.assertIn('launcher', str(raised.exception))
 
 
 class SkinPackHostConsumptionTests(unittest.TestCase):
@@ -144,9 +246,22 @@ class SkinPackHostConsumptionTests(unittest.TestCase):
     def test_nine_slice_plan_keeps_edge_pitch(self):
         pieces = plan_nine_slice(320, 200, 10, 16)
         self.assertTrue(any(p['piece'] == 'n' and abs(p['h'] - 10) < 1e-9 for p in pieces))
+        with self.assertRaises(SkinPackError):
+            plan_nine_slice(320, 200, 10, 0)
+        with self.assertRaises(SkinPackError):
+            plan_nine_slice(320, 200, 0, 16)
         pack = load_packaged_skin_pack('neutral')
         chrome = instantiate_chrome_window(pack, 'Title', 400, 240)
         self.assertTrue(any(getattr(item, 'role', '').startswith('chrome-window') for item in chrome))
+        corner_pieces = [
+            item for item in chrome
+            if getattr(item, 'role', '') in {
+                'chrome-window-nw', 'chrome-window-ne', 'chrome-window-sw', 'chrome-window-se',
+            }
+        ]
+        self.assertTrue(corner_pieces)
+        self.assertTrue(all(getattr(item, 'radius', None) == 0 for item in corner_pieces))
+        self.assertTrue(any(type(item).__name__ == 'Path' and item.stroke for item in chrome))
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-"""Load packaged chrome-basic skin packs shipped with Unchartable."""
+"""Load packaged skin packs shipped with Unchartable."""
 from __future__ import annotations
 
 from importlib import resources
@@ -7,7 +7,13 @@ from pathlib import Path
 from .load import load_skin_pack
 from .model import SkinPack, SkinPackError
 
-PACKAGED_IDS = frozenset({'neutral', 'aqua'})
+PACKAGED_IDS = frozenset({
+    'neutral',
+    'aqua',
+    'flowchart-basic',
+    'bubble-trouble',
+    'biscuitbox-desktop',
+})
 
 
 def packaged_skin_pack_root(pack_id: str) -> Path:
@@ -22,5 +28,5 @@ def packaged_skin_pack_root(pack_id: str) -> Path:
 
 
 def load_packaged_skin_pack(pack_id: str) -> SkinPack:
-    """Load and validate a packaged chrome-basic pack by id."""
+    """Load and validate a packaged skin pack by id."""
     return load_skin_pack(packaged_skin_pack_root(pack_id))

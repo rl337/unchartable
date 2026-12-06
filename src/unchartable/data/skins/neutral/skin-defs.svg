@@ -2,28 +2,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" data-ink="#253048">
   <defs>
   <symbol id="chrome-window-nw" viewBox="0 0 10 10" preserveAspectRatio="none">
-    <rect x="0" y="0" width="10" height="10" rx="10" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <path d="M 10 0 H 10 V 10 H 0 V 10 Q 0 0 10 0 Z" fill="#edf1f7"/>
+    <path d="M 0 10 V 10 Q 0 0 10 0 H 10" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-ne" viewBox="0 0 10 10" preserveAspectRatio="none">
-    <rect x="0" y="0" width="10" height="10" rx="10" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <path d="M 0 0 H 0 Q 10 0 10 10 V 10 H 0 Z" fill="#edf1f7"/>
+    <path d="M 0 0 H 0 Q 10 0 10 10 V 10" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-sw" viewBox="0 0 10 10" preserveAspectRatio="none">
-    <rect x="0" y="0" width="10" height="10" rx="10" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <path d="M 0 0 H 10 V 10 H 10 Q 0 10 0 0 Z" fill="#edf1f7"/>
+    <path d="M 10 10 H 10 Q 0 10 0 0 V 0" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-se" viewBox="0 0 10 10" preserveAspectRatio="none">
-    <rect x="0" y="0" width="10" height="10" rx="10" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <path d="M 0 0 H 10 V 0 Q 10 10 0 10 H 0 Z" fill="#edf1f7"/>
+    <path d="M 10 0 V 0 Q 10 10 0 10 H 0" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-n" viewBox="0 0 16 10" preserveAspectRatio="none">
-    <rect x="0" y="0" width="16" height="10" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <rect x="0" y="0" width="16" height="10" fill="#edf1f7"/>
+    <path d="M 0 0 H 16" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-s" viewBox="0 0 16 10" preserveAspectRatio="none">
-    <rect x="0" y="0" width="16" height="10" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <rect x="0" y="0" width="16" height="10" fill="#edf1f7"/>
+    <path d="M 0 10 H 16" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-w" viewBox="0 0 10 16" preserveAspectRatio="none">
-    <rect x="0" y="0" width="10" height="16" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <rect x="0" y="0" width="10" height="16" fill="#edf1f7"/>
+    <path d="M 0 0 V 16" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-e" viewBox="0 0 10 16" preserveAspectRatio="none">
-    <rect x="0" y="0" width="10" height="16" fill="#edf1f7" stroke="#8994aa" stroke-width="1"/>
+    <rect x="0" y="0" width="10" height="16" fill="#edf1f7"/>
+    <path d="M 10 0 V 16" fill="none" stroke="#8994aa" stroke-width="1"/>
   </symbol>
   <symbol id="chrome-window-c" viewBox="0 0 16 16" preserveAspectRatio="none">
     <rect x="0" y="0" width="16" height="16" fill="#edf1f7"/>
@@ -35,7 +43,6 @@
   </symbol>
   <symbol id="chrome-button" viewBox="0 0 120 32" preserveAspectRatio="none">
     <rect x="0" y="0" width="120" height="32" rx="6" fill="#4459b8"/>
-    <text x="60" y="21" text-anchor="middle" font-size="14" fill="#ffffff">Button</text>
   </symbol>
   </defs>
 </svg>
