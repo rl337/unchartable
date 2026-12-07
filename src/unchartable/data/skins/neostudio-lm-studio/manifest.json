@@ -792,5 +792,15 @@
         "stroke": "#c9cbd0"
       }
     }
+  },
+  "styles": {
+    "window": {
+      "side": "left",
+      "controls": [
+        "close",
+        "minimize",
+        "maximize"
+      ]
+    }
   }
 }

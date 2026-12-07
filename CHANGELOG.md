@@ -2,6 +2,11 @@
 
 ## Unreleased — skin contract candidate
 
+- Resolve semantic styles in Python/browser, with portable serif typography, syntax contrast, diagram roles and continuous scales.
+- Add exact decimal edit proposals, clamped observation domains, fixed segment zones and compact stereo composition.
+- Add controlled window intents/layout, signed polar geometry and bounded packaged PNG materials.
+- Require release sign-off from Socials, NeoStudio and Submediant; BiscuitBox remains exploratory.
+
 - Retain a 32×32 bubble grid with flat three-tone shading and painted highlights.
 - Ship portable UI-symbol fonts and browser font-loading helpers.
 - Fix Windows file-URL discovery and deterministic UTF-8/LF pack baking.

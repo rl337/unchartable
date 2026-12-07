@@ -72,6 +72,8 @@ def pack_resource_identity(pack: SkinPack) -> dict:
     href = pack.manifest.defs_href
     data = pack.defs_path.read_bytes()
     resources.append({'href': href, 'sha256': hashlib.sha256(data).hexdigest()})
+    for spec in (pack.manifest.resources or {}).values():
+        resources.append({'href':spec['href'],'sha256':hashlib.sha256((pack.root/spec['href']).read_bytes()).hexdigest()})
     return {
         'manifest': pack.manifest.as_dict(),
         'resources': resources,

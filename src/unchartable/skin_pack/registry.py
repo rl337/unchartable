@@ -182,4 +182,7 @@ class SkinRegistry:
         (root / 'manifest.json').write_bytes(data)
         defs = root / href;defs.parent.mkdir(parents=True, exist_ok=True)
         defs.write_bytes(_read_url(urljoin(base, href), self.timeout))
+        for spec in (manifest.resources or {}).values():
+            href=_relative(spec['href']);resource=root/href;resource.parent.mkdir(parents=True,exist_ok=True)
+            resource.write_bytes(_read_url(urljoin(base,href),self.timeout))
         return load_skin_pack(root)

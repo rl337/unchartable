@@ -1,3 +1,10 @@
+export {signedPolarPaths} from './polar.js';
+export {windowLayout,createWindow} from './windows.js';
+import {validateResources,loadMaterials} from './materials.js';
+export {createPackImage} from './materials.js';
+import {resolveStyles} from './styles.js';
+export {resolveStyles,continuousColour,syntaxAliases} from './styles.js';
+export {numericProposal} from './numeric.js';
 /**
  * SVG Skin Pack v1 — framework-independent browser loader (MVP).
  *
@@ -94,6 +101,7 @@ function assertManifest(raw) {
   if (!raw || typeof raw !== 'object') {
     throw new SkinPackError('Skin pack manifest must be a JSON object');
   }
+  try {validateResources(raw.resources||{});resolveStyles(raw);}catch(error){throw new SkinPackError(error.message);}
   if(raw.palette != null) {
     const p=raw.palette;
     if(!p || typeof p!=='object' || Object.keys(p).sort().join(',')!=='canvas,grid,series,text' || !Array.isArray(p.series) || p.series.length!==6 || ![p.canvas,p.text,p.grid,...p.series].every(c=>typeof c==='string' && HEX.test(c))) throw new SkinPackError('Invalid chart palette');
@@ -226,7 +234,8 @@ async function readDirectoryPack(baseUrl, fetcher=globalThis.fetch) {
   }
   const defsText = await defsRes.text();
   validateArtwork(manifest, defsText);
-  return { manifest, defsText, baseUrl: base };
+  const resources=await loadMaterials(manifest,async href=>{const r=await fetcher(base+href);if(!r.ok)throw new SkinPackError('Cannot fetch image resource');return new Uint8Array(await r.arrayBuffer());});
+  return { manifest, defsText, baseUrl: base, resources };
 }
 
 /**
@@ -255,7 +264,8 @@ export async function loadPack(source, options = {}) {
       throw new SkinPackError(`Archive missing ${manifest.defs_href}`);
     }
     validateArtwork(manifest, defsText);
-    return { manifest, defsText, baseUrl: null, files };
+    const resources=await loadMaterials(manifest,async href=>{if(!(files[href] instanceof Uint8Array))throw new SkinPackError('Archive images require Uint8Array bytes');return files[href];});
+    return { manifest, defsText, baseUrl: null, files, resources };
   }
   throw new SkinPackError('loadPack expects a directory URL string or Blob/File');
 }
@@ -542,4 +552,4 @@ export const svgSkinPack = {
 import { SkinRegistry } from './registry.js';
 export { SkinRegistry };
 
-export {loadPortableFonts, portableSans, portableMono} from './fonts.js';
+export {loadPortableFonts, portableSans, portableMono, portableSerif} from './fonts.js';

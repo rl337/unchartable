@@ -4,7 +4,7 @@ import math
 from .scene import Rectangle, Text, Polyline
 from .components import label
 
-ROLES = ('text','comment','keyword','string','number','entity','punctuation')
+ROLES = ('text','comment','keyword','string','number','entity','punctuation','operator','name','constant','error')
 
 
 def contrast(a, b):
@@ -41,8 +41,9 @@ class TokenSpan:
     role: str = 'text'
 
     def __post_init__(self):
-        if type(self.start) is not int or type(self.end) is not int or not 0<=self.start<self.end or self.role not in ROLES:
-            raise ValueError('Token spans need increasing integer offsets and a supported role')
+        if type(self.start) is not int or type(self.end) is not int or not 0<=self.start<self.end or not isinstance(self.role,str):
+            raise ValueError('Token spans need increasing integer offsets and a string role')
+        if self.role not in ROLES:object.__setattr__(self,'role','text')
 
 
 def syntax_spans(source, language):
@@ -95,7 +96,7 @@ class CodeFigure:
     source: str
     tokens: tuple[TokenSpan,...] = ()
     title: str = ''
-    font_size: int = 16
+    font_size: int | None = None
     tab_width: int = 4
     columns: int = 1
     wrap: bool = False
@@ -107,7 +108,7 @@ class CodeFigure:
         if not isinstance(self.source,str) or not 1<=len(self.source)<=40000 or len(self.source.split('\n'))>800:
             raise ValueError('Code figure needs 1–40,000 characters and at most 800 lines')
         label(self.title)
-        if type(self.font_size) is not int or not 8<=self.font_size<=36 or self.tab_width not in (2,4,8) or self.columns not in (1,2,3):
+        if (self.font_size is not None and (type(self.font_size) is not int or not 8<=self.font_size<=36)) or self.tab_width not in (2,4,8) or self.columns not in (1,2,3):
             raise ValueError('Font size 8–36, tab width 2/4/8 and columns 1–3 required')
         if type(self.wrap) is not bool or type(self.line_numbers) is not bool: raise ValueError('wrap and line_numbers must be booleans')
         for char in self.source:
@@ -124,10 +125,22 @@ class CodeFigure:
         if any(type(v) is not int or not 1<=v<=len(self.source.split('\n')) for v in self.emphasis_lines): raise ValueError('Emphasis line is outside source')
         if any(len(r)!=2 or any(type(v) is not int for v in r) or not 0<=r[0]<r[1]<=len(self.source) for r in self.emphasis_ranges): raise ValueError('Emphasis ranges must be within source')
 
+    def _font_size(self, context):
+        styles=getattr(context.skin,'resolved_styles',None)
+        return self.font_size if self.font_size is not None else (styles['typography']['code']['size'] if styles else 16)
+
+    def _title_height(self, context):
+        styles=getattr(context.skin,'resolved_styles',None)
+        return max(30,math.ceil(styles['typography']['title']['size']*styles['typography']['title']['line_height'])) if self.title and styles else (30 if self.title else 0)
+
+    def _line_height(self, context):
+        styles=getattr(context.skin,'resolved_styles',None)
+        return styles['typography']['code']['line_height'] if styles else 1.6
+
     def rows(self, context, width):
-        cell=context.renderer.measure_text('M',self.font_size,'monospace')
+        cell=context.renderer.measure_text('M',self._font_size(context),'monospace')
         for char in set(self.source)-{'\n','\t'}:
-            if abs(context.renderer.measure_text(char,self.font_size,'monospace')-cell)>.001:
+            if abs(context.renderer.measure_text(char,self._font_size(context),'monospace')-cell)>.001:
                 raise ValueError('Selected font does not provide a fixed-width cell for every source character')
         gutter=(len(str(len(self.source.split('\n'))))+2 if self.line_numbers else 2 if self.wrap else 0)*cell
         colwidth=(width-32-(self.columns-1)*32)/self.columns
@@ -148,7 +161,7 @@ class CodeFigure:
 
     def preferred_height(self, context, width):
         rows,*_=self.rows(context,width)
-        return math.ceil(32+(30 if self.title else 0)+math.ceil(len(rows)/self.columns)*self.font_size*1.6)
+        return math.ceil(32+self._title_height(context)+math.ceil(len(rows)/self.columns)*self._font_size(context)*self._line_height(context))
 
     def arrange(self, context, width, height):
         rows,cell,gutter,colwidth=self.rows(context,width)
@@ -156,23 +169,36 @@ class CodeFigure:
         if height<needed: raise ValueError(f'Code figure needs height {needed}; source is never clipped')
         skin=context.skin.chart_skin(); bg=skin.background
         colours=dict(zip(ROLES,(skin.text,skin.grid,skin.colors[0],skin.colors[2%len(skin.colors)],skin.colors[3%len(skin.colors)],skin.colors[1%len(skin.colors)],skin.text)))
-        colours={k:readable(v,bg) for k,v in colours.items()}
+        styles=getattr(context.skin,'resolved_styles',None)
+        if styles:
+            from .skin_styles import ALIASES
+            syntax=styles['syntax'];bg=syntax['background']
+            colours={r:syntax['roles'][ALIASES.get(r,r)] for r in ROLES}
+        else:
+            colours.update(operator=skin.text,name=skin.colors[1%len(skin.colors)],constant=skin.colors[1%len(skin.colors)],error=skin.colors[0])
+            colours={k:readable(v,bg) for k,v in colours.items()}
         items=[Rectangle(0,0,width,height,bg)]
         if self.title:
-            if context.renderer.measure_text(self.title,16)>width-32: raise ValueError('Code heading does not fit')
-            items.append(Text(16,10,self.title,colours['text'],16))
-        per_column=math.ceil(len(rows)/self.columns); top=16+(30 if self.title else 0)
+            heading=styles['typography']['title'] if styles else dict(family='sans-serif',size=16,weight=400,style='normal')
+            if context.renderer.text_layout.shape(self.title,heading['size'],heading['family'],weight=heading['weight'],style=heading['style']).width>width-32: raise ValueError('Code heading does not fit')
+            items.append(Text(16,10,self.title,colours['text'],heading['size'],family=heading['family'],weight=heading['weight'],style=heading['style']))
+        per_column=math.ceil(len(rows)/self.columns); top=16+self._title_height(context)
         shaper=context.renderer.text_layout
         font_path=getattr(getattr(context.renderer,'options',None),'font_path',None)
-        metrics=shaper.shape('Mg',self.font_size,'monospace',font_path=font_path)
+        metrics=shaper.shape('Mg',self._font_size(context),'monospace',font_path=font_path)
         for index,(number,continued,cells) in enumerate(rows):
-            column,row=divmod(index,per_column); x=16+column*(colwidth+32); y=top+row*self.font_size*1.6
+            column,row=divmod(index,per_column); x=16+column*(colwidth+32); y=top+row*self._font_size(context)*self._line_height(context)
             prefix='>' if continued else str(number) if self.line_numbers else ''
-            if prefix: items.append(Text(x,y,prefix,colours['comment'],self.font_size,family='monospace'))
-            if number in self.emphasis_lines: items.append(Rectangle(x-7,y,3,self.font_size*1.3,colours['keyword']))
+            if number in self.emphasis_lines:
+                if styles:items.append(Rectangle(x,y,colwidth,self._font_size(context)*self._line_height(context),syntax['emphasis_background']))
+                items.append(Rectangle(x-7,y,3,self._font_size(context)*1.3,syntax['emphasis'] if styles else colours['keyword']))
+            if prefix:
+                name='continuation' if continued else 'line_number'
+                if styles and number in self.emphasis_lines:name='emphasis_'+name
+                items.append(Text(x,y,prefix,syntax[name] if styles else colours['comment'],self._font_size(context),family='monospace'))
             for i,(char,role,offset) in enumerate(cells):
-                run=shaper.shape(char,self.font_size,'monospace',font_path=font_path)
-                items.append(Text(x+gutter+i*cell,y-metrics.top+run.top,char,colours[role],self.font_size,family='monospace'))
+                run=shaper.shape(char,self._font_size(context),'monospace',font_path=font_path)
+                items.append(Text(x+gutter+i*cell,y-metrics.top+run.top,char,(syntax['emphasis_roles'][ALIASES.get(role,role)] if styles and number in self.emphasis_lines else colours[role]),self._font_size(context),family='monospace'))
                 if any(a<=offset<b for a,b in self.emphasis_ranges):
-                    items.append(Polyline(((x+gutter+i*cell,y+self.font_size*1.25),(x+gutter+(i+1)*cell,y+self.font_size*1.25)),colours['keyword'],1))
+                    items.append(Polyline(((x+gutter+i*cell,y+self._font_size(context)*1.25),(x+gutter+(i+1)*cell,y+self._font_size(context)*1.25)),colours['keyword'],1))
         return tuple(items)

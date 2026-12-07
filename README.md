@@ -111,3 +111,5 @@ Bundled and project-owned skins share one registry. See [skin discovery](docs/gu
 See [portable UI fonts and browser verification](docs/guides/portable-ui-fonts.md) for deterministic symbol coverage.
 
 [Remaining skin replacement gates](docs/guides/skin-release-gates.md) track diagram, typography, syntax and browser visual acceptance.
+
+[Consumer contract APIs and examples](docs/guides/consumer-skin-contract.md) cover semantic styles, exact edits, observation overflow, window intents, signed polar responses and PNG materials.

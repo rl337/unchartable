@@ -30,6 +30,7 @@ class NumericValue:
     units: str = ''
     formatted: str | None = None
     mapping: str = 'linear'
+    range_policy: str = 'reject'
 
     def __post_init__(self):
         values=(self.minimum,self.maximum,self.step)+(() if self.value is None else (self.value,))
@@ -39,15 +40,22 @@ class NumericValue:
             raise ValueError('Invalid numeric domain, step or mapping')
         if self.mapping=='log' and self.minimum<=0:
             raise ValueError('Log domain must be positive')
-        if self.value is not None and not self.minimum<=self.value<=self.maximum:
+        if self.range_policy not in ('reject','clamp'):
+            raise ValueError('range_policy must be reject or clamp')
+        if self.range_policy=='reject' and self.value is not None and not self.minimum<=self.value<=self.maximum:
             raise ValueError('Value outside explicit domain')
 
     @property
     def fraction(self):
         if self.value is None:return None
-        lo,hi,value=self.minimum,self.maximum,self.value
+        lo,hi,value=self.minimum,self.maximum,max(self.minimum,min(self.maximum,self.value))
         if self.mapping=='log':lo,hi,value=map(math.log,(lo,hi,value))
         return (value-lo)/(hi-lo)
+
+    @property
+    def range_state(self):
+        if self.value is None:return 'unavailable'
+        return 'under' if self.value<self.minimum else 'over' if self.value>self.maximum else 'within'
 
     @property
     def text(self):
@@ -130,6 +138,8 @@ class NumericWidget:
     thresholds: tuple[tuple[float, str], ...] = ()
     start_angle: float = -135
     sweep: float = 270
+    show_text: bool = True
+    segment_gap: float = 2
 
     def __post_init__(self):
         if not self.id or self.presentation not in ('field','stepper','slider','knob','meter','segmented','gauge','indicator'):
@@ -144,18 +154,37 @@ class NumericWidget:
             if not previous<=boundary<=self.model.maximum or not state:
                 raise ValueError('Thresholds must be ordered within the declared domain')
             previous=boundary
-        if self.peak is not None: NumericValue(self.peak,self.model.minimum,self.model.maximum,mapping=self.model.mapping)
+        if self.model.range_policy=='clamp' and self.presentation not in ('meter','segmented','gauge','indicator'):
+            raise ValueError('Clamped display domains are for observations only')
+        if type(self.show_text) is not bool or not math.isfinite(self.segment_gap) or self.segment_gap<0:
+            raise ValueError('Invalid text visibility or segment gap')
+        if not self.show_text and self.presentation not in ('meter','segmented','indicator'):
+            raise ValueError('Compact strips require an observation presentation')
+        if self.peak is not None: NumericValue(self.peak,self.model.minimum,self.model.maximum,mapping=self.model.mapping,range_policy=self.model.range_policy)
 
     def arrange(self,context,width,height):
-        if width<48 or height<64:raise ValueError('NumericWidget requires at least 48 x 64')
+        if width<(48 if self.show_text else 1) or height<(64 if self.show_text else 1):
+            raise ValueError('NumericWidget bounds below required minimum')
+        styles=getattr(getattr(context,'skin',None),'resolved_styles',None)
+        caption=styles['typography']['caption'] if styles else dict(size=12,family='sans-serif',weight=400,style='normal')
+        body=styles['typography']['body'] if styles else dict(size=14,family='sans-serif',weight=400,style='normal')
+        if self.show_text:
+            for text,spec in ((self.label,caption),(self.model.text,body)):
+                needed=(context.renderer.text_layout.shape(text,spec['size'],spec['family'],weight=spec['weight'],style=spec['style']).width if styles else context.renderer.measure_text(text,spec['size']))
+                if needed>width:raise ValueError(f'NumericWidget text requires width {math.ceil(needed)}; got {width}')
         p=context.skin_pack
         state='disabled' if self.mode=='disabled' else ('unavailable' if self.model.value is None else self.state)
-        body_h=height-40
+        reserve=max(40,caption['size']+body['size']+14)
+        body_h=height-reserve if self.show_text else height
+        if body_h<1:raise ValueError('Numeric labels leave no artwork area')
         def art(name,w=width,h=body_h,x=0,y=0,s=state):return Group(symbol_items(p,'instrument',name,w,h,s),x,y)
         f=self.model.fraction
-        active_state="active"
-        for boundary,threshold_state in self.thresholds:
-            if self.model.value is not None and self.model.value>=boundary:active_state=threshold_state
+        def zone(value):
+            result='active'
+            for boundary,threshold_state in self.thresholds:
+                if value>=boundary:result=threshold_state
+            return result
+        active_state=zone(self.model.value) if self.model.value is not None else 'inactive'
         items=[]
         kind=self.presentation
         if kind in ('knob','gauge'):
@@ -175,16 +204,18 @@ class NumericWidget:
                     items.append(art('meter_fill',width if vertical else max(1,width*f),max(1,body_h*f) if vertical else body_h,0,body_h*(1-f) if vertical else 0,active_state))
                 elif kind=='segmented':
                     for i in range(self.segments):
-                        sw,sh=(width,body_h/self.segments-2) if vertical else (width/self.segments-2,body_h)
+                        sw,sh=(width,body_h/self.segments-self.segment_gap) if vertical else (width/self.segments-self.segment_gap,body_h)
                         if min(sw,sh)<1:raise ValueError('Segments do not fit')
-                        items.append(art('segment',sw,sh,0 if vertical else i*width/self.segments,body_h-(i+1)*body_h/self.segments if vertical else 0,active_state if (i+1)/self.segments<=f else 'inactive'))
-                if self.peak is not None:
-                    pf=NumericValue(self.peak,self.model.minimum,self.model.maximum,mapping=self.model.mapping).fraction
-                    items.append(art('meter_peak',width if vertical else 3,3 if vertical else body_h,0 if vertical else (width-3)*pf,(body_h-3)*(1-pf) if vertical else 0))
+                        lower=self.model.minimum*(self.model.maximum/self.model.minimum)**(i/self.segments) if self.model.mapping=='log' else self.model.minimum+(self.model.maximum-self.model.minimum)*i/self.segments
+                        items.append(art('segment',sw,sh,0 if vertical else i*width/self.segments,body_h-(i+1)*body_h/self.segments if vertical else 0,zone(lower) if (i+1)/self.segments<=f else 'inactive'))
+            if self.peak is not None:
+                pf=NumericValue(self.peak,self.model.minimum,self.model.maximum,mapping=self.model.mapping,range_policy=self.model.range_policy).fraction
+                items.append(art('meter_peak',width if vertical else 3,3 if vertical else body_h,0 if vertical else (width-3)*pf,(body_h-3)*(1-pf) if vertical else 0))
         elif kind=='indicator':items.append(Group((art('lamp',s=active_state if f and f>0 else 'inactive'),),opacity=0.2+0.8*(f or 0)))
         else:items.append(art('numeric_field' if kind=='field' else 'stepper'))
         ink=p.manifest.tokens['ink']
-        items.extend((Text(0,height-36,self.label,ink,12),Text(0,height-18,self.model.text,ink,14)))
+        if self.show_text:
+            items.extend((Text(0,body_h+4,self.label,ink,caption['size'],family=caption['family'],weight=caption['weight'],style=caption['style']),Text(0,height-body['size']-4,self.model.text,ink,body['size'],family=body['family'],weight=body['weight'],style=body['style'])))
         return tuple(items)
 
 

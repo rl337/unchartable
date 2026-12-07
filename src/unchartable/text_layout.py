@@ -134,7 +134,10 @@ class TextLayout:
             raise ValueError('Shape requires a single line and positive font size')
         path = font_path or self.fonts.resolve(family, weight, style)
         font, shaped_font, upem = self._face(str(path), weight)
-        if bool(font['head'].macStyle & 2) != (style == 'italic'):
+        # Some upstream static Noto faces omit the legacy macStyle bit.
+        # Their authored post-table angle still identifies a real italic face.
+        italic=bool(font['head'].macStyle & 2 or font['OS/2'].fsSelection & 1 or font['post'].italicAngle)
+        if italic != (style == 'italic'):
             raise ValueError('Selected font does not provide requested style')
         metrics = (font['hhea'].ascent*size/upem, -font['hhea'].descent*size/upem, font['hhea'].lineGap*size/upem)
         if not text:

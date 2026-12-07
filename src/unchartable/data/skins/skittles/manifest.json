@@ -805,5 +805,44 @@
       "#ff7900",
       "#a62dff"
     ]
+  },
+  "styles": {
+    "diagram": {
+      "fills": {
+        "process": "#2455ff",
+        "terminator": "#00c853",
+        "decision": "#ffdc00",
+        "input": "#ff7900",
+        "subroutine": "#a62dff",
+        "class": "#2455ff",
+        "interface": "#00c853",
+        "provider": "#a62dff"
+      },
+      "border": "#2455ff",
+      "edge_colour": "#a62dff",
+      "radius": 18,
+      "stroke_width": 3.5
+    },
+    "typography": {
+      "title": {
+        "family": "sans-serif"
+      },
+      "diagram": {
+        "family": "sans-serif",
+        "size": 21
+      }
+    },
+    "palette": {
+      "muted": "#5f6073",
+      "missing": "#969ba4",
+      "regions": [
+        "#2455ff",
+        "#ff243e",
+        "#a62dff",
+        "#00c853",
+        "#ff7900",
+        "#ffdc00"
+      ]
+    }
   }
 }

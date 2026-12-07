@@ -219,7 +219,7 @@ class Heatmap:
     y_labels: tuple[str, ...]
     values: tuple[tuple[float | None, ...], ...]
     title: str = ''
-    colors: ColorScale = ColorScale()
+    colors: ColorScale | None = None
     show_values: bool = False
 
     def __post_init__(self):
@@ -247,12 +247,19 @@ class Heatmap:
             raise ValueError('Heatmap viewport is too small')
         if any(context.renderer.measure_text(t, 14) > cw-4 for t in self.x_labels):
             raise ValueError('Heatmap column labels overlap')
-        bounds = self.colors.domain or domain([v for row in self.values for v in row if v is not None])
+        scale=self.colors or ColorScale()
+        styles=getattr(skin,'resolved_styles',None)
+        def colour(value,bounds):
+            if styles and self.colors is None:
+                from .skin_styles import continuous_colour
+                return continuous_colour(styles,value,*bounds)
+            return scale.color(value,bounds)
+        bounds = scale.domain or domain([v for row in self.values for v in row if v is not None])
         items = [Rectangle(0, 0, width, height, skin.chart_skin().background), Text(16, 16, self.title, skin.ink, 20)]
         for j, row in enumerate(self.values):
             items.append(Text(left-10, top+(j+.5)*ch-7, self.y_labels[j], skin.ink, anchor='end'))
             for i, value in enumerate(row):
-                fill = self.colors.color(value, bounds)
+                fill = colour(value,bounds)
                 items.append(Rectangle(left+i*cw, top+j*ch, cw, ch, fill, 'heatmap-cell'))
                 if self.show_values and value is not None:
                     caption = f'{value:.3g}'
@@ -263,13 +270,13 @@ class Heatmap:
         for i, text in enumerate(self.x_labels):
             items.append(Text(left+(i+.5)*cw, bottom+12, text, skin.ink, anchor='middle'))
         for i in range(64):
-            value = self.colors.value_at(1-i/63,bounds)
-            items.append(Rectangle(right+20, top+i*(bottom-top)/64, 18, (bottom-top)/64+0.1, self.colors.color(value, bounds)))
+            value = scale.value_at(1-i/63,bounds)
+            items.append(Rectangle(right+20, top+i*(bottom-top)/64, 18, (bottom-top)/64+0.1, colour(value,bounds)))
         for value, yy in ((bounds[1], top), (bounds[0], bottom-14)):
             items.append(Text(right+44, yy, f'{value:.3g}', skin.ink))
-        if self.colors.midpoint is not None:
-            yy=top+(1-self.colors.fraction(self.colors.midpoint,bounds))*(bottom-top)
-            items.append(Text(right+44,yy-7,f'{self.colors.midpoint:g}',skin.ink))
+        if scale.midpoint is not None:
+            yy=top+(1-scale.fraction(scale.midpoint,bounds))*(bottom-top)
+            items.append(Text(right+44,yy-7,f'{scale.midpoint:g}',skin.ink))
         return tuple(items)
 
 

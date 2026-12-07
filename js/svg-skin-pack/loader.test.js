@@ -99,3 +99,33 @@ test('default catalogue fetch retains the browser global receiver',async()=>{
   assert.deepEqual(await new SkinRegistry({bundledUrl:'https://native.invalid/'}).discover(),[]);
  } finally {globalThis.fetch=original;}
 });
+
+test('exact proposals, out-of-range observations and compact fixed-zone strips',async()=>{
+ const {numericProposal}=await import('./numeric.js');
+ assert.equal(numericProposal('0.30000000000000004',0,1,'0.1').exact,'0.3');
+ assert.equal(numericProposal('-0.15',-1,1,'0.1',0).exact,'-0.1');
+ assert.equal(numericProposal(1,0,1,'0.3').tick,null);
+ assert.equal(numericProposal('9007199254740993',0,'9007199254741000',1).tick,'9007199254740993');
+ const model={id:'left',kind:'numeric',presentation:'segmented',minimum:-54,maximum:0,value:6,peak:12,range_policy:'clamp',mode:'readonly',show_text:false,segments:18,segment_gap:1,orientation:'vertical',thresholds:[[-54,'connected'],[-18,'running'],[-6,'failed']]};
+ const widget=createWidget(svg(),pack('bubble-trouble'),model,{width:22,height:80});
+ assert.equal(widget.model.value,6);assert.equal(widget.model.peak,12);
+ assert.equal(widget.element.querySelectorAll('text').length,0);
+ widget.update({...model,value:null});assert.equal(widget.model.value,null);widget.dispose();
+});
+
+test('window intents remain controlled and maximize/restore keeps control identity',async()=>{
+ const {createWindow,windowLayout}=await import('./windows.js');
+ const events=[],root=svg(),model={id:'editor',title:'Code',width:400,height:240,active:true};
+ const a=createWindow(root,pack(),model,{onEvent:e=>events.push(e)});
+ const b=createWindow(root,pack(),{...model,id:'terminal',active:false});
+ const child=document.createElementNS('http://www.w3.org/2000/svg','text');child.textContent='authoritative content';a.content.appendChild(child);
+ const button=a.element.querySelector('[aria-label="maximize"]');
+ button.dispatchEvent(new window.Event('click'));
+ assert.equal(events[0].type,'maximize');assert.equal(a.model.presentation,undefined); // host rejects
+ a.update({...model,presentation:'maximized'});assert.equal(events.length,1);assert.equal(a.content.firstChild,child);
+ const restored=a.element.querySelector('[aria-label="restore"]');assert.equal(restored.dataset.controlId,'editor/maximize');
+ restored.dispatchEvent(new window.Event('click'));assert.equal(events[1].type,'restore');
+ a.update({...model,enabled_controls:[]});a.element.querySelector('[aria-label="close"]').dispatchEvent(new window.Event('click'));assert.equal(events.length,2);
+ assert.equal(b.model.active,false);assert.throws(()=>a.update({...model,width:10}));
+ a.dispose();b.dispose();assert.equal(root.childNodes.length,0);
+});

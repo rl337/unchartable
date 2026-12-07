@@ -5,12 +5,12 @@ from pathlib import Path
 from unchartable import FontProvider,TextLayout,Figure,Text,ChartConfig,PillowChartConfig,load_skin_pack,render
 from fontTools.ttLib import TTFont
 
-SYMBOLS='▸▾▴◂▶▼▲◀✓✕×−+…→←↑↓↗↘⚠☑☐●○■□⏵⏸⏹⌘⌥⇧'
+SYMBOLS='▸▾▴◂▶▼▲◀✓✕×−+…→←↑↓↗↘⚠☑☐●○■□⏵⏸⏹⌘⌥⇧⌄⌃'
 
 class PortableUIFontsTests(unittest.TestCase):
     def test_packaged_glyph_coverage_and_styles(self):
         provider=FontProvider();layout=TextLayout(provider)
-        for family in ('sans-serif','monospace'):
+        for family in ('sans-serif','monospace','serif'):
             cmap=set()
             for p in (provider.resolve(family),*provider.fallback_paths(family)):
                 with TTFont(p) as font:cmap.update(font.getBestCmap())

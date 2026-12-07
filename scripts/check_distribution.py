@@ -44,8 +44,11 @@ def verify_archives(dist):
         for pack in ('studio-digital', 'studio-analogue','benthic','skittles','watercolor','dusk','neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio'):
             for resource in ('manifest.json', 'skin-defs.svg', 'LICENSE'):
                 assert f'unchartable/data/skins/{pack}/{resource}' in names
-        for module in ('loader.js', 'widgets.js', 'registry.js'):
+        for module in ('loader.js', 'widgets.js', 'registry.js', 'fonts.js', 'numeric.js', 'styles.js', 'materials.js', 'windows.js', 'polar.js'):
             assert archive.read(f'unchartable/data/js/{module}') == (ROOT / 'js/svg-skin-pack' / module).read_bytes()
+        for face in ('Regular','Bold','Italic','BoldItalic'):
+            assert f'unchartable/data/fonts/NotoSerif-{face}.ttf' in names
+        assert 'unchartable/data/skins/styles.json' in names
     with tarfile.open(sources[0]) as archive:
         names = {name.split('/', 1)[1] for name in archive.getnames() if '/' in name}
         missing = set(REQUIRED_SOURCE) - names

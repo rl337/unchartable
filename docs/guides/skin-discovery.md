@@ -42,7 +42,7 @@ class Config(ChartConfig):
 Bare paths and local `file://` URLs may identify a pack directory, a ZIP, or a
 parent directory containing packs. HTTP(S) sources expose `skins.json` (or the
 search URL may point directly to that catalogue). Python fetches only manifest
-and declared SVG defs for directory packs; ZIPs retain all archive resources.
+and declared SVG defs and PNG resources for directory packs; ZIPs retain all archive resources.
 `load_skin_pack('skittles')` also resolves bundled names. Supply `search_urls=`
 to that convenience loader to resolve project-owned names.
 

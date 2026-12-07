@@ -149,6 +149,8 @@ class PackManifest:
     states: Mapping[str, Mapping[str, Mapping[str, str]]] | None = None
 
     palette: Mapping[str, Any] | None = None
+    styles: Mapping[str, Any] | None = None
+    resources: Mapping[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         families = {
@@ -164,6 +166,10 @@ class PackManifest:
             'defs_href': self.defs_href,
             'families': families,
         }
+        if self.resources is not None:
+            data['resources'] = dict(self.resources)
+        if self.styles is not None:
+            data['styles'] = dict(self.styles)
         if self.palette is not None:
             data['palette'] = dict(self.palette)
         if self.profile is not None:

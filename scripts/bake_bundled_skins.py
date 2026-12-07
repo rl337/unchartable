@@ -27,6 +27,8 @@ def write_pack(name, config, *, palette=None, os_style=None):
     bake_desktop_skin_pack(config,dest)
     manifest=json.loads((dest/'manifest.json').read_text())
     if palette:manifest['palette']=palette
+    styles=json.loads((ROOT/'styles.json').read_text())
+    if name in styles:manifest['styles']=styles[name]
     if os_style:
         tree=ET.parse(dest/'skin-defs.svg');symbols={n.get('id'):n for n in tree.getroot().iter() if n.tag.endswith('symbol')}
         for part,colour in (('desktop',os_style[5]),('menu_bar',os_style[6]),('taskbar',os_style[6]),('dock',os_style[7])):

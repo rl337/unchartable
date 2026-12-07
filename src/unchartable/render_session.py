@@ -88,7 +88,7 @@ class RenderSession:
         fonts={}
         # Include every packaged style and fallback. Custom providers can support
         # fewer styles; unsupported selections still fail when actually requested.
-        for family in ('sans-serif','monospace'):
+        for family in ('sans-serif','monospace','serif'):
             for weight,style in ((400,'normal'),(700,'normal'),(400,'italic')):
                 try: paths=(self.text.fonts.resolve(family,weight,style),*self.text.fonts.fallback_paths(family))
                 except ValueError: continue

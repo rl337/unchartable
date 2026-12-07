@@ -805,5 +805,52 @@
       "#ffbf4a",
       "#ff833d"
     ]
+  },
+  "styles": {
+    "diagram": {
+      "fills": {
+        "process": "#353c69",
+        "terminator": "#4b5189",
+        "decision": "#6863a5",
+        "input": "#8580bf",
+        "subroutine": "#a69bd5",
+        "class": "#353c69",
+        "interface": "#4b5189",
+        "provider": "#a69bd5"
+      },
+      "border": "#9183cc",
+      "edge_colour": "#8790d4",
+      "radius": 10,
+      "stroke_width": 3
+    },
+    "typography": {
+      "title": {
+        "family": "serif"
+      },
+      "diagram": {
+        "family": "serif",
+        "size": 21
+      }
+    },
+    "palette": {
+      "muted": "#a5a4c8",
+      "missing": "#969ba4",
+      "regions": [
+        "#7d9de3",
+        "#aa8bd3",
+        "#9183cc",
+        "#8790d4",
+        "#6f7abf",
+        "#b399d6"
+      ]
+    },
+    "syntax": {
+      "roles": {
+        "string": "#9183cc",
+        "number": "#8790d4",
+        "constant": "#aa8bd3"
+      },
+      "emphasis": "#ffbf4a"
+    }
   }
 }

@@ -29,44 +29,57 @@ def rotated_label(renderer,text,x,y,angle,ink):
     return Path(tuple(commands),fill=ink),(l-5,t-5,r-l+10,b-t+10)
 
 
-def measure(node,renderer):
+def node_type(paint):
+    return (paint.typography or {}).get('diagram',dict(family='sans-serif',size=16,weight=400,style='normal',line_height=1.6))
+
+
+def measure(node,renderer,paint):
+    spec=node_type(paint);size=spec['size'];scale=size/16
+    def width(text,font_size):return renderer.text_layout.shape(text,font_size,spec['family'],weight=spec['weight'],style=spec['style']).width
     lines=(node.label,*node.fields,*node.methods,'scope: '+node.scope if node.scope else '', 'qualifier: '+node.qualifier if node.qualifier else '')
-    width=max(150,math.ceil(max(renderer.measure_text(t,16 if i==0 else 13) for i,t in enumerate(lines))+36))
+    width=max(150,math.ceil(max(width(t,size if i==0 else 13*scale) for i,t in enumerate(lines))+36))
     software=node.kind in ('class','interface','provider')
-    height=64+23*(len(node.fields)+len(node.methods))+ (23 if node.scope else 0)+(23 if node.qualifier else 0)
-    if not software: height=70
-    if (node.shape or node.kind)=='decision': width*=1.4;height=110
+    height=(64+23*(len(node.fields)+len(node.methods))+ (23 if node.scope else 0)+(23 if node.qualifier else 0))*scale
+    if not software: height=max(70,70*scale)
+    if (node.shape or node.kind)=='decision': width*=1.4;height=max(110,110*scale)
     return width,height
 
 
 def node_items(node,box,paint):
     x,y,w,h=box;ink=paint.foreground;bg=paint.background
     appearance=node.shape or node.kind
+    bg=(paint.role_fills or {}).get(appearance,bg)
+    if paint.role_fills:
+        from .skin_styles import readable
+        ink=readable(ink,bg)
+    spec=node_type(paint);scale=spec['size']/16
+    def text(x,y,value,size,anchor='start'):
+        return Text(x,y,value,ink,size*scale,anchor,family=spec['family'],weight=spec['weight'],style=spec['style'])
     if appearance=='decision': points=((w/2,0),(w,h/2),(w/2,h),(0,h/2))
     elif appearance=='input': points=((18,0),(w,0),(w-18,h),(0,h))
     else: points=None
-    if points: body=(Polyline(points,ink,1.5,bg,True),)
+    if points: body=(Polyline(points,paint.border,paint.border_width,bg,True),)
     else:
-        radius=h/2 if appearance=='terminator' else 5
-        body=(Rectangle(0,0,w,h,ink,radius=radius),Rectangle(1.5,1.5,w-3,h-3,bg,radius=max(0,radius-1.5)))
+        radius=h/2 if appearance=='terminator' else paint.corner_radius
+        body=(Rectangle(0,0,w,h,paint.border,radius=radius),Rectangle(paint.border_width,paint.border_width,w-2*paint.border_width,h-2*paint.border_width,bg,radius=max(0,radius-paint.border_width)))
     if appearance=='subroutine': body=(*body,Polyline(((10,0),(10,h)),ink,1.5),Polyline(((w-10,0),(w-10,h)),ink,1.5))
     if node.kind in ('class','interface','provider'):
         stereotype=('abstract ' if node.abstract else '')+node.kind
-        content=[Text(w/2,8,stereotype,ink,11,'middle'),Text(w/2,27,node.label,ink,16,'middle')]
-        at=56
+        content=[text(w/2,8,stereotype,11,'middle'),text(w/2,27*scale,node.label,16,'middle')]
+        at=56*scale
         for lines in (node.fields,node.methods):
             if lines:
-                content.append(Polyline(((0,at-5),(w,at-5)),ink,1))
-                for line in lines: content.append(Text(12,at,line,ink,13));at+=23
+                content.append(Polyline(((0,at-5),(w,at-5)),paint.separator or ink,paint.border_width))
+                for line in lines: content.append(text(12,at,line,13));at+=23*scale
         for prefix,value in (('scope',node.scope),('qualifier',node.qualifier)):
-            if value: content.append(Text(12,at,f'{prefix}: {value}',ink,13));at+=23
-    else: content=[Text(w/2,h/2-9,node.label,ink,16,'middle')]
+            if value: content.append(text(12,at,f'{prefix}: {value}',13));at+=23*scale
+    else: content=[text(w/2,h/2-9*scale,node.label,16,'middle')]
     return Group((*body,*content),x,y)
 
 
 def plan_typed(diagram,layout,width,height,*,with_labels=False):
     if len(diagram.nodes)>layout.options.max_nodes or len(diagram.edges)>layout.options.max_edges:raise ValueError('Diagram exceeds configured layout limits')
-    renderer=layout.renderer; sizes={n.id:measure(n,renderer) for n in diagram.nodes}
+    renderer=layout.renderer; sizes={n.id:measure(n,renderer,layout.skin.schematic_style()) for n in diagram.nodes}
     # Reserve group titles before placement so downstream routing sees the space.
     for group in diagram.groups:
         name=group.nodes[0];w,h=sizes[name]
@@ -82,7 +95,7 @@ def plan_typed(diagram,layout,width,height,*,with_labels=False):
             for i,region in enumerate(diagram.regions):
                 x=24+(i%columns)*cw;y=64+(i//columns)*ch
                 frames.append(dict(kind='rect',x=x,y=y,w=cw,h=ch))
-                if not dotted:boundaries.append(Path((('M',x,y),('L',x+cw,y),('L',x+cw,y+ch),('L',x,y+ch),('Z',)),stroke=paint.border))
+                if not dotted:boundaries.append(Path((('M',x,y),('L',x+cw,y),('L',x+cw,y+ch),('L',x,y+ch),('Z',)),fill=(paint.role_fills or {}).get('region'),stroke=paint.border,width=paint.border_width))
                 text,box=rotated_label(renderer,region.label,x+cw/2,y+14,region.label_angle,paint.foreground)
                 if not dotted:boundary_ink.append(text);label_boxes.append(box)
                 from .layout_policy import contained
@@ -149,7 +162,7 @@ def plan_typed(diagram,layout,width,height,*,with_labels=False):
         if dotted:
             from .diagram_boundaries import dotted_box
             boundaries.extend(dotted_box(box,paint.foreground,paint.stroke_width))
-        else:boundaries.append(Path((('M',x,y),('L',right,y),('L',right,bottom),('L',x,bottom),('Z',)),stroke=paint.border))
+        else:boundaries.append(Path((('M',x,y),('L',right,y),('L',right,bottom),('L',x,bottom),('Z',)),fill=(paint.role_fills or {}).get('group'),stroke=paint.border,width=paint.border_width))
         tw=renderer.measure_text(group.label,14)
         if tw>right-x-24: raise ValueError('Group label does not fit')
         boundary_ink.append(Text(x+12,y+10,group.label,paint.foreground,14));label_boxes.append((x+7,y+5,tw+10,24))
@@ -220,7 +233,7 @@ def plan_typed(diagram,layout,width,height,*,with_labels=False):
 
 
 def relationship_geometry(points,relation,paint):
-    ink=paint.foreground;size=12
+    ink=paint.edge_colour or paint.foreground;size=12
     a,b=points[0],points[-1]
     def direction(p,q):
         length=math.dist(p,q);return ((q[0]-p[0])/length,(q[1]-p[1])/length)

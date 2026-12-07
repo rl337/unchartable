@@ -91,6 +91,14 @@ def validate_skin_pack(root: str | Path) -> PackManifest:
     _check_family_symbols(manifest, symbol_ids)
     _check_svg_safety(defs_path)
     _check_supported_artwork(defs_path, manifest)
+    from .materials import validate_resource_bytes
+    total=0
+    for spec in (manifest.resources or {}).values():
+        resource=path/spec['href']
+        if not resource.resolve().is_relative_to(path.resolve()) or not resource.is_file():raise SkinPackError('Missing or escaped image resource')
+        data=resource.read_bytes();total+=len(data)
+        if total>8*1024*1024:raise SkinPackError('Pack images exceed 8 MiB budget')
+        validate_resource_bytes(spec,data)
     return manifest
 
 
@@ -145,6 +153,11 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
             raise SkinPackError('palette requires six series colours')
         if any(not isinstance(c, str) or not _HEX.fullmatch(c) for c in [palette['canvas'],palette['text'],palette['grid'],*palette['series']]):
             raise SkinPackError('Invalid palette colour')
+    from .materials import validate_resources
+    validate_resources(raw.get('resources',{}))
+    from ..skin_styles import resolve_skin_styles
+    try: resolve_skin_styles(raw)
+    except ValueError as exc: raise SkinPackError(str(exc)) from exc
     return PackManifest(
         schema=schema,
         id=pack_id.strip(),
@@ -156,6 +169,8 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
         profile=profile_name,
         states=states,
         palette=palette,
+        styles=raw.get("styles"),
+        resources=raw.get("resources"),
     )
 
 

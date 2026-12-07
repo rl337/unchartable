@@ -32,9 +32,11 @@ export class SkinRegistry {
     // A File/Blob needs the host's unzip. FileSystemDirectoryHandle is read explicitly.
     let pack;
     if(fileOrDirectory?.kind==='directory' && fileOrDirectory.getFileHandle) {
-      const read=async path=>{let handle=fileOrDirectory;const pieces=relative(path).split('/');for(const name of pieces.slice(0,-1))handle=await handle.getDirectoryHandle(name);return (await (await handle.getFileHandle(pieces.at(-1))).getFile()).text();};
-      const manifest=await read('manifest.json'),raw=JSON.parse(manifest),defs=await read(raw.defs_href);
-      pack=await loadPack(new Blob(),{unzip:async()=>({'manifest.json':manifest,[raw.defs_href]:defs})});
+      const readFile=async path=>{let handle=fileOrDirectory;const pieces=relative(path).split('/');for(const name of pieces.slice(0,-1))handle=await handle.getDirectoryHandle(name);return (await handle.getFileHandle(pieces.at(-1))).getFile();};
+      const manifest=await (await readFile('manifest.json')).text(),raw=JSON.parse(manifest),defs=await (await readFile(raw.defs_href)).text();
+      const files={'manifest.json':manifest,[raw.defs_href]:defs};
+      for(const spec of Object.values(raw.resources||{}))files[spec.href]=new Uint8Array(await (await readFile(spec.href)).arrayBuffer());
+      pack=await loadPack(new Blob(),{unzip:async()=>files});
     } else pack=await loadPack(fileOrDirectory,{unzip});
     this.local.set(pack.manifest.id,pack);return pack;
   }

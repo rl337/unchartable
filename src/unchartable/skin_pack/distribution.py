@@ -35,7 +35,7 @@ def export_skin_pack(pack, destination: str | Path) -> Path:
     load_skin_pack(pack.root)
     dest=Path(destination)
     if dest.exists():raise SkinPackError('Export destination already exists')
-    files=('manifest.json',pack.manifest.defs_href)
+    files=('manifest.json',pack.manifest.defs_href)+tuple(dict.fromkeys(s['href'] for s in (pack.manifest.resources or {}).values()))
     license_path=pack.root/'LICENSE'
     if license_path.is_file():files+=('LICENSE',)
     dest.parent.mkdir(parents=True,exist_ok=True)
@@ -75,6 +75,8 @@ def export_skin_library(destination: str | Path) -> Path:
     for family,stem in (('sans-serif','Inter'),('monospace','RobotoMono')):
         for style,suffix in (('normal','Regular'),('italic','Italic')):
             shutil.copyfile(provider.resolve(family,400,style),fonts/f'{stem}-{suffix}.ttf')
+    for face in ('Regular','Bold','Italic','BoldItalic'):
+        shutil.copyfile(provider.resolve('serif',700 if 'Bold' in face else 400,'italic' if 'Italic' in face else 'normal'),fonts/f'NotoSerif-{face}.ttf')
     shutil.copyfile(provider.fallback_paths()[-1],fonts/'NotoSansSymbols2-Regular.ttf')
     shutil.copyfile(provider.fallback_paths()[-1].with_name('OFL.txt'),fonts/'Noto-OFL.txt')
     for module,stem in ((fontpkg_inter,'Inter'),(fontpkg_roboto_mono,'RobotoMono')):
@@ -97,4 +99,9 @@ def skin_pack_palette(pack):
     from ..widget_skin import palette_skin
     tokens = pack.manifest.tokens
     palette = pack.manifest.palette or dict(canvas=tokens['surface'],text=tokens['ink'],grid=tokens['edge_idle'],series=[tokens[k] for k in ('accent','selected','edge_live','ink','edge_idle','surface')])
-    return palette_skin(palette)
+    from dataclasses import replace
+    from ..skin_styles import resolve_skin_styles
+    from ..widget_skin import PaletteSkin
+    from ..scene import Skin
+    styles=resolve_skin_styles(pack.manifest);p=styles['palette']
+    return PaletteSkin(surface=p['canvas'],ink=p['text'],accent=p['series'][0],palette=Skin(p['canvas'],p['text'],p['grid'],tuple(p['series'])),resolved_styles=styles)
