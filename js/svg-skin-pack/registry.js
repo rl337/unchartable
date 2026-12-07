@@ -8,7 +8,7 @@ function relative(path) {
 export class SkinRegistry {
   constructor({searchUrls=[],bundledUrl=new URL('../skins/',import.meta.url).href,fetch:fetcher=globalThis.fetch,unzip}={}) {
     if(!Array.isArray(searchUrls))throw new SkinPackError('searchUrls must be an array');
-    this.searchUrls=[...searchUrls];this.bundledUrl=bundledUrl;this.fetcher=fetcher;this.unzip=unzip;this.local=new Map();
+    this.searchUrls=[...searchUrls];this.bundledUrl=bundledUrl;this.fetcher=fetcher===globalThis.fetch?fetcher.bind(globalThis):fetcher;this.unzip=unzip;this.local=new Map();
   }
   async catalog(source) {
     const location=new URL(source,globalThis.document?.baseURI||import.meta.url);

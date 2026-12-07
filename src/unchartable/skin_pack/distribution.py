@@ -10,7 +10,7 @@ from .model import SkinPackError
 def browser_loader_root() -> Path:
     """Locate the browser runtime shipped with this installed distribution.
 
-    Copy both modules to the host's static directory. No network fetch or
+    Use export_skin_library() to copy the runtime, skins and portable fonts. No network fetch or
     separate Git revision is needed, so artwork and loader versions agree.
 
     >>> (browser_loader_root() / 'loader.js').is_file()
@@ -53,7 +53,7 @@ def export_skin_pack(pack, destination: str | Path) -> Path:
 def export_skin_library(destination: str | Path) -> Path:
     """Export bundled skins and their matching runtime with automatic discovery.
 
-    The new directory contains js/ and skins/ including skins.json. Serve it
+    The new directory contains js/, fonts/ and skins/ including skins.json. Serve it
     over HTTP and import SkinRegistry from js/loader.js; no URLs are required.
     Existing output is refused to avoid overwriting host-owned resources.
 

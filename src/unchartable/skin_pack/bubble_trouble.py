@@ -5,7 +5,6 @@ All shading is discrete solid geometry; no glow, gradients or runtime painting.
 """
 from pathlib import Path
 import json
-import math
 import re
 from .full_bake import bake_desktop_skin_pack
 from .model import SkinPackConfig
@@ -41,26 +40,52 @@ def path(points,color):
     return '<path d="M'+' L'.join(f'{x} {y}' for x,y in points)+' Z" fill="'+color+'"/>'
 
 def orb_art(x,y,size,ramp):
-    """Draw each diameter on a one-unit pixel grid, never upscale a tiny sprite."""
+    """Three-tone pixel membrane with painted glints and a deep offset cavity."""
     dark,mid,light=ramp
-    size=max(4,round(size));x=round(x);y=round(y)
-    def disk(inset,colour):
-        diameter=size-2*inset;radius=diameter/2
-        left=[];right=[]
-        for row in range(diameter):
-            extent=math.sqrt(max(0,radius*radius-(row+.5-radius)**2))
-            lo=round(radius-extent);hi=diameter-lo
-            left.extend(((x+inset+lo,y+inset+row),(x+inset+lo,y+inset+row+1)))
-            right.extend(((x+inset+hi,y+inset+row),(x+inset+hi,y+inset+row+1)))
-        return path(left+list(reversed(right)),colour)
-    rim=max(2,round(size*.16))
-    out=disk(0,dark)+disk(1,mid)+disk(rim,VOID)
-    radius=(size-2)/2
-    for row in range(1,max(2,round(size*.43))):
-        extent=math.sqrt(max(0,radius*radius-(row+.5-radius)**2))
-        lo=round(radius-extent)
-        out+=rect(x+1+lo,y+1+row,max(1,round(size*.045)),1,light)
-    return out
+    diameter=max(4,round(size));size=min(diameter,32);pitch=diameter/size
+    x=round(x);y=round(y)
+    runs={}
+    def pixel(col,row):
+        nx=(col+.5)/size*2-1;ny=(row+.5)/size*2-1
+        # Slightly asymmetric silhouette, sampled on at most 32 pixels per diameter.
+        outer=nx*nx+(ny*(1+.035*nx))**2
+        if outer>1:return None
+        cavity=((nx-.14)/.66)**2+((ny-.16)/.69)**2
+        if cavity<.84:return VOID
+        if cavity<1:return dark
+        # Flat, deliberately graphic shading: no interpolated colours or
+        # simulated lighting. Broad dark walls make the cavity read as hollow.
+        tone=mid if (nx<-.30 or ny<-.43) else dark
+        # Broken pixel clusters imitate the original painted specular glints.
+        # Their straight edges stay obvious even on the larger 32px sprites.
+        if (-.57<nx<-.24 and -.76<ny<-.47
+                or -.70<nx<-.48 and -.57<ny<-.27):
+            tone=light
+        # A short lower-right reflection gives the membrane thickness without
+        # outlining the whole circle with an equally bright ring.
+        if .35<nx<.67 and .40<ny<.63 and outer>.70:
+            tone=mid
+        if outer>.94:tone=dark
+        return tone
+    for row in range(size):
+        start=0;previous=pixel(0,row)
+        for col in range(1,size+1):
+            colour=pixel(col,row) if col<size else None
+            if colour!=previous or col==size:
+                if previous is not None:
+                    runs.setdefault(previous,[]).append((start,col,row))
+                start=col;previous=colour
+    output=[]
+    for colour,spans in runs.items():
+        columns={}
+        for start,end,row in spans:
+            bands=columns.setdefault((start,end),[])
+            if bands and bands[-1][1]==row:bands[-1][1]=row+1
+            else:bands.append([row,row+1])
+        parts=[f'M{x+start*pitch:g} {y+top*pitch:g} L{x+end*pitch:g} {y+top*pitch:g} L{x+end*pitch:g} {y+bottom*pitch:g} L{x+start*pitch:g} {y+bottom*pitch:g} Z'
+               for (start,end),bands in columns.items() for top,bottom in bands]
+        output.append('<path d="'+' '.join(parts)+'" fill="'+colour+'"/>')
+    return ''.join(output)
 
 
 def core(x,y,size):
@@ -250,6 +275,6 @@ def bake_bubble_trouble(destination):
     manifest['states']={family:{state:{'stroke':RAMPS[state][2]} for state in all_states} for family in families}
     manifest['states']['frontier']={s:{'fill':RAMPS[s][0],'stroke':RAMPS[s][2]} for s in ('idle','recent','occupied','running','failed')}
     manifest['palette']={'canvas':VOID,'text':INK,'grid':'#281840','series':['#b098dc','#88d8f8','#ffd878','#88d8c0','#ff8890','#8860b0']}
-    (root/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    (root/'skin-defs.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"><defs>\n'+'\n'.join(symbols)+'\n</defs></svg>\n')
+    (root/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n', encoding="utf-8", newline="\n")
+    (root/'skin-defs.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"><defs>\n'+'\n'.join(symbols)+'\n</defs></svg>\n', encoding="utf-8", newline="\n")
     return validate_skin_pack(root)

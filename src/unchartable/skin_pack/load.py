@@ -45,7 +45,8 @@ def load_skin_pack(root: str | Path, *, search_urls=()) -> SkinPack:
     ...     load_skin_pack(out).manifest.families['chrome']['button'].fit
     'stretch'
     """
-    from urllib.parse import urlsplit, unquote
+    from urllib.parse import urlsplit
+    from urllib.request import url2pathname
     source = str(root)
     if source.startswith(('http://', 'https://')):
         from .registry import SkinRegistry
@@ -54,7 +55,7 @@ def load_skin_pack(root: str | Path, *, search_urls=()) -> SkinPack:
         parsed = urlsplit(source)
         if parsed.netloc not in ('', 'localhost') or parsed.query or parsed.fragment:
             raise SkinPackError('file URLs must identify local paths')
-        root = unquote(parsed.path)
+        root = url2pathname(parsed.path)
     elif isinstance(root, str) and not Path(root).exists():
         from .builtin import PACKAGED_IDS
         if search_urls or root in PACKAGED_IDS or root.startswith('builtin:'):

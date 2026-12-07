@@ -6,7 +6,7 @@ import sys
 import runpy
 import unittest
 import xml.etree.ElementTree as ET
-from unchartable import ChartKind, ConnectionStyle
+from unchartable import ChartKind, ConnectionStyle, SkinRegistry
 from unchartable.widget_skin import NAMED_PALETTES as PALETTES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +53,8 @@ class GalleryTests(unittest.TestCase):
         entries = tuple(examples())
         slugs = {e.slug for e in entries}
         expected = {'digital-display-neutral', 'typed-flow', 'code-watercolor', 'typed-composition', 'typed-implementation', 'digital-display-aqua', 'screen-indicators-neutral', 'code-dusk', 'typed-injection', 'code-skittles', 'code-benthic', 'code-literal', 'code-markdown', 'typed-association', 'typed-signal', 'screen-indicators-aqua', 'code-columns', 'typed-regions-paired', 'typed-regions-radial', 'typed-dependency', 'code-yaml', 'typed-class'}
+        expected |= {f'external-{s.id}' for s in SkinRegistry().discover()
+                     if s.profile == 'desktop-instruments-v1'}
         expected |= {kind.value for kind in ChartKind}
         expected |= {f'skin-{name}' for name in PALETTES}
         expected |= {f'line-{style.value}' for style in ConnectionStyle}

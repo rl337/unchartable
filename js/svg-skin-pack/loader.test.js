@@ -87,3 +87,15 @@ test('registry discovers bundled and independently hosted skins with explicit pr
  await assert.rejects(registry.discover());
  await assert.rejects(new SkinRegistry({searchUrls:['file:///private/skins/'],bundledUrl:null}).discover());
 });
+
+test('default catalogue fetch retains the browser global receiver',async()=>{
+ const {SkinRegistry}=await import('./loader.js');
+ const original=globalThis.fetch;
+ try {
+  globalThis.fetch=async function(url) {
+   assert.equal(this,globalThis,'browser fetch rejects a registry receiver');
+   return {ok:true,json:async()=>({schema:'svg-skin-catalog/v1',skins:[]})};
+  };
+  assert.deepEqual(await new SkinRegistry({bundledUrl:'https://native.invalid/'}).discover(),[]);
+ } finally {globalThis.fetch=original;}
+});

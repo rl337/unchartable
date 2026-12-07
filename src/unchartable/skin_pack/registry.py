@@ -5,8 +5,8 @@ from importlib import resources
 import json
 from pathlib import Path, PurePosixPath
 import tempfile
-from urllib.parse import urlsplit, urljoin, unquote
-from urllib.request import urlopen
+from urllib.parse import urlsplit, urljoin
+from urllib.request import urlopen, url2pathname
 from .model import SkinPackError
 from .load import load_skin_pack
 
@@ -97,7 +97,7 @@ class SkinRegistry:
         if parts.scheme == 'file':
             if parts.netloc not in ('', 'localhost') or parts.query or parts.fragment:
                 raise SkinPackError('file URLs must identify a local path')
-            root = Path(unquote(parts.path))
+            root = Path(url2pathname(parts.path))
         elif parts.scheme and not (len(parts.scheme) == 1 and len(source) > 2 and source[1] == ':'):
             raise SkinPackError(f'Unsupported skin source scheme: {parts.scheme}')
         else:

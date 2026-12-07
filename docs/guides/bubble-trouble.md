@@ -67,8 +67,10 @@ shows through; text and controls remain fully opaque. `chrome.title_bar` offers
 a green normal state and light-purple active state. The example host selects
 the active window and uses dark title ink on the light active band.
 
-Bubbles are baked separately for each native diameter on a one-unit pixel
-grid. Larger bubbles contain more contour steps, instead of magnifying a
-16-pixel sprite. The example knobs use their native 124-pixel artwork size.
-As with all vector resources, arbitrary host scaling also scales this grid;
-use intrinsic sizes for consistent pixel pitch.
+Bubbles use at most a 32-by-32 logical pixel grid, twice the original
+16-by-16 resolution along each axis. Larger bubbles retain visible stepped
+contours, flat three-tone membranes and hard painted specular highlights; smaller
+bubbles use their native resolution. Deep cavities retain strong local contrast
+while the desktop wallpaper stays dimmed for readable window content.
+The example knobs use 124-pixel bounds, displaying each logical pixel at
+roughly four screen pixels.

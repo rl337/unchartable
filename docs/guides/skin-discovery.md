@@ -8,13 +8,14 @@ Unchartable ships 15 named packs. The complete desktop/instrument packs are:
 | NeoStudio Linux terminal desktop | `neostudio-linux` |
 | NeoStudio application chrome | `neostudio-vscode`, `neostudio-lm-studio` |
 | Socials chart palettes | `benthic`, `skittles`, `watercolor`, `dusk` |
+| Bubble-biome desktop and instruments | `bubble-trouble` |
 | General instruments | `studio-digital`, `studio-analogue` |
 
-Legacy `neutral`, `aqua`, `biscuitbox-desktop`, `flowchart-basic`, and
-`bubble-trouble` remain available with their declared partial profiles.
+Legacy `neutral`, `aqua`, `biscuitbox-desktop`, `flowchart-basic` remain available with their declared partial profiles.
 OS colours, pointer geometry, title treatments and application surfaces were
-recreated from NeoStudio's simulator resources. Commands, motion, fonts, actual
-application content and scene layout remain with the host. These packs do not
+recreated from NeoStudio's simulator resources. Commands, motion, actual
+application content and scene layout remain with the host. Portable fonts ship
+with the exported library; hosts load them before measuring browser text. These packs do not
 claim pixel-identical reproduction of a running OS. Socials palettes preserve
 all six series colours, canvas, text and grid colours.
 
@@ -60,14 +61,16 @@ Export the complete library, retaining this layout:
 
 ```sh
 python -m unchartable.skin_pack --library build/skin-library
-# skin-library/js/{loader,widgets,registry}.js
+# skin-library/js/{loader,widgets,registry,fonts}.js
+# skin-library/fonts/ contains portable fonts and their licences
 # skin-library/skins/skins.json and bundled pack directories
 ```
 
 Serve it over HTTP, then:
 
 ```javascript
-import { SkinRegistry } from './skin-library/js/loader.js';
+import { SkinRegistry, loadPortableFonts } from './skin-library/js/loader.js';
+await loadPortableFonts();
 const skins = new SkinRegistry({
   searchUrls: ['https://assets.example.org/submediant/skins/'],
 });

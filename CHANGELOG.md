@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased — complete skin contract candidate
+## Unreleased — skin contract candidate
 
+- Retain a 32×32 bubble grid with flat three-tone shading and painted highlights.
+- Ship portable UI-symbol fonts and browser font-loading helpers.
+- Fix Windows file-URL discovery and deterministic UTF-8/LF pack baking.
+- Keep shared diagram/typography/syntax roles and browser visual acceptance open.
 - Dim continuous Bubble Trouble wallpaper, add subtly translucent window panes,
   and distinguish the active window with a light-purple title band.
 - Add varied hollow bubble terrain, nucleus-position knobs, bubble meters,
@@ -34,7 +38,7 @@
   **Breaking:** remove `WidgetSkin.window_chrome` / `button`; hosts consume
   chrome only via skin packs (`ChartConfig.get_skin_pack()`). JS loader MVP
   at `js/svg-skin-pack/`. Follow-on: remaining BiscuitBox
-  chrome symbols, bundled JS ZIP unzip.
+  chrome symbols; JS ZIP extraction remains a host-supplied callback.
 - Harden SVG Skin Pack v1: reject all event-handler attrs / `foreignObject` /
   `javascript:` in defs (Python + JS); refuse non-positive nine-slice edge/
   corner in JS; fix nine-slice corner notches and edge-stroke grids; drop baked
