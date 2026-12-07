@@ -45,6 +45,8 @@ and declared SVG defs for directory packs; ZIPs retain all archive resources.
 `load_skin_pack('skittles')` also resolves bundled names. Supply `search_urls=`
 to that convenience loader to resolve project-owned names.
 
+`ChartConfig.get_skin_registry()` is the DI provider hook for project-owned search URLs; the injected registry is a singleton.
+
 Additional sources win in the order supplied, followed by bundled packs.
 Discovery returns each ID once and retains the winning source. Duplicate IDs
 inside one catalogue are errors. An invalid source or selected pack raises an

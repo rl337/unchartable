@@ -13,6 +13,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
 class RegistryTests(unittest.TestCase):
+    def test_registry_source_provider_is_injected(self):
+        from pyiv import get_injector
+        from unchartable import ChartConfig
+        registry = SkinRegistry(include_bundled=False)
+        class Config(ChartConfig):
+            def get_skin_registry(self):return registry
+        self.assertIs(get_injector(Config).inject(SkinRegistry), registry)
+
     def test_bundled_palette_and_os_catalogues(self):
         registry=SkinRegistry();ids={s.id for s in registry.discover()}
         self.assertTrue(set(NAMED_PALETTES)<=ids)

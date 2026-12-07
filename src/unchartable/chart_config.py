@@ -94,6 +94,11 @@ class ChartConfig(Config):
     def get_widget_skin(self):
         return WidgetSkin()
 
+    def get_skin_registry(self):
+        """Override to supply project-owned skin search URLs through DI."""
+        from .skin_pack.registry import SkinRegistry
+        return SkinRegistry()
+
     def get_skin_pack(self):
         """Return the validated SVG Skin Pack used for Window/Button chrome."""
         skin = self.get_widget_skin()
@@ -105,6 +110,8 @@ class ChartConfig(Config):
 
     def configure(self):
         super().configure()
+        from .skin_pack.registry import SkinRegistry
+        self.register(SkinRegistry, self.get_skin_registry, singleton=True)
         from .resolved_scene import ResolvedSceneService
         self.register(ResolvedSceneService, self.get_resolved_scene_service_class())
         from .scene_service import SceneService, SceneLimits
@@ -157,6 +164,8 @@ class PillowChartConfig(ChartConfig):
 
     def configure(self):
         super().configure()
+        from .skin_pack.registry import SkinRegistry
+        self.register(SkinRegistry, self.get_skin_registry, singleton=True)
         from .renderers.pillow_renderer import PillowOptions
         self.register(PillowOptions, self.get_pillow_options, singleton=True)
 
