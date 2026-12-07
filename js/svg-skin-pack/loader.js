@@ -142,6 +142,13 @@ function assertManifest(raw) {
         assertPositiveInt(entry.nine_slice.corner, 'nine_slice.corner');
         assertPositiveInt(entry.nine_slice.edge, 'nine_slice.edge');
       }
+      if (entry.fit === 'tile') {
+        const width = entry.intrinsic?.width;
+        const height = entry.intrinsic?.height;
+        if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
+          throw new SkinPackError('tile fit requires intrinsic width/height');
+        }
+      }
     }
   }
   assertProfileAndFamilies(profile, raw.families, raw.states);
@@ -315,17 +322,42 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
         });
         g.appendChild(use);
       }
-    } else {
-      g.appendChild(
-        el('use', {
-          href: `#${entry.symbol}`,
-          x: 0,
-          y: 0,
-          width: w,
-          height: h,
-        }),
-      );
+      return;
     }
+    if (entry.fit === 'tile') {
+      const tileW = entry.intrinsic?.width;
+      const tileH = entry.intrinsic?.height;
+      if (!Number.isInteger(tileW) || !Number.isInteger(tileH) || tileW < 1 || tileH < 1) {
+        throw new SkinPackError(`Symbol ${family}.${name} fit tile requires intrinsic width/height`);
+      }
+      let row = 0;
+      for (let y = 0; y < h; y += tileH, row++) {
+        let col = 0;
+        const sliceH = Math.min(tileH, h - y);
+        for (let x = 0; x < w; x += tileW, col++) {
+          const sliceW = Math.min(tileW, w - x);
+          g.appendChild(
+            el('use', {
+              href: `#${entry.symbol}`,
+              x,
+              y,
+              width: sliceW,
+              height: sliceH,
+            }),
+          );
+        }
+      }
+      return;
+    }
+    g.appendChild(
+      el('use', {
+        href: `#${entry.symbol}`,
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+      }),
+    );
   }
 
   paint(width, height);

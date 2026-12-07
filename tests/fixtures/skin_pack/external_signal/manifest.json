@@ -1,0 +1,51 @@
+{
+  "schema": "svg-skin-pack/v1",
+  "id": "external-signal",
+  "version": 1,
+  "baker": "neostudio-repro",
+  "tokens": {
+    "surface": "#101820",
+    "ink": "#f4ff9a",
+    "accent": "#ff2bd6",
+    "selected": "#00e5ff",
+    "edge_idle": "#7cff6b",
+    "edge_live": "#ff2bd6"
+  },
+  "defs_href": "skin-defs.svg",
+  "families": {
+    "chrome": {
+      "window": {
+        "symbol": "chrome-window",
+        "fit": "nine_slice",
+        "nine_slice": {
+          "corner": 12,
+          "edge": 20,
+          "symbol_prefix": "chrome-window"
+        },
+        "content_inset": {
+          "top": 48,
+          "right": 12,
+          "bottom": 12,
+          "left": 12
+        },
+        "min_width": 180,
+        "min_height": 90,
+        "intrinsic": {
+          "width": 300,
+          "height": 180
+        }
+      },
+      "button": {
+        "symbol": "chrome-button",
+        "fit": "stretch",
+        "min_width": 40,
+        "min_height": 28,
+        "intrinsic": {
+          "width": 100,
+          "height": 28
+        }
+      }
+    }
+  },
+  "profile": "chrome-basic"
+}

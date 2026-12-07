@@ -9,6 +9,7 @@ from .widget_skin import WidgetSkin
 from .skin_pack.model import SkinPack
 from .skin_pack.instantiate import (
     chrome_content_inset,
+    chrome_min_size,
     instantiate_chrome_button,
     instantiate_chrome_window,
 )
@@ -170,12 +171,14 @@ class Window:
         if context.skin_pack is None:
             raise ValueError('Window requires a loaded skin pack on LayoutContext')
         pack = context.skin_pack
-        if width<220 or height<100:
-            raise ValueError('Window viewport is too small')
-        if context.renderer.measure_text(self.title,16)>width-190:
-            raise ValueError('Window title does not fit; use a wider window or shorter title')
+        min_w, min_h = chrome_min_size(pack, 'window')
+        if width < min_w or height < min_h:
+            raise ValueError('Window viewport is too small for the skin pack minima')
         inset = chrome_content_inset(pack)
         left, right, top, bottom = inset['left'], inset['right'], inset['top'], inset['bottom']
+        title_budget = max(width - left - right, 0)
+        if context.renderer.measure_text(self.title, 16) > title_budget:
+            raise ValueError('Window title does not fit; use a wider window or shorter title')
         w, h = width-left-right, height-top-bottom
         if min(w,h)<=0:
             raise ValueError('Window chrome leaves no content space')
@@ -189,10 +192,11 @@ class PlacedWindow:
 
     Parameters and behaviour
     ------------------------
-    window is a Window. x/y are nonnegative integer positions; width is at least
-    220 and height at least 100. Desktop additionally requires y >= 30 to leave
-    the menu bar clear and checks that the whole window fits. A child chart may
-    need more space than the minimum chrome dimensions.
+    window is a Window. x/y are nonnegative integer positions; width and height
+    are positive integers. Pack minima are enforced at arrange() time via the
+    skin pack. Desktop additionally requires y >= 30 to leave the menu bar
+    clear and checks that the whole window fits. A child chart may need more
+    space than the minimum chrome dimensions.
 
     Examples
     --------
@@ -207,8 +211,8 @@ class PlacedWindow:
     height: int
 
     def __post_init__(self):
-        if any(type(v) is not int for v in (self.x, self.y, self.width, self.height)) or self.x < 0 or self.y < 0 or self.width < 220 or self.height < 100:
-            raise ValueError('Placed windows require nonnegative integer positions and usable dimensions')
+        if any(type(v) is not int for v in (self.x, self.y, self.width, self.height)) or self.x < 0 or self.y < 0 or self.width < 1 or self.height < 1:
+            raise ValueError('Placed windows require nonnegative integer positions and positive dimensions')
 
 
 @dataclass(frozen=True)
@@ -420,7 +424,7 @@ class Button:
     ------------------------
     text is a single-line label. enabled is a bool (default True), affecting
     colour but not interaction. Geometry comes from ``context.skin_pack``.
-    Layout needs at least 32 scene units of height and enough width for the
+    Layout honours the pack button ``min_height`` and enough width for the
     measured label. Invalid labels, flags or insufficient space raise ValueError.
 
     Examples
@@ -440,6 +444,7 @@ class Button:
     def arrange(self, context, width, height):
         if context.skin_pack is None:
             raise ValueError('Button requires a loaded skin pack on LayoutContext')
-        if height < 32 or context.renderer.measure_text(self.text, 14)+24 > width:
+        min_w, min_h = chrome_min_size(context.skin_pack, 'button')
+        if height < min_h or width < min_w or context.renderer.measure_text(self.text, 14)+24 > width:
             raise ValueError('Button label does not fit')
         return instantiate_chrome_button(context.skin_pack, self.text, width, height, enabled=self.enabled)

@@ -122,7 +122,8 @@ class FigureComposer:
     >>> create_figure_composer().render(PieChart(('A','B'),(2,3))).media_type
     'image/svg+xml'
     """
-    def __init__(self, renderer: Renderer, charts: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, skin_pack: SkinPack = None):
+    def __init__(self, renderer: Renderer, charts: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, skin_pack: SkinPack):
+        # Required so pyiv does not treat a failing SkinPack provider as optional.
         self.renderer, self.charts, self.skin, self.graphs = renderer, charts, skin, graphs
         self.skin_pack = skin_pack
 

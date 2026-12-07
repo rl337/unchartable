@@ -24,6 +24,13 @@
   corner in JS; fix nine-slice corner notches and edge-stroke grids; drop baked
   `Button` placeholder text; resolve archive members under unpack root
   (Windows-safe). Ship skin-pack fixture SVGs and JS loader in the sdist.
+- SVG Skin Pack fidelity (SKIN-12…SKIN-15): Python instantiate consumes authored
+  symbol artwork (supported SVG subset; fail-hard on unsupported); remove
+  pack-id appearance branches; include pack manifest + resource hashes in
+  `RenderSession.metadata()`; honour fit modes / minima / insets; require
+  `SkinPack` on `FigureService` / `FigureComposer` so invalid configured packs
+  fail at construction. Distinctive `external_signal` fixture + cross-backend
+  regressions (issues #14/#15; NeoStudio PR #6).
 - No package release or tag accompanies this cleanup.
 
 ## 0.3.0 — 2026-12-02

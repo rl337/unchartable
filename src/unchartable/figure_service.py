@@ -23,7 +23,9 @@ class FigureService:
     >>> service.render(Figure(PieChart(('A','B'),(2,3)))).media_type
     'image/svg+xml'
     """
-    def __init__(self, renderer: Renderer, layout: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, composer: FigureComposer = None, skin_pack: SkinPack = None):
+    def __init__(self, renderer: Renderer, layout: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, skin_pack: SkinPack, composer: FigureComposer = None):
+        # skin_pack is required for DI: a failing Config.get_skin_pack() must not
+        # collapse to None via an optional default (see issue #15).
         self.composer=composer
         self.graphs=graphs
         self.renderer=renderer

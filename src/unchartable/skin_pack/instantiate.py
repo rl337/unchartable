@@ -1,8 +1,11 @@
 """Instantiate pack chrome symbols as scene primitives (Python loader path)."""
 from __future__ import annotations
 
-from ..scene import Rectangle, Circle, Text, Path
+import hashlib
+
+from ..scene import Text
 from .model import SkinPack, SkinPackError
+from .svg_artwork import cached_symbol_index, instantiate_symbol
 
 
 def plan_nine_slice(width: float, height: float, corner: int, edge: int) -> list[dict]:
@@ -57,57 +60,98 @@ def chrome_content_inset(pack: SkinPack) -> dict[str, int]:
     return dict(inset)
 
 
+def chrome_min_size(pack: SkinPack, name: str) -> tuple[int, int]:
+    """Return manifest min_width/min_height for a chrome symbol (default 1)."""
+    symbol = _chrome_symbol(pack, name)
+    return (symbol.min_width or 1, symbol.min_height or 1)
+
+
+def pack_resource_identity(pack: SkinPack) -> dict:
+    """Path-independent identity: effective manifest + hashes of referenced resources."""
+    resources = []
+    href = pack.manifest.defs_href
+    data = pack.defs_path.read_bytes()
+    resources.append({'href': href, 'sha256': hashlib.sha256(data).hexdigest()})
+    return {
+        'manifest': pack.manifest.as_dict(),
+        'resources': resources,
+    }
+
+
 def instantiate_chrome_window(pack: SkinPack, title: str, width: float, height: float) -> tuple:
-    """Build scene primitives for window chrome from pack configuration."""
+    """Build scene primitives for window chrome from authored pack SVG symbols."""
     symbol = _chrome_symbol(pack, 'window')
-    tokens = pack.manifest.tokens
-    surface, ink, edge = tokens['surface'], tokens['ink'], tokens['edge_idle']
-    inset = chrome_content_inset(pack)
-    title_band = max(inset['top'] - inset['bottom'], 20)
+    ink = pack.manifest.tokens['ink']
+    index = _symbol_index(pack)
     items: list = []
     if symbol.fit == 'nine_slice':
         if symbol.nine_slice is None:
             raise SkinPackError('window fit nine_slice requires nine_slice metadata')
         nine = symbol.nine_slice
-        # Filled rounded body provides the actual rounded surface; edge/center
-        # tiles cover the interior without square caps poking past the arc.
-        items.append(_rounded_rect_fill(width, height, nine.corner, surface, edge))
+        prefix = nine.symbol_prefix
         for piece in plan_nine_slice(width, height, nine.corner, nine.edge):
-            if piece['piece'] in {'nw', 'ne', 'sw', 'se'}:
-                continue
-            items.append(Rectangle(
-                piece['x'], piece['y'], piece['w'], piece['h'], surface,
-                role=f"chrome-window-{piece['piece']}", radius=0,
+            items.extend(instantiate_symbol(
+                index,
+                f'{prefix}-{piece["piece"]}',
+                x=piece['x'],
+                y=piece['y'],
+                width=piece['w'],
+                height=piece['h'],
+                role=f'chrome-window-{piece["piece"]}',
             ))
-        items.append(Rectangle(
-            1, 1, max(width - 2, 0), title_band, _title_fill(pack),
-            role='chrome-title-band', radius=max(nine.corner - 1, 0),
-        ))
+    elif symbol.fit == 'tile':
+        items.extend(_tile_symbol(index, symbol.symbol, width, height, role='chrome-window',
+                                  intrinsic=_intrinsic(symbol)))
     elif symbol.fit in {'stretch', 'none'}:
-        items.append(Rectangle(0, 0, width, height, surface, role='chrome-window', radius=10))
-        items.append(Rectangle(
-            1, 1, max(width - 2, 0), title_band, _title_fill(pack),
-            role='chrome-title-band', radius=9,
+        items.extend(instantiate_symbol(
+            index, symbol.symbol, x=0, y=0, width=width, height=height, role='chrome-window',
         ))
     else:
         raise SkinPackError(f'Unsupported window fit for Python instantiate: {symbol.fit!r}')
-    items.append(Text(18, 13, title, ink, 16))
-    items.append(Circle(width - 22, 22, 5, edge))
+    # Host-owned title ink; close-control artwork belongs in the pack symbol when present.
+    title_x, title_y = _title_baseline(pack)
+    items.append(Text(title_x, title_y, title, ink, 16))
     return tuple(items)
 
 
-def instantiate_chrome_button(pack: SkinPack, text: str, width: float, height: float, *, enabled: bool = True) -> tuple:
-    """Build scene primitives for a chrome button from pack configuration."""
+def instantiate_chrome_button(
+    pack: SkinPack, text: str, width: float, height: float, *, enabled: bool = True,
+) -> tuple:
+    """Build scene primitives for a chrome button from authored pack SVG symbols."""
     symbol = _chrome_symbol(pack, 'button')
     tokens = pack.manifest.tokens
-    fill = tokens['accent'] if enabled else tokens['surface']
-    ink = '#ffffff' if enabled else tokens['ink']
-    if symbol.fit not in {'stretch', 'none', 'tile'}:
+    index = _symbol_index(pack)
+    if symbol.fit == 'tile':
+        chrome = _tile_symbol(index, symbol.symbol, width, height, role='chrome-button',
+                              intrinsic=_intrinsic(symbol))
+    elif symbol.fit in {'stretch', 'none'}:
+        chrome = list(instantiate_symbol(
+            index, symbol.symbol, x=0, y=0, width=width, height=height, role='chrome-button',
+        ))
+    elif symbol.fit == 'nine_slice':
+        if symbol.nine_slice is None:
+            raise SkinPackError('button fit nine_slice requires nine_slice metadata')
+        nine = symbol.nine_slice
+        chrome = []
+        for piece in plan_nine_slice(width, height, nine.corner, nine.edge):
+            chrome.extend(instantiate_symbol(
+                index,
+                f'{nine.symbol_prefix}-{piece["piece"]}',
+                x=piece['x'],
+                y=piece['y'],
+                width=piece['w'],
+                height=piece['h'],
+                role=f'chrome-button-{piece["piece"]}',
+            ))
+    else:
         raise SkinPackError(f'Unsupported button fit for Python instantiate: {symbol.fit!r}')
-    return (
-        Rectangle(0, 0, width, height, fill, role='chrome-button', radius=6),
-        Text(width / 2, (height - 14) / 2, text, ink, 14, 'middle'),
-    )
+    ink = '#ffffff' if enabled else tokens['ink']
+    label = Text(width / 2, (height - 14) / 2, text, ink, 14, 'middle')
+    if enabled:
+        return (*chrome, label)
+    # Disabled: keep authored chrome, dim it, and use ink for the host label.
+    from ..scene import Group
+    return (Group(tuple(chrome), opacity=0.45), label)
 
 
 def _chrome_symbol(pack: SkinPack, name: str):
@@ -117,32 +161,44 @@ def _chrome_symbol(pack: SkinPack, name: str):
         raise SkinPackError(f'Skin pack missing families.chrome.{name}') from exc
 
 
-def _title_fill(pack: SkinPack) -> str:
-    if pack.manifest.id == 'aqua':
-        return '#d8d8d8'
-    return '#dce3ef'
+def _symbol_index(pack: SkinPack):
+    digest = hashlib.sha256(pack.defs_path.read_bytes()).hexdigest()
+    return cached_symbol_index(str(pack.defs_path.resolve()), digest)
 
 
-def _rounded_rect_commands(width: float, height: float, radius: float) -> tuple:
-    r = min(float(radius), width / 2, height / 2)
-    return (
-        ('M', r, 0),
-        ('L', width - r, 0),
-        ('Q', width, 0, width, r),
-        ('L', width, height - r),
-        ('Q', width, height, width - r, height),
-        ('L', r, height),
-        ('Q', 0, height, 0, height - r),
-        ('L', 0, r),
-        ('Q', 0, 0, r, 0),
-        ('Z',),
-    )
+def _intrinsic(symbol) -> tuple[float, float]:
+    width = symbol.intrinsic_width
+    height = symbol.intrinsic_height
+    if width is None or height is None or width < 1 or height < 1:
+        raise SkinPackError(
+            f'Symbol {symbol.name!r} fit tile requires positive intrinsic width/height'
+        )
+    return float(width), float(height)
 
 
-def _rounded_rect_fill(width: float, height: float, radius: int, fill: str, stroke: str) -> Path:
-    return Path(
-        _rounded_rect_commands(width, height, radius),
-        fill=fill,
-        stroke=stroke,
-        width=1,
-    )
+def _tile_symbol(index, symbol_id: str, width: float, height: float, *, role: str, intrinsic: tuple[float, float]):
+    tile_w, tile_h = intrinsic
+    items: list = []
+    y = 0.0
+    row = 0
+    while y < height - 1e-9:
+        x = 0.0
+        col = 0
+        h = min(tile_h, height - y)
+        while x < width - 1e-9:
+            w = min(tile_w, width - x)
+            items.extend(instantiate_symbol(
+                index, symbol_id, x=x, y=y, width=w, height=h, role=f'{role}-tile-{row}-{col}',
+            ))
+            x += tile_w
+            col += 1
+        y += tile_h
+        row += 1
+    return items
+
+
+def _title_baseline(pack: SkinPack) -> tuple[float, float]:
+    """Place host title text inside the content inset title band when present."""
+    inset = chrome_content_inset(pack)
+    # Mirror previous host padding defaults inside the authored inset.
+    return (18.0, 13.0 if inset['top'] >= 20 else max(inset['top'] * 0.3, 4.0))

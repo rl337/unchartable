@@ -251,6 +251,7 @@ class SkinPackConfig:
     button_radius: int = 6
     nine_slice_corner: int = 10
     nine_slice_edge: int = 16
+    title_fill: str | None = None
 
     def tokens(self) -> dict[str, str]:
         return {
@@ -261,3 +262,9 @@ class SkinPackConfig:
             'edge_idle': self.edge_idle,
             'edge_live': self.edge_live,
         }
+
+    def resolved_title_fill(self) -> str:
+        """Title-band fill baked into window artwork (not selected by pack id)."""
+        if self.title_fill is not None:
+            return self.title_fill
+        return '#dce3ef'

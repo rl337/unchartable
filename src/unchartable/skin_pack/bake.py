@@ -27,20 +27,22 @@ _KNOWN_FAMILIES = frozenset({'chrome', 'flowchart', 'glyph'})
 
 def skin_pack_config_from_widget_skin(skin: WidgetSkin, *, pack_id: str) -> SkinPackConfig:
     """Derive bake configuration from chart/widget token fields (not chrome methods)."""
+    aqua = isinstance(skin, AquaSkin)
     return SkinPackConfig(
         id=pack_id,
         surface=skin.surface,
         ink=skin.ink,
         accent=skin.accent,
-        selected='#5b8def' if not isinstance(skin, AquaSkin) else '#2279dc',
-        edge_idle='#8994aa' if not isinstance(skin, AquaSkin) else '#858585',
+        selected='#5b8def' if not aqua else '#2279dc',
+        edge_idle='#8994aa' if not aqua else '#858585',
         edge_live=skin.accent,
         title_height=skin.title_height,
         padding=skin.padding,
         window_radius=10,
         button_radius=6,
-        nine_slice_corner=10 if not isinstance(skin, AquaSkin) else 10,
+        nine_slice_corner=10,
         nine_slice_edge=16,
+        title_fill='#d8d8d8' if aqua else '#dce3ef',
     )
 
 
@@ -266,7 +268,7 @@ def _chrome_defs_svg(config: SkinPackConfig, nine: NineSliceSpec, *, include_lau
     ]
     window = f'''  <symbol id="{prefix}" viewBox="0 0 320 200" preserveAspectRatio="none">
     <rect x="0" y="0" width="320" height="200" rx="{config.window_radius}" fill="{surface}" stroke="{edge}" stroke-width="1"/>
-    <rect x="1" y="1" width="318" height="{title}" rx="{max(config.window_radius - 1, 0)}" fill="{_title_fill(config)}"/>
+    <rect x="1" y="1" width="318" height="{title}" rx="{max(config.window_radius - 1, 0)}" fill="{config.resolved_title_fill()}"/>
     <circle cx="298" cy="{title / 2:.1f}" r="5" fill="{edge}"/>
   </symbol>'''
     # Host draws button labels; keep chrome-button chrome-only.
@@ -352,12 +354,6 @@ def _wrap_defs(config: SkinPackConfig, parts: list[str]) -> str:
         '  </defs>\n'
         '</svg>\n'
     )
-
-
-def _title_fill(config: SkinPackConfig) -> str:
-    if config.id == 'aqua':
-        return '#d8d8d8'
-    return '#dce3ef'
 
 
 def _rect_symbol(symbol_id: str, width: int, height: int, fill: str, stroke: str | None, radius: int) -> str:

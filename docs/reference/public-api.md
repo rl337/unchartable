@@ -107,7 +107,10 @@ used — `validate_skin_pack` / `load_skin_pack` raise `SkinPackError`. Window a
 Button chrome come from `ChartConfig.get_skin_pack()` (packaged `neutral` /
 `aqua` by default). Packaged demos also include `flowchart-basic`,
 `bubble-trouble` (glyph + frontier stub), and `biscuitbox-desktop`
-(window/button/launcher). `WidgetSkin.window_chrome` / `button` are removed.
+(window/button/launcher). Python instantiate places authored SVG symbols
+(supported subset; see requirements); `RenderSession.metadata()['skin_pack']`
+carries manifest + resource hashes. A failing configured pack fails
+`FigureService` construction. `WidgetSkin.window_chrome` / `button` are removed.
 Browser hosts use `js/svg-skin-pack/loader.js`. Requirements:
 [svg-skin-pack](../requirements/svg-skin-pack.md).
 
@@ -294,7 +297,8 @@ custom providers or extension policies not represented by their configuration.
 Services are not thread-safe; use one per worker.
 
 `metadata()` reports package/backend versions, renderer options, provider identity,
-font SHA-256 digests and styling/layout configuration. External caches should
+font SHA-256 digests, styling/layout configuration, and the active skin pack
+manifest plus referenced-resource content hashes. External caches should
 combine this metadata with the complete input document, dimensions and snapshot.
 Custom renderer/provider extensions should expose stable serialisable configuration
 and invalidate after changes. No rendered-frame cache or animation model is added;

@@ -24,6 +24,7 @@ from .model import (
     PackSymbol,
     SkinPackError,
 )
+from .svg_artwork import assert_supported_symbol_tree, load_symbol_index
 
 _HEX = re.compile(r'#[0-9a-fA-F]{6}\Z')
 _SAFE_RELATIVE = re.compile(r'^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\Z')
@@ -34,8 +35,9 @@ def validate_skin_pack(root: str | Path) -> PackManifest:
 
     Unchartable owns this conformance check (SKIN-06). Failure is decisive:
     raise ``SkinPackError`` and do not use the pack. Checks schema, tokens,
-    families, fit modes, defs presence, symbol ids, nine-slice pieces, and
-    basic SVG safety (no script / external http hrefs).
+    families, fit modes, defs presence, symbol ids, nine-slice pieces,
+    supported SVG artwork subset for referenced symbols, tile intrinsic
+    sizing, and basic SVG safety (no script / external http hrefs).
 
     Parameters
     ----------
@@ -86,6 +88,7 @@ def validate_skin_pack(root: str | Path) -> PackManifest:
     symbol_ids = _symbol_ids(defs_path)
     _check_family_symbols(manifest, symbol_ids)
     _check_svg_safety(defs_path)
+    _check_supported_artwork(defs_path, manifest)
     return manifest
 
 
@@ -296,10 +299,19 @@ def _symbol_ids(defs_path: Path) -> set[str]:
 def _check_family_symbols(manifest: PackManifest, symbol_ids: set[str]) -> None:
     for family_name, family in manifest.families.items():
         for name, symbol in family.items():
+            if symbol.fit not in FIT_MODES:
+                raise SkinPackError(
+                    f'families.{family_name}.{name}.fit must be one of {sorted(FIT_MODES)}; got {symbol.fit!r}'
+                )
             if symbol.symbol not in symbol_ids:
                 raise SkinPackError(
                     f'families.{family_name}.{name} references missing symbol id {symbol.symbol!r}'
                 )
+            if symbol.fit == 'tile':
+                if symbol.intrinsic_width is None or symbol.intrinsic_height is None:
+                    raise SkinPackError(
+                        f'families.{family_name}.{name} fit tile requires intrinsic width/height'
+                    )
             if symbol.nine_slice is not None:
                 prefix = symbol.nine_slice.symbol_prefix
                 for piece in ('nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w', 'c'):
@@ -308,6 +320,22 @@ def _check_family_symbols(manifest: PackManifest, symbol_ids: set[str]) -> None:
                         raise SkinPackError(
                             f'nine_slice for families.{family_name}.{name} missing symbol {piece_id!r}'
                         )
+
+
+def _check_supported_artwork(defs_path: Path, manifest: PackManifest) -> None:
+    index = load_symbol_index(defs_path)
+    needed: set[str] = set()
+    for family in manifest.families.values():
+        for symbol in family.values():
+            needed.add(symbol.symbol)
+            if symbol.nine_slice is not None:
+                prefix = symbol.nine_slice.symbol_prefix
+                needed.update(f'{prefix}-{piece}' for piece in ('nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w', 'c'))
+    for symbol_id in sorted(needed):
+        node = index.get(symbol_id)
+        if node is None:
+            raise SkinPackError(f'Skin pack missing symbol id {symbol_id!r}')
+        assert_supported_symbol_tree(node, symbol_id=symbol_id, index=index)
 
 
 _EVENT_HANDLER_ATTR = re.compile(r'\bon\s*[a-z]+\s*=', re.IGNORECASE)

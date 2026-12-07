@@ -72,6 +72,34 @@ assets) and [public-api](./public-api.md).
   satisfies its chrome rules.
 - **SKIN-11:** Pack-relative paths MUST reject traversal, absolute paths, and
   references that escape the package root.
+- **SKIN-12:** Python instantiate MUST consume referenced SVG symbol artwork
+  (geometry, colours, and supported styling). It MUST NOT reconstruct generic
+  chrome primitives from tokens or select appearance by pack id. Unsupported
+  SVG in referenced symbols MUST fail validation or instantiate with
+  `SkinPackError` rather than silently ignoring artwork.
+- **SKIN-13:** `RenderSession.metadata()` MUST include the effective pack
+  manifest and content hashes of referenced resources. Identity MUST be
+  path-independent: identical bytes at different locations match; same
+  id/version with different resource bytes MUST differ.
+- **SKIN-14:** Every validated fit mode (`stretch`, `nine_slice`, `tile`,
+  `none`) MUST be realisable by Loader Python and Loader JS for declared
+  symbols, or rejected at validation. Hosts MUST honour manifest
+  `min_width` / `min_height` and window `content_inset` instead of contradicting
+  hardcoded chrome minima.
+- **SKIN-15:** A failing `ChartConfig.get_skin_pack()` MUST surface at
+  `FigureService` / `FigureComposer` construction with the original
+  `SkinPackError` cause. Optional DI defaults MUST NOT swallow a configured
+  pack failure into `None`.
+
+### Supported SVG subset (defs artwork)
+
+Allowed elements: `svg`, `defs`, `symbol`, `g`, `rect`, `circle`, `ellipse`,
+`path`, `line`, `polyline`, `polygon`, `use` (same-document `#id` only).
+Allowed paints: `none` or six-digit hex. Transforms: `translate` / `scale`
+only. Path data must record as M/L/C/Q/Z after `fontTools` parsing (arcs OK).
+Rejected (non-exhaustive): `text`, `image`, `foreignObject`, `script`,
+`style`, filters, masks, clip paths, gradients, patterns, animation elements,
+event-handler attributes, external `http(s)` hrefs.
 
 ## Acceptance anchors
 
@@ -83,6 +111,10 @@ assets) and [public-api](./public-api.md).
 3. Requirements and the `svg-skin-pack` skill stay aligned; gallery/public-API
    docs update when host consumption lands.
 4. `./run_checks.sh` covers validator and bake fixtures.
+5. Magenta-circle symbol mutation changes Python SVG and Pillow output
+   (directory + archive); pack-id-only changes with identical resources do not.
+6. Invalid configured packs fail `inject(FigureService)` with `SkinPackError`
+   cause for SVG and Pillow configs.
 
 ## Out of scope (remaining)
 
