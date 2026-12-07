@@ -7,15 +7,12 @@ from pathlib import Path
 from .load import load_skin_pack
 from .model import SkinPack, SkinPackError
 
-PACKAGED_IDS = frozenset({
-    'studio-digital',
-    'studio-analogue',
-    'neutral',
-    'aqua',
-    'flowchart-basic',
-    'bubble-trouble',
-    'biscuitbox-desktop',
-})
+def _packaged_ids():
+    base = resources.files('unchartable').joinpath('data', 'skins')
+    return frozenset(p.name for p in base.iterdir() if p.is_dir() and p.joinpath('manifest.json').is_file())
+
+
+PACKAGED_IDS = _packaged_ids()
 
 
 def packaged_skin_pack_root(pack_id: str) -> Path:

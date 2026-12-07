@@ -95,5 +95,9 @@ class GalleryTests(unittest.TestCase):
             for target in parser.targets:
                 if not target.startswith(('https:', '#')):
                     self.assertTrue((output / target.split('#')[0]).is_file(), target)
+            # Named recreated resource packs are public IDs, not consumer adapters.
+            public_text = text.lower()
+            for pack_id in ('neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio'):
+                public_text = public_text.replace(pack_id, '')
             for forbidden in ('submediant', 'neostudio', 'socials'):
-                self.assertNotIn(forbidden, text.lower())
+                self.assertNotIn(forbidden, public_text)

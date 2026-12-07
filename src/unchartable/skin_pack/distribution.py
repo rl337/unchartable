@@ -48,3 +48,42 @@ def export_skin_pack(pack, destination: str | Path) -> Path:
             target=dest/name;target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(pack.root/name,target)
     return dest
+
+
+def export_skin_library(destination: str | Path) -> Path:
+    """Export bundled skins and their matching runtime with automatic discovery.
+
+    The new directory contains js/ and skins/ including skins.json. Serve it
+    over HTTP and import SkinRegistry from js/loader.js; no URLs are required.
+    Existing output is refused to avoid overwriting host-owned resources.
+
+    >>> import tempfile
+    >>> with tempfile.TemporaryDirectory() as directory:
+    ...     root = export_skin_library(Path(directory) / 'library')
+    ...     print((root / 'skins' / 'skins.json').is_file())
+    True
+    """
+    destination = Path(destination)
+    if destination.exists():
+        raise SkinPackError('Library export destination already exists')
+    destination.mkdir(parents=True)
+    shutil.copytree(browser_loader_root(), destination / 'js')
+    shutil.copytree(Path(str(resources.files('unchartable').joinpath('data','skins'))), destination / 'skins')
+    return destination
+
+
+def skin_pack_palette(pack):
+    """Create coordinated native chart/widget styling from a loaded resource pack.
+
+    Explicit six-colour palettes retain all chart series colours. Packs without
+    a palette use their declared surface, ink, edges and accent tokens.
+    Appearance selection does not modify chart data or numeric domains.
+
+    >>> from .load import load_skin_pack
+    >>> skin_pack_palette(load_skin_pack('skittles')).chart_skin().colors[0]
+    '#ff243e'
+    """
+    from ..widget_skin import palette_skin
+    tokens = pack.manifest.tokens
+    palette = pack.manifest.palette or dict(canvas=tokens['surface'],text=tokens['ink'],grid=tokens['edge_idle'],series=[tokens[k] for k in ('accent','selected','edge_live','ink','edge_idle','surface')])
+    return palette_skin(palette)

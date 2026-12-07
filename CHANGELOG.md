@@ -72,3 +72,9 @@ Initial development release:
 - Composed figures, grids, windows and SVG/optional PNG output.
 - A unified `render()` API, executable Python documentation and example gallery.
 - Packaged fonts, explicit dependency-injection hooks and MIT licensing.
+
+### Bundled skin discovery
+
+- Add ordered Python/browser SkinRegistry sources, bundled ID resolution and explicit builtin: selection.
+- Bundle NeoStudio desktop/application appearances and all four Socials palettes with their full series colours.
+- Export a self-contained browser skin library and discover project-owned directory, file-URL and HTTP catalogues.

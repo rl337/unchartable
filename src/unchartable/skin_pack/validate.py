@@ -137,6 +137,14 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
     # Strip before profile checks so padded names cannot skip requirements.
     profile_name = profile.strip() if isinstance(profile, str) else None
     _check_profile_and_families(profile_name, families, states)
+    palette = raw.get('palette')
+    if palette is not None:
+        if not isinstance(palette, dict) or set(palette) != {'canvas','text','grid','series'}:
+            raise SkinPackError('palette requires canvas/text/grid/series')
+        if not isinstance(palette['series'], list) or len(palette['series']) != 6:
+            raise SkinPackError('palette requires six series colours')
+        if any(not isinstance(c, str) or not _HEX.fullmatch(c) for c in [palette['canvas'],palette['text'],palette['grid'],*palette['series']]):
+            raise SkinPackError('Invalid palette colour')
     return PackManifest(
         schema=schema,
         id=pack_id.strip(),
@@ -147,6 +155,7 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
         families=families,
         profile=profile_name,
         states=states,
+        palette=palette,
     )
 
 

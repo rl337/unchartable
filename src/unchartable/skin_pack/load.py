@@ -8,7 +8,7 @@ from .model import SkinPack, SkinPackError
 from .validate import validate_skin_pack
 
 
-def load_skin_pack(root: str | Path) -> SkinPack:
+def load_skin_pack(root: str | Path, *, search_urls=()) -> SkinPack:
     """Load a pack directory or ZIP/.skinpack after hard conformance validation.
 
     Hosts should obtain packs only through this loader (or the JS loader).
@@ -45,6 +45,21 @@ def load_skin_pack(root: str | Path) -> SkinPack:
     ...     load_skin_pack(out).manifest.families['chrome']['button'].fit
     'stretch'
     """
+    from urllib.parse import urlsplit, unquote
+    source = str(root)
+    if source.startswith(('http://', 'https://')):
+        from .registry import SkinRegistry
+        return SkinRegistry()._download(source)
+    if source.startswith('file://'):
+        parsed = urlsplit(source)
+        if parsed.netloc not in ('', 'localhost') or parsed.query or parsed.fragment:
+            raise SkinPackError('file URLs must identify local paths')
+        root = unquote(parsed.path)
+    elif isinstance(root, str) and not Path(root).exists():
+        from .builtin import PACKAGED_IDS
+        if search_urls or root in PACKAGED_IDS or root.startswith('builtin:'):
+            from .registry import SkinRegistry
+            return SkinRegistry(search_urls).load(root)
     path = Path(root)
     if path.is_file():
         path = unpack_skin_pack_archive(path)

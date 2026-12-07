@@ -94,6 +94,10 @@ function assertManifest(raw) {
   if (!raw || typeof raw !== 'object') {
     throw new SkinPackError('Skin pack manifest must be a JSON object');
   }
+  if(raw.palette != null) {
+    const p=raw.palette;
+    if(!p || typeof p!=='object' || Object.keys(p).sort().join(',')!=='canvas,grid,series,text' || !Array.isArray(p.series) || p.series.length!==6 || ![p.canvas,p.text,p.grid,...p.series].every(c=>typeof c==='string' && HEX.test(c))) throw new SkinPackError('Invalid chart palette');
+  }
   if (raw.schema !== SCHEMA) {
     throw new SkinPackError(`Skin pack schema must be "${SCHEMA}"`);
   }
@@ -209,14 +213,14 @@ function assertProfileAndFamilies(profile, families, states) {
   }
 }
 
-async function readDirectoryPack(baseUrl) {
+async function readDirectoryPack(baseUrl, fetcher=globalThis.fetch) {
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const manifestRes = await fetch(`${base}manifest.json`);
+  const manifestRes = await fetcher(`${base}manifest.json`);
   if (!manifestRes.ok) {
     throw new SkinPackError(`Failed to fetch manifest.json (${manifestRes.status})`);
   }
   const manifest = assertManifest(await manifestRes.json());
-  const defsRes = await fetch(`${base}${manifest.defs_href}`);
+  const defsRes = await fetcher(`${base}${manifest.defs_href}`);
   if (!defsRes.ok) {
     throw new SkinPackError(`Failed to fetch ${manifest.defs_href} (${defsRes.status})`);
   }
@@ -232,7 +236,8 @@ async function readDirectoryPack(baseUrl) {
  */
 export async function loadPack(source, options = {}) {
   if (typeof source === 'string') {
-    return readDirectoryPack(source);
+    if(/^(?:builtin:)?[A-Za-z][A-Za-z0-9_-]*$/.test(source)) return new SkinRegistry(options).load(source);
+    return readDirectoryPack(source, options.fetch);
   }
   if (typeof Blob !== 'undefined' && source instanceof Blob) {
     if (!options.unzip) {
@@ -533,3 +538,6 @@ export const svgSkinPack = {
   createInstance,
   planNineSlice,
 };
+
+import { SkinRegistry } from './registry.js';
+export { SkinRegistry };

@@ -38,3 +38,11 @@ Desktop, taskbar, dock, launcher; window/dialog/panel/group; close/minimize/maxi
 `tests/test_skin_widget_contract.py`, `tests/test_skin_pack_fidelity.py`, browser `loader.test.js`, `examples/desktop_skin_gallery.py` and downstream qualification tests. Geometry/state assertions are separate from raster tolerances and production media approval.
 
 Procedure: [skin workflow](../../.cursor/skills/svg-skin-pack/SKILL.md).
+
+## Discovery and independent ownership
+
+- **HOST-09:** Python and browser stubs MUST discover bundled skins automatically and accept ordered host-configured search sources. Python MUST accept local paths, file URLs and HTTP(S); browser hosts MUST use HTTP(S) or explicitly granted local file/directory access.
+- **HOST-10:** HTTP discovery MUST use `svg-skin-catalog/v1` with `skins` entries containing stable `id` and relative `href`. Duplicate IDs within a source, escaping paths and mismatched manifest IDs MUST fail. Additional sources take precedence in order, then bundled resources; `builtin:ID` MUST explicitly bypass external sources.
+- **HOST-11:** Bundled resources MUST include the NeoStudio desktop/application appearances and all four Socials palettes. Palette resources MUST retain canvas/text/grid and all six series colours. Exported browser libraries MUST preserve runtime/catalogue relative layout.
+
+See [discovery usage and source precedence](../guides/skin-discovery.md).

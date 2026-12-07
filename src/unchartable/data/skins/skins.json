@@ -1,0 +1,80 @@
+{
+  "schema": "svg-skin-catalog/v1",
+  "skins": [
+    {
+      "id": "aqua",
+      "href": "aqua/",
+      "profile": "chrome-basic"
+    },
+    {
+      "id": "benthic",
+      "href": "benthic/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "biscuitbox-desktop",
+      "href": "biscuitbox-desktop/",
+      "profile": "biscuitbox-desktop-v1"
+    },
+    {
+      "id": "bubble-trouble",
+      "href": "bubble-trouble/",
+      "profile": "june-bubble-trouble"
+    },
+    {
+      "id": "dusk",
+      "href": "dusk/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "flowchart-basic",
+      "href": "flowchart-basic/",
+      "profile": "chrome-basic"
+    },
+    {
+      "id": "neostudio-linux",
+      "href": "neostudio-linux/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "neostudio-lm-studio",
+      "href": "neostudio-lm-studio/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "neostudio-macos",
+      "href": "neostudio-macos/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "neostudio-vscode",
+      "href": "neostudio-vscode/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "neutral",
+      "href": "neutral/",
+      "profile": "chrome-basic"
+    },
+    {
+      "id": "skittles",
+      "href": "skittles/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "studio-analogue",
+      "href": "studio-analogue/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "studio-digital",
+      "href": "studio-digital/",
+      "profile": "desktop-instruments-v1"
+    },
+    {
+      "id": "watercolor",
+      "href": "watercolor/",
+      "profile": "desktop-instruments-v1"
+    }
+  ]
+}

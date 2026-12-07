@@ -127,3 +127,8 @@ from .skin_widgets import ChoiceValue, SkinControl, SkinPanel
 
 from .skin_pack.distribution import browser_loader_root, export_skin_pack
 __all__ += ['bake_desktop_skin_pack','SkinSymbol','NumericValue','NumericWidget','ChoiceValue','SkinControl','SkinPanel','browser_loader_root','export_skin_pack']
+
+from .skin_pack.registry import SkinRegistry, SkinSource
+from .skin_pack.distribution import export_skin_library, skin_pack_palette
+
+__all__ += ['SkinRegistry', 'SkinSource', 'export_skin_library', 'skin_pack_palette']

@@ -49,3 +49,8 @@ __all__ = [
 from .full_bake import bake_desktop_skin_pack
 
 from .distribution import browser_loader_root, export_skin_pack
+
+from .registry import SkinRegistry, SkinSource
+from .distribution import export_skin_library, skin_pack_palette
+
+__all__ += ['SkinRegistry', 'SkinSource', 'export_skin_library', 'skin_pack_palette']

@@ -17,7 +17,7 @@ test('reject missing symbols, external fetch, ignored attributes and recursive u
  }
 });
 test('every production pack validates and creates every appearance',()=>{
- for(const id of ['studio-digital','studio-analogue']) {
+ for(const id of ['studio-digital','studio-analogue','benthic','skittles','watercolor','dusk','neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio']) {
   const p=pack(id);validateArtwork(p.manifest,p.defsText);
   const root=svg();for(const [family,entries] of Object.entries(p.manifest.families)) for(const name of Object.keys(entries)) {
    const inst=createInstance(root,p,family,name,{width:320,height:200});inst.resize(420,240);inst.dispose();
@@ -67,4 +67,23 @@ test('observations never propose edits and invalid numeric updates preserve mode
  const e=new window.Event('keydown');Object.defineProperty(e,'key',{value:'ArrowUp'});a.element.dispatchEvent(e);assert.equal(events.length,0);
  for(const change of [{peak:NaN},{sweep:0},{orientation:'diagonal'},{segments:0},{thresholds:[[5,'active']]}])assert.throws(()=>a.update({...model,...change}));
  assert.deepEqual(a.model,model);a.update({...model,value:-6});assert.equal(events.length,0);a.dispose();assert.equal(root.childNodes.length,0);
+});
+test('registry discovers bundled and independently hosted skins with explicit precedence',async()=>{
+ const {SkinRegistry}=await import('./loader.js');
+ const files=new Map();
+ const put=(url,data)=>files.set(url,typeof data==='string'?data:JSON.stringify(data));
+ const original=pack(),privatePack=pack();privatePack.manifest.tokens.accent='#123456';
+ for(const [base,p] of [['https://native.invalid/',original],['https://project.invalid/',privatePack]]) {
+  put(base+'skins.json',{schema:'svg-skin-catalog/v1',skins:[{id:p.manifest.id,href:'skin/'}]});
+  put(base+'skin/manifest.json',p.manifest);put(base+'skin/skin-defs.svg',p.defsText);
+ }
+ const fetcher=async url=>({ok:files.has(String(url)),json:async()=>JSON.parse(files.get(String(url))),text:async()=>files.get(String(url))});
+ const registry=new SkinRegistry({searchUrls:['https://project.invalid/'],bundledUrl:'https://native.invalid/',fetch:fetcher});
+ assert.equal((await registry.discover()).length,1);
+ assert.equal((await loadPack('studio-digital',{searchUrls:['https://project.invalid/'],bundledUrl:'https://native.invalid/',fetch:fetcher})).manifest.tokens.accent,'#123456');
+ assert.equal((await registry.load('studio-digital')).manifest.tokens.accent,'#123456');
+ assert.notEqual((await registry.load('builtin:studio-digital')).manifest.tokens.accent,'#123456');
+ put('https://project.invalid/skins.json',{schema:'svg-skin-catalog/v1',skins:[{id:'bad',href:'../escape/'}]});
+ await assert.rejects(registry.discover());
+ await assert.rejects(new SkinRegistry({searchUrls:['file:///private/skins/'],bundledUrl:null}).discover());
 });

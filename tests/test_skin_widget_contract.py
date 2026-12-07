@@ -12,7 +12,7 @@ from unchartable.skin_pack.instantiate import instantiate_chrome_button
 
 class WidgetContractTests(unittest.TestCase):
     def test_all_parts_render_in_both_backends(self):
-        for id in ('studio-digital','studio-analogue'):
+        for id in ('studio-digital','studio-analogue','benthic','skittles','watercolor','dusk','neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio'):
             pack=load_packaged_skin_pack(id)
             for base in (ChartConfig,PillowChartConfig):
                 class Config(base):

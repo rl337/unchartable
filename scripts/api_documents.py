@@ -7,6 +7,7 @@ import re
 import unchartable
 
 API_GROUPS = {
+    'Skin discovery': ('SkinRegistry','SkinSource','export_skin_library','skin_pack_palette'),
     'External desktop and instruments': ('bake_desktop_skin_pack','SkinSymbol','NumericValue','NumericWidget','ChoiceValue','SkinControl','SkinPanel','browser_loader_root','export_skin_pack'),
     'Compact observations': ('CompactWaveform','CompactSpectrum','CompactMeter'),
     'Measured graph metadata': ('GraphPlan','SymbolMetadata'),
