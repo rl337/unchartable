@@ -8,6 +8,8 @@ from .load import load_skin_pack
 from .model import SkinPack, SkinPackError
 
 PACKAGED_IDS = frozenset({
+    'studio-digital',
+    'studio-analogue',
     'neutral',
     'aqua',
     'flowchart-basic',

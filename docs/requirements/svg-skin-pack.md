@@ -139,3 +139,13 @@ gradients, patterns, animation elements, event-handler attributes, external
 
 Procedure: [svg-skin-pack skill](../../.cursor/skills/svg-skin-pack/SKILL.md),
 [write-requirements](../../.cursor/skills/write-requirements/SKILL.md).
+
+## Complete desktop/instrument extension
+
+The additive `desktop-instruments-v1` profile requires the full catalogue and
+state tables in `skin_pack/catalogue.py`; see [host contract](skin-host-contract.md).
+State-specific artwork uses `state_symbols: {state: symbol_id}`. Unsupported
+attributes fail; `vector-effect="non-scaling-stroke"` is supported. `none` uses
+intrinsic dimensions; tiles retain their intrinsic size and clip partial edges.
+The browser and Python runtimes share these rules. Legacy partial profiles
+remain available but are not complete desktop/instrument packs.

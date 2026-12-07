@@ -40,3 +40,15 @@ Normative constraints: [svg-skin-pack.md](../../../docs/requirements/svg-skin-pa
 - Expanding `biscuitbox-desktop-v1` required symbols without a deliberate profile revision.
 - Optional `skin_pack: SkinPack = None` on injected figure services (swallows provider errors).
 - Silently ignoring unsupported SVG while redrawing generic chrome.
+
+## Complete desktop/instrument releases
+
+Follow [skin-host-contract.md](../../../docs/requirements/skin-host-contract.md), HOST-01–08.
+Use desktop-instruments-v1 for production complete packs; preserve explicit legacy
+partial profiles. Bake and render both complete packs, export ZIPs and installed
+browser modules, and run Python plus DOM behavior tests. Copy runtime JS into
+package data and assert byte equality. Test exact values/missingness, controlled
+proposals, state restoration, per-instance IDs, disposal and changed resource bytes.
+Qualify all four consumers at one immutable SHA before an exact PyPI pin. Record
+remaining widget migration acceptance explicitly; catalogue coverage does not
+authorize deleting consumer painters.

@@ -39,3 +39,5 @@ CAPABILITIES += (
 )
 
 CAPABILITIES += (("Paired dotted boundaries and regional deployment",("TypedDiagram","DiagramRegion","DiagramGroup"),("dotted-regions-horizontal","dotted-regions-vertical",*("regional-deployment-"+skin for skin in ("neutral","aqua","benthic","skittles","watercolor","dusk")))),)
+
+CAPABILITIES += (('External desktop and instruments', ('SkinSymbol','SkinPanel','SkinControl','NumericWidget'), ('external-studio-digital','external-studio-analogue')), )

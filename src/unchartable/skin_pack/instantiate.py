@@ -107,6 +107,8 @@ def instantiate_chrome_window(pack: SkinPack, title: str, width: float, height: 
         items.extend(_tile_symbol(index, symbol.symbol, width, height, role='chrome-window',
                                   intrinsic=_intrinsic(symbol)))
     elif symbol.fit in {'stretch', 'none'}:
+        if symbol.fit == 'none':
+            width, height = symbol.intrinsic_width or width, symbol.intrinsic_height or height
         items.extend(instantiate_symbol(
             index, symbol.symbol, x=0, y=0, width=width, height=height, role='chrome-window',
         ))
@@ -129,6 +131,8 @@ def instantiate_chrome_button(
         chrome = _tile_symbol(index, symbol.symbol, width, height, role='chrome-button',
                               intrinsic=_intrinsic(symbol))
     elif symbol.fit in {'stretch', 'none'}:
+        if symbol.fit == 'none':
+            width, height = symbol.intrinsic_width or width, symbol.intrinsic_height or height
         chrome = list(instantiate_symbol(
             index, symbol.symbol, x=0, y=0, width=width, height=height, role='chrome-button',
         ))
@@ -181,6 +185,8 @@ def _intrinsic(symbol) -> tuple[float, float]:
 
 def _tile_symbol(index, symbol_id: str, width: float, height: float, *, role: str, intrinsic: tuple[float, float]):
     tile_w, tile_h = intrinsic
+    if (width/tile_w + 1) * (height/tile_h + 1) > 10000:
+        raise SkinPackError("Too many tiles")
     items: list = []
     y = 0.0
     row = 0
@@ -191,13 +197,13 @@ def _tile_symbol(index, symbol_id: str, width: float, height: float, *, role: st
         while x < width - 1e-9:
             w = min(tile_w, width - x)
             items.extend(instantiate_symbol(
-                index, symbol_id, x=x, y=y, width=w, height=h, role=f'{role}-tile-{row}-{col}',
+                index, symbol_id, x=x, y=y, width=tile_w, height=tile_h, role=f'{role}-tile-{row}-{col}',
             ))
             x += tile_w
             col += 1
         y += tile_h
         row += 1
-    return items
+    return [Group(tuple(items), clip=(0, 0, width, height))]
 
 
 def _title_baseline(pack: SkinPack) -> tuple[float, float]:

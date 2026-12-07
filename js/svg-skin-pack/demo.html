@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>External skin controls</title>
+<style>body{font:16px system-ui;margin:32px;background:#eff3f5;color:#223}svg{border:1px solid #789;display:block;margin-top:24px;max-width:100%}button,select{font:inherit;padding:8px}p{max-width:70ch}</style>
+<h1>One value, two observers</h1><p>The host accepts proposed temperature changes and sends the authoritative value to both controls. Use the arrow keys on the dial, drag across it, or update the external model with the button. The meter is read-only.</p>
+<label>Appearance <select id="skin"><option>studio-digital</option><option>studio-analogue</option></select></label> <button id="external">External update: 37.5 °C</button>
+<svg id="stage" width="600" height="240" viewBox="0 0 600 240" aria-label="Controlled temperature and observing meter"></svg><p id="status" aria-live="polite"></p>
+<script type="module">
+import {loadPack} from './loader.js';import {createWidget} from './widgets.js';
+const stage=document.querySelector('#stage'),status=document.querySelector('#status');let controls=[],generation=0,value=21.5;
+const model=id=>({id,kind:'numeric',presentation:id==='edit'?'knob':'meter',minimum:-20,maximum:100,step:.5,value,formatted:value.toFixed(1),units:'°C',label:id==='edit'?'Temperature':'Observer',mode:id==='edit'?'interactive':'readonly'});
+function update(next){value=next;controls.forEach((control,i)=>control.update(model(i?'observe':'edit')));status.textContent=`Authoritative temperature: ${value} °C`;}
+async function mount(){const token=++generation;const pack=await loadPack(`../../src/unchartable/data/skins/${document.querySelector('#skin').value}/`);if(token!==generation)return;controls.forEach(c=>c.dispose());stage.style.background=pack.manifest.tokens.surface;controls=['edit','observe'].map((id,i)=>{const c=createWidget(stage,pack,model(id),{width:240,height:200,onEvent:e=>{if(e.type==='change')update(e.value);else status.textContent=`Proposed ${e.value} °C`;}});c.element.setAttribute('transform',`translate(${20+i*300} 20)`);return c;});update(value);}
+document.querySelector('#skin').addEventListener('change',()=>mount().catch(e=>status.textContent=e.message));document.querySelector('#external').addEventListener('click',()=>update(37.5));mount().catch(e=>status.textContent=e.message);
+</script></html>

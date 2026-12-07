@@ -24,7 +24,7 @@ from .model import (
     PackSymbol,
     SkinPackError,
 )
-from .svg_artwork import assert_supported_symbol_tree, load_symbol_index
+from .svg_artwork import assert_supported_symbol_tree, load_symbol_index, instantiate_symbol
 
 _HEX = re.compile(r'#[0-9a-fA-F]{6}\Z')
 _SAFE_RELATIVE = re.compile(r'^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\Z')
@@ -83,6 +83,8 @@ def validate_skin_pack(root: str | Path) -> PackManifest:
     manifest = _parse_manifest(raw)
     _check_path(manifest.defs_href, 'defs_href')
     defs_path = path / manifest.defs_href
+    if not defs_path.resolve().is_relative_to(path.resolve()):
+        raise SkinPackError('defs_href escapes pack root')
     if not defs_path.is_file():
         raise SkinPackError(f'Skin pack missing defs file: {manifest.defs_href}')
     symbol_ids = _symbol_ids(defs_path)
@@ -167,7 +169,7 @@ def _parse_states(raw: Any) -> dict[str, dict[str, dict[str, str]]] | None:
                 raise SkinPackError(f'Skin pack states.{group_name}.{state_name} must be a nonempty object')
             cleaned: dict[str, str] = {}
             for paint_key, paint_value in paints.items():
-                if not isinstance(paint_key, str) or not paint_key.strip():
+                if paint_key not in ('fill', 'stroke'):
                     raise SkinPackError(
                         f'Skin pack states.{group_name}.{state_name} paint keys must be nonempty strings'
                     )
@@ -194,6 +196,9 @@ def _check_profile_and_families(
     families: dict[str, dict[str, PackSymbol]],
     states: dict[str, dict[str, dict[str, str]]] | None,
 ) -> None:
+    if profile == 'desktop-instruments-v1':
+        from .catalogue import require_complete
+        require_complete(families, states)
     if 'flowchart' in families:
         _require_symbols('flowchart', families.get('flowchart'), FLOWCHART_SYMBOLS, 'flowchart family')
     if 'glyph' in families:
@@ -261,8 +266,11 @@ def _parse_symbol(family: str, name: str, entry: Any) -> PackSymbol:
         iw, ih = intrinsic.get('width'), intrinsic.get('height')
         if type(iw) is not int or type(ih) is not int or isinstance(iw, bool) or isinstance(ih, bool) or iw < 1 or ih < 1:
             raise SkinPackError(f'{label}.intrinsic width/height must be positive integers')
+    variants = entry.get('state_symbols')
+    if variants is not None and (not isinstance(variants, dict) or not variants or any(not isinstance(k,str) or not isinstance(v,str) or not v for k,v in variants.items())):
+        raise SkinPackError(f'{label}.state_symbols must map state names to symbol IDs')
     return PackSymbol(
-        name=name,
+        state_symbols=variants,        name=name,
         symbol=symbol.strip(),
         fit=fit,
         nine_slice=nine,
@@ -290,6 +298,8 @@ def _symbol_ids(defs_path: Path) -> set[str]:
     for node in root.iter():
         tag = node.tag.rsplit('}', 1)[-1]
         if tag == 'symbol' and node.get('id'):
+            if node.get('id') in ids:
+                raise SkinPackError('Duplicate SVG symbol id')
             ids.add(node.get('id'))
     if not ids:
         raise SkinPackError('Skin pack defs SVG must define at least one symbol id')
@@ -303,6 +313,8 @@ def _check_family_symbols(manifest: PackManifest, symbol_ids: set[str]) -> None:
                 raise SkinPackError(
                     f'families.{family_name}.{name}.fit must be one of {sorted(FIT_MODES)}; got {symbol.fit!r}'
                 )
+            if symbol.state_symbols and set(symbol.state_symbols.values()) - symbol_ids:
+                raise SkinPackError('Missing state artwork symbol')
             if symbol.symbol not in symbol_ids:
                 raise SkinPackError(
                     f'families.{family_name}.{name} references missing symbol id {symbol.symbol!r}'
@@ -331,10 +343,13 @@ def _check_family_symbols(manifest: PackManifest, symbol_ids: set[str]) -> None:
 
 def _check_supported_artwork(defs_path: Path, manifest: PackManifest) -> None:
     index = load_symbol_index(defs_path)
+    root = ET.fromstring(defs_path.read_text())
+    assert_supported_symbol_tree(root, symbol_id='<document>', index=index)
     needed: set[str] = set()
     for family in manifest.families.values():
         for symbol in family.values():
             needed.add(symbol.symbol)
+            needed.update((symbol.state_symbols or {}).values())
             if symbol.nine_slice is not None:
                 prefix = symbol.nine_slice.symbol_prefix
                 needed.update(f'{prefix}-{piece}' for piece in ('nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w', 'c'))
@@ -343,6 +358,7 @@ def _check_supported_artwork(defs_path: Path, manifest: PackManifest) -> None:
         if node is None:
             raise SkinPackError(f'Skin pack missing symbol id {symbol_id!r}')
         assert_supported_symbol_tree(node, symbol_id=symbol_id, index=index)
+        instantiate_symbol(index, symbol_id, x=0, y=0, width=100, height=100)
 
 
 _EVENT_HANDLER_ATTR = re.compile(r'\bon\s*[a-z]+\s*=', re.IGNORECASE)

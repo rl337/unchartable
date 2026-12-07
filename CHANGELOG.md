@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — complete skin contract candidate
+
+- Reject ignored SVG attributes; preserve symbol transforms/opacity and inherited paint.
+- Validate browser artwork, isolate resource IDs and state, and dispose owned definitions.
+- Add complete digital/analogue external packs and controlled widget snapshots/adapters.
+- Package browser runtime with the wheel and export standalone packs.
+- Track four-consumer release acceptance and remaining equipment migration explicitly.
+
+
 ## Unreleased — planned 0.4.0
 
 - Remove the Socials, Submediant and NeoStudio compatibility modules, root

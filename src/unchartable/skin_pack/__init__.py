@@ -23,6 +23,7 @@ from .model import (
 from .validate import validate_skin_pack
 
 __all__ = [
+    'bake_desktop_skin_pack',
     'SCHEMA',
     'PROFILE_CHROME_BASIC',
     'SkinPackError',
@@ -44,3 +45,7 @@ __all__ = [
     'instantiate_chrome_window',
     'instantiate_chrome_button',
 ]
+
+from .full_bake import bake_desktop_skin_pack
+
+from .distribution import browser_loader_root, export_skin_pack

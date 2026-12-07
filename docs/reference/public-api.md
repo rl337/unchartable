@@ -325,3 +325,10 @@ model and layout limits in a session as in `render()`, including code figures
 whose generated geometry exceeds the raw-scene node budget. Components remain
 responsible for their own validation; sessions do not silently reduce source
 limits or discard glyphs.
+
+## External desktop and instrument packs
+
+`SkinSymbol`, `NumericValue`, `NumericWidget`, `ChoiceValue`, `SkinControl`,
+`SkinPanel`, `bake_desktop_skin_pack`, `export_skin_pack` and `browser_loader_root`
+provide pack-authored components and distributable assets. See the
+[complete example and migration limits](../guides/external-desktop-skins.md).

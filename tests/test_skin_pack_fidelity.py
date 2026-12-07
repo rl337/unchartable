@@ -366,12 +366,13 @@ console.log(JSON.stringify(plan(320, 200, 12, 20)));
             pack = load_skin_pack(root)
             tiled = instantiate_chrome_button(pack, 'Go', 100, 32)
             # 40x16 tiles over 100x32 → at least 3×2 placements (+ host label).
-            self.assertGreaterEqual(len(tiled), 7)
+            self.assertGreaterEqual(len(tiled[0].children), 6)
+            self.assertEqual(tiled[0].clip, (0, 0, 100, 32))
             stretch_manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
             stretch_manifest['families']['chrome']['button']['fit'] = 'stretch'
             (root / 'manifest.json').write_text(json.dumps(stretch_manifest), encoding='utf-8')
             stretched = instantiate_chrome_button(load_skin_pack(root), 'Go', 100, 32)
-            self.assertGreater(len(tiled), len(stretched))
+            self.assertNotEqual(tiled, stretched)
 
 
 class SkinPackBugbotRegressionTests(unittest.TestCase):

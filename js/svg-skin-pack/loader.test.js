@@ -1,0 +1,70 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {DOMParser,parseHTML} from 'linkedom';
+import {loadPack,createInstance,validateArtwork} from './loader.js';
+import {createWidget} from './widgets.js';
+const {document,window}=parseHTML('<html><body></body></html>');
+globalThis.document=document;globalThis.DOMParser=DOMParser;globalThis.CSS={escape:s=>s};
+function pack(id='studio-digital') {
+ const root=new URL(`../../src/unchartable/data/skins/${id}/`,import.meta.url);
+ return {manifest:JSON.parse(fs.readFileSync(new URL('manifest.json',root))),defsText:fs.readFileSync(new URL('skin-defs.svg',root),'utf8')};
+}
+const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
+test('reject missing symbols, external fetch, ignored attributes and recursive use',async()=>{
+ for(const defs of ['<svg><defs/></svg>','<svg><defs><image href="https://example.invalid/x"/></defs></svg>',pack().defsText.replace('fill="#10242d"','fill="#10242d" fill-opacity="0"')]) {
+  await assert.rejects(loadPack(new Blob(),{unzip:async()=>({'manifest.json':JSON.stringify(pack().manifest),'skin-defs.svg':defs})}));
+ }
+});
+test('every production pack validates and creates every appearance',()=>{
+ for(const id of ['studio-digital','studio-analogue']) {
+  const p=pack(id);validateArtwork(p.manifest,p.defsText);
+  const root=svg();for(const [family,entries] of Object.entries(p.manifest.families)) for(const name of Object.keys(entries)) {
+   const inst=createInstance(root,p,family,name,{width:320,height:200});inst.resize(420,240);inst.dispose();
+  }
+  assert.equal(root.childNodes.length,0);
+ }
+});
+test('different packs and same-id revised bytes have independent definitions/states',()=>{
+ const root=svg(),a=createInstance(root,pack(),'chrome','button',{width:120,height:32});
+ const changed=pack();changed.defsText=changed.defsText.replaceAll('#20bfa9','#ff00ff');
+ const b=createInstance(root,changed,'chrome','button',{width:120,height:32});
+ assert.notEqual(a.element.querySelector('use').getAttribute('href'),b.element.querySelector('use').getAttribute('href'));
+ const before=root.innerHTML;a.setState('pressed');assert.notEqual(root.innerHTML,before);
+ assert.ok(root.innerHTML.includes('#ff00ff'));
+ a.setState('normal');assert.equal(root.innerHTML,before);
+ assert.throws(()=>a.setState('nonexistent'));a.dispose();b.dispose();assert.equal(root.childNodes.length,0);
+});
+test('controlled input -> host model -> two observers; updates emit nothing',()=>{
+ const root=svg();let events=[];
+ const initial={id:'temperature',kind:'numeric',presentation:'knob',minimum:-20,maximum:100,step:.5,value:21.5,formatted:'21.50',units:'°C',mode:'interactive'};
+ const a=createWidget(root,pack(),initial,{onEvent:e=>events.push(e)});
+ const b=createWidget(root,pack(),{...initial,id:'observer',presentation:'meter',mode:'readonly'});
+ const e=new window.Event('keydown',{cancelable:true});Object.defineProperty(e,'key',{value:'ArrowUp'});a.element.dispatchEvent(e);
+ assert.deepEqual(events.map(e=>e.type),['input','change']);assert.equal(events[1].value,22);
+ assert.equal(a.model.value,21.5);
+ a.update({...initial,value:22,formatted:'22.00'});b.update({...initial,id:'observer',presentation:'meter',mode:'readonly',value:22});
+ assert.equal(events.length,2);assert.equal(b.model.value,22);
+ b.element.dispatchEvent(e);assert.equal(events.length,2);a.dispose();b.dispose();assert.equal(root.childNodes.length,0);
+});
+test('invalid geometry and missing variants leave no DOM resources',()=>{
+ for(const attributes of ['d="M0 0 L1"','d="M0 0 L1e999 2"','d="M0 0 A2 2 0 4 0 1 1"','transform="scale(1e999)"']) {
+   const p=pack();p.defsText=p.defsText.replace('</defs>',`<symbol id="bad" viewBox="0 0 10 10"><path ${attributes}/></symbol></defs>`);
+   assert.throws(()=>validateArtwork(p.manifest,p.defsText));
+ }
+ const root=svg();assert.throws(()=>createInstance(root,pack(),'chrome','absent'));assert.equal(root.childNodes.length,0);
+});
+test('normal and checked artwork survive resizing independently',()=>{
+ const root=svg(),a=createInstance(root,pack(),'chrome','checkbox',{width:32,height:32});
+ assert.ok(a.element.querySelector('use').getAttribute('href').endsWith('checkbox-normal'));
+ a.setState('checked');a.resize(40,40);assert.ok(a.element.querySelector('use').getAttribute('href').endsWith('chrome-checkbox'));
+ a.setState('normal');a.resize(32,32);assert.ok(a.element.querySelector('use').getAttribute('href').endsWith('checkbox-normal'));a.dispose();assert.equal(root.childNodes.length,0);
+});
+test('observations never propose edits and invalid numeric updates preserve model',()=>{
+ const root=svg(),events=[];
+ const model={id:'level',kind:'numeric',presentation:'meter',minimum:-60,maximum:0,step:1,value:-12,mode:'interactive'};
+ const a=createWidget(root,pack(),model,{onEvent:e=>events.push(e)});
+ const e=new window.Event('keydown');Object.defineProperty(e,'key',{value:'ArrowUp'});a.element.dispatchEvent(e);assert.equal(events.length,0);
+ for(const change of [{peak:NaN},{sweep:0},{orientation:'diagonal'},{segments:0},{thresholds:[[5,'active']]}])assert.throws(()=>a.update({...model,...change}));
+ assert.deepEqual(a.model,model);a.update({...model,value:-6});assert.equal(events.length,0);a.dispose();assert.equal(root.childNodes.length,0);
+});

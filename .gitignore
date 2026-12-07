@@ -117,3 +117,5 @@ Thumbs.db
 # Cursor / agent local (keep project rules/skills tracked)
 # ---------------------------------------------------------------------------
 .cursor/mcp.json.local
+
+node_modules/
