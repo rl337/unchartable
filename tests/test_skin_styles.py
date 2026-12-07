@@ -35,7 +35,57 @@ class SkinStylesTests(unittest.TestCase):
         for name in ('skittles','benthic','watercolor','dusk','bubble-trouble'):
             raw=load_skin_pack(name).manifest.as_dict()
             raw['styles']={'syntax':{'emphasis_background':'#faefdd'},'palette':{'continuous':[[0,'#000000'],[.4,'#112244'],[1,'#ffffff']]}}
-            js="import {resolveStyles,continuousColour} from "+json.dumps(path.as_uri())+";let raw=JSON.parse(process.argv[1]);let s=resolveStyles(raw);console.log(JSON.stringify({styles:s,colours:[null,0,.1,.4,.7,1].map(v=>continuousColour(s,v,0,1))}));"
-            result=json.loads(subprocess.check_output([node,'--input-type=module','-e',js,json.dumps(raw)],text=True))
+            js="import {resolveStyles,continuousColour} from "+json.dumps(path.as_uri())+";let input='';for await(const chunk of process.stdin)input+=chunk;let raw=JSON.parse(input);let s=resolveStyles(raw);console.log(JSON.stringify({styles:s,colours:[null,0,.1,.4,.7,1].map(v=>continuousColour(s,v,0,1))}));"
+            result=json.loads(subprocess.check_output([node,'--input-type=module','-e',js],input=json.dumps(raw),text=True))
             py=resolve_skin_styles(raw)
             self.assertEqual(result,{'styles':py,'colours':[continuous_colour(py,v,0,1) for v in (None,0,.1,.4,.7,1)]})
+
+    def test_edge_width_changes_rendered_strokes_without_changing_routes(self):
+        from unchartable import DiagramNode,DiagramEdge,TypedDiagram,PillowChartConfig,create_figure_service
+        from unchartable.typed_diagram_layout import plan_typed,relationship_geometry
+        original=load_skin_pack('skittles')
+        model=TypedDiagram((DiagramNode('a','A'),DiagramNode('b','B')),(DiagramEdge('a','b','inheritance'),),show_relation_labels=False)
+        outputs={};plans=[]
+        for width in (1,5):
+            pack=replace(original,manifest=replace(original.manifest,styles={'diagram':{'edge_width':width}}))
+            skin=skin_pack_palette(pack)
+            class Config(ChartConfig):
+                def get_widget_skin(self):return skin
+            plans.append(plan_typed(model,create_figure_service(Config).graphs,1200,800)[:2])
+            for relation in ('association','inheritance','composition','implementation','dependency','observation','binding'):
+                strokes=relationship_geometry(((100,100),(500,100)),relation,skin.schematic_style())
+                self.assertTrue(all(item.width==width for item in strokes),relation)
+                if relation=='inheritance':self.assertIsNone(strokes[0].fill)
+                if relation=='composition':self.assertIsNotNone(strokes[0].fill)
+                if relation in ('implementation','dependency','observation','binding'):self.assertGreater(len(strokes),2)
+            for base in (ChartConfig,PillowChartConfig):
+                class RenderConfig(base):
+                    def get_widget_skin(self):return skin
+                outputs[width,base]=render(Figure(model,1200,800),config=RenderConfig).data
+        self.assertEqual(plans[0],plans[1])
+        for base in (ChartConfig,PillowChartConfig):self.assertNotEqual(outputs[1,base],outputs[5,base])
+
+    def test_card_size_changes_layout_and_both_outputs_independently_of_diagram_size(self):
+        from unchartable import DiagramNode,TypedDiagram,PillowChartConfig,create_figure_service
+        from unchartable.typed_diagram_layout import measure,node_items
+        original=load_skin_pack('skittles');outputs={};sizes={}
+        for size in (12,24):
+            pack=replace(original,manifest=replace(original.manifest,styles={'typography':{'card':{'size':size},'diagram':{'size':18}}}))
+            skin=skin_pack_palette(pack)
+            class Config(ChartConfig):
+                def get_widget_skin(self):return skin
+            renderer=create_figure_service(Config).graphs.renderer;paint=skin.schematic_style()
+            for kind in ('class','interface','provider','process'):
+                node=DiagramNode('a','A long declaration',kind,fields=('value: float',) if kind!='process' else ())
+                sizes[size,kind]=measure(node,renderer,paint)
+                text=[x for x in node_items(node,(0,0,*sizes[size,kind]),paint).children if hasattr(x,'text')]
+                self.assertEqual(next(t for t in text if t.text==node.label).size,size if kind!='process' else 18)
+            model=TypedDiagram((DiagramNode('a','A long declaration',fields=('value: float',)),),())
+            for base in (ChartConfig,PillowChartConfig):
+                class RenderConfig(base):
+                    def get_widget_skin(self):return skin
+                outputs[size,base]=render(Figure(model,1200,800),config=RenderConfig).data
+        for kind in ('class','interface','provider'):
+            self.assertGreater(sizes[24,kind][0],sizes[12,kind][0]);self.assertGreater(sizes[24,kind][1],sizes[12,kind][1])
+        self.assertEqual(sizes[12,'process'],sizes[24,'process'])
+        for base in (ChartConfig,PillowChartConfig):self.assertNotEqual(outputs[12,base],outputs[24,base])

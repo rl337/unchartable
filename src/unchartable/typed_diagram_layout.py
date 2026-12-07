@@ -29,12 +29,13 @@ def rotated_label(renderer,text,x,y,angle,ink):
     return Path(tuple(commands),fill=ink),(l-5,t-5,r-l+10,b-t+10)
 
 
-def node_type(paint):
-    return (paint.typography or {}).get('diagram',dict(family='sans-serif',size=16,weight=400,style='normal',line_height=1.6))
+def node_type(paint,node):
+    role='card' if node.kind in ('class','interface','provider') else 'diagram'
+    return (paint.typography or {}).get(role,dict(family='sans-serif',size=16,weight=400,style='normal',line_height=1.6))
 
 
 def measure(node,renderer,paint):
-    spec=node_type(paint);size=spec['size'];scale=size/16
+    spec=node_type(paint,node);size=spec['size'];scale=size/16
     def width(text,font_size):return renderer.text_layout.shape(text,font_size,spec['family'],weight=spec['weight'],style=spec['style']).width
     lines=(node.label,*node.fields,*node.methods,'scope: '+node.scope if node.scope else '', 'qualifier: '+node.qualifier if node.qualifier else '')
     width=max(150,math.ceil(max(width(t,size if i==0 else 13*scale) for i,t in enumerate(lines))+36))
@@ -52,7 +53,7 @@ def node_items(node,box,paint):
     if paint.role_fills:
         from .skin_styles import readable
         ink=readable(ink,bg)
-    spec=node_type(paint);scale=spec['size']/16
+    spec=node_type(paint,node);scale=spec['size']/16
     def text(x,y,value,size,anchor='start'):
         return Text(x,y,value,ink,size*scale,anchor,family=spec['family'],weight=spec['weight'],style=spec['style'])
     if appearance=='decision': points=((w/2,0),(w,h/2),(w/2,h),(0,h/2))
@@ -242,17 +243,17 @@ def relationship_geometry(points,relation,paint):
     if relation in ('inheritance','implementation'):
         end=(b[0]-size*u[0],b[1]-size*u[1])
         corners=((end[0]-6*u[1],end[1]+6*u[0]),b,(end[0]+6*u[1],end[1]-6*u[0]))
-        items.append(Polyline(corners,ink,1.8,closed=True))
+        items.append(Polyline(corners,ink,paint.edge_width,closed=True))
     elif relation=='composition':
         start=(a[0]+20*v[0],a[1]+20*v[1])
         points_d=(a,(a[0]+10*v[0]-5*v[1],a[1]+10*v[1]+5*v[0]),start,(a[0]+10*v[0]+5*v[1],a[1]+10*v[1]-5*v[0]))
-        items.append(Polyline(points_d,ink,1.8,ink,True))
+        items.append(Polyline(points_d,ink,paint.edge_width,ink,True))
     elif relation!='association':
-        items.append(Polyline(((b[0]-size*u[0]-5*u[1],b[1]-size*u[1]+5*u[0]),b,(b[0]-size*u[0]+5*u[1],b[1]-size*u[1]-5*u[0])),ink,1.8))
+        items.append(Polyline(((b[0]-size*u[0]-5*u[1],b[1]-size*u[1]+5*u[0]),b,(b[0]-size*u[0]+5*u[1],b[1]-size*u[1]-5*u[0])),ink,paint.edge_width))
     curve=BezierRoute((start,*points[1:-1],end),12)
     if relation in ('implementation','dependency','observation','binding'):
-        items+=styled_line(curve.samples,ConnectionStyle.MUSIC if relation!='binding' else ConnectionStyle.CONTROL,ink,paint.background)
-    else: items.append(Path(curve.commands(curve.pieces),stroke=ink,width=1.8))
+        items+=styled_line(curve.samples,ConnectionStyle.MUSIC if relation!='binding' else ConnectionStyle.CONTROL,ink,paint.background,paint.line_scale)
+    else: items.append(Path(curve.commands(curve.pieces),stroke=ink,width=paint.edge_width))
     return tuple(items)
 
 

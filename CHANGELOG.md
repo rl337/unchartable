@@ -2,6 +2,8 @@
 
 ## Unreleased — skin contract candidate
 
+- Apply diagram edge widths to typed relationship strokes/markers and card typography to class/interface/provider measurement and drawing.
+
 - Resolve semantic styles in Python/browser, with portable serif typography, syntax contrast, diagram roles and continuous scales.
 - Add exact decimal edit proposals, clamped observation domains, fixed segment zones and compact stereo composition.
 - Add controlled window intents/layout, signed polar geometry and bounded packaged PNG materials.

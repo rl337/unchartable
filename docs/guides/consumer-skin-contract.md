@@ -44,7 +44,10 @@ A pack can add a partial `styles` object, for example:
 ```
 
 Typography roles are body/title/subtitle/menu/caption/source/axis/legend/diagram/
-card/code/line_number. Fields: family, size, weight, style, line_height, fallback.
+card/code/line_number. Class, interface and provider cards use `card`; flow and
+signal nodes use `diagram`. Card size affects both measured bounds and drawn text.
+Typed relationship lines and markers use `diagram.edge_width`, retaining semantic
+dash patterns and hollow/filled marker distinctions. Fields: family, size, weight, style, line_height, fallback.
 The portable families are sans-serif (Inter), monospace (Roboto Mono), and serif
 (Noto Serif). The declared fallback is `["symbols"]`; code additionally checks
 fixed advances and rejects incompatible glyphs. Serif supports weights 400/700;
