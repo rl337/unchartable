@@ -297,26 +297,21 @@ class SkinPackCrossBackendTests(unittest.TestCase):
     def test_browser_loader_nine_slice_plan_matches_python(self):
         # Browser createInstance uses the same planNineSlice rules; compare plans.
         py_plan = plan_nine_slice(320, 200, 12, 20)
-        source = (Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js').read_text(encoding='utf-8')
+        loader = Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js'
+        source = loader.read_text(encoding='utf-8')
         self.assertIn('export function planNineSlice', source)
-        # Execute the JS planner via Node when available; otherwise compare documented contract.
+        # Load via native ESM so trailing registry imports in loader.js resolve.
         import shutil as sh
         if sh.which('node'):
-            script = """
-const fs = require('fs');
-const vm = require('vm');
-const src = fs.readFileSync(process.argv[1], 'utf8');
-const sandbox = { exports: {}, module: { exports: {} }, document: undefined, CSS: { escape: s => s } };
-sandbox.global = sandbox;
-vm.createContext(sandbox);
-vm.runInContext(src.replace(/export /g, ''), sandbox);
-const plan = sandbox.planNineSlice || sandbox.module.exports.planNineSlice || sandbox.svgSkinPack.planNineSlice;
-console.log(JSON.stringify(plan(320, 200, 12, 20)));
-"""
+            script = (
+                f"const {{ planNineSlice }} = await import({json.dumps(loader.as_uri())});\n"
+                "console.log(JSON.stringify(planNineSlice(320, 200, 12, 20)));\n"
+            )
             import subprocess
             out = subprocess.check_output(
-                ['node', '-e', script, str(Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js')],
+                ['node', '--input-type=module', '-e', script],
                 text=True,
+                cwd=str(loader.parent),
             )
             js_plan = json.loads(out)
             self.assertEqual(len(py_plan), len(js_plan))
