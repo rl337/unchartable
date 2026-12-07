@@ -33,7 +33,8 @@ class RenderingService:
             if not callable(getattr(value,'arrange',None)):
                 raise TypeError('Expected Chart, Figure, Scene or Component')
             context=LayoutContext(self.figures.renderer,self.figures.chart_layout,
-                                  self.figures.skin,self.figures.graphs,self.figures.composer)
+                                  self.figures.skin,self.figures.graphs,self.figures.composer,
+                                  self.figures.skin_pack)
             height=max(64,math.ceil(value.preferred_height(context,1232))+48) if callable(getattr(value,'preferred_height',None)) else 800
             value=Figure(value,height=height)
         return value

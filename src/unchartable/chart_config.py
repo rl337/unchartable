@@ -8,10 +8,12 @@ from .schematic_symbols import SchematicSymbols
 from .graph_layout import GraphLayout, GraphOptions
 from .connection_skin import ConnectionSkin
 from .text_layout import TextLayout
-from .widget_skin import WidgetSkin
+from .widget_skin import WidgetSkin, AquaSkin
 from .figure_service import FigureService
 from .renderers.base import Renderer
 from .renderers.svg_renderer import SVGRenderer
+from .skin_pack.model import SkinPack
+from .skin_pack.builtin import load_packaged_skin_pack
 
 
 class ChartConfig(Config):
@@ -19,11 +21,12 @@ class ChartConfig(Config):
 
     Pass this class (not an instance) to render(), create_chart_service() or
     create_figure_service(). Each call to a factory creates a local pyiv injector.
-    Subclass get_widget_skin() for component/diagram styling, get_skin() for bare
-    Cartesian charts, get_connection_skin() for routed lines, or
-    get_font_provider_class() for explicitly supplied fonts. The default
-    get_skin() delegates to get_widget_skin().chart_skin(), so overriding the
-    widget skin is the consistent way to style both chart and figure rendering.
+    Subclass get_widget_skin() for component/diagram token styling, get_skin() for
+    bare Cartesian charts, get_skin_pack() for Window/Button chrome packs,
+    get_connection_skin() for routed lines, or get_font_provider_class() for
+    explicitly supplied fonts. The default get_skin() delegates to
+    get_widget_skin().chart_skin(). Chrome appearance comes from the loaded
+    SVG Skin Pack, not from WidgetSkin drawing methods.
 
     get_renderer_class(), get_layout_class() and get_graph_layout_class() are
     advanced replacement hooks. When overriding configure(), call super().configure()
@@ -91,6 +94,12 @@ class ChartConfig(Config):
     def get_widget_skin(self):
         return WidgetSkin()
 
+    def get_skin_pack(self):
+        """Return the validated SVG Skin Pack used for Window/Button chrome."""
+        skin = self.get_widget_skin()
+        pack_id = 'aqua' if isinstance(skin, AquaSkin) else 'neutral'
+        return load_packaged_skin_pack(pack_id)
+
     def get_skin(self):
         return self.get_widget_skin().chart_skin()
 
@@ -111,6 +120,7 @@ class ChartConfig(Config):
         self.register(TextLayout, self.get_text_layout_class(), singleton=True)
         self.register(FontProvider, self.get_font_provider_class(), singleton=True)
         self.register(WidgetSkin, self.get_widget_skin, singleton=True)
+        self.register(SkinPack, self.get_skin_pack, singleton=True)
         from .figure_composer import FigureComposer
         from .rendering_service import RenderingService
         self.register(FigureComposer, self.get_figure_composer_class())

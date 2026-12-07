@@ -1,6 +1,6 @@
 """Presentation policies shared by static widgets and their embedded charts."""
 from dataclasses import dataclass
-from .scene import Rectangle, Circle, Text, Skin
+from .scene import Skin
 
 
 @dataclass(frozen=True)
@@ -12,9 +12,10 @@ class WidgetSkin:
     surface, ink, accent : str
         Six-digit hex colours for widget surfaces, text and accent geometry.
     title_height : int, default 44
-        Window title-bar height, at least 30 scene units.
+        Preferred title-bar height hint for hosts; chrome insets come from the
+        active SVG Skin Pack when rendering Window chrome.
     padding : int, default 16
-        Nonnegative content inset within widget chrome.
+        Nonnegative content inset hint; pack ``content_inset`` wins for Window.
     terminal_background, terminal_text : str
         Six-digit hex colours for TerminalView.
 
@@ -22,8 +23,9 @@ class WidgetSkin:
     ---------------
     chart_skin() returns the Cartesian/radial Skin; override it to change chart
     colours (surface alone does not change chart background). schematic_style()
-    derives diagram colours and line settings. window_chrome() and button() return
-    scene geometry. Provide your instance through ChartConfig.get_widget_skin().
+    derives diagram colours and line settings. Window/Button chrome comes from
+    the configured SVG Skin Pack via ChartConfig.get_skin_pack(), not from
+    methods on this class. Provide your instance through ChartConfig.get_widget_skin().
 
     >>> from unchartable import WidgetSkin
     >>> WidgetSkin().chart_skin().background
@@ -50,20 +52,6 @@ class WidgetSkin:
     def chart_skin(self):
         return Skin()
 
-    def button(self, text, width, height, enabled):
-        fill = self.accent if enabled else self.surface
-        ink = '#ffffff' if enabled else self.ink
-        return (Rectangle(0, 0, width, height, fill, radius=6),
-                Text(width/2, (height-14)/2, text, ink, 14, 'middle'))
-
-    def window_chrome(self, title, width, height):
-        return (
-            Rectangle(0, 0, width, height, self.surface, radius=10),
-            Rectangle(1, 1, width-2, self.title_height, '#dce3ef', radius=9),
-            Text(18, 13, title, self.ink, 16),
-            Circle(width-22, 22, 5, '#8994aa'),
-        )
-
 
 @dataclass(frozen=True)
 class PaletteSkin(WidgetSkin):
@@ -74,7 +62,8 @@ class PaletteSkin(WidgetSkin):
     palette is a Skin returned by chart_skin(). All other fields are inherited
     from WidgetSkin, including surface, ink, accent, padding and terminal colours.
     Supply via ChartConfig.get_widget_skin(). palette_skin(name) coordinates the
-    widget tokens automatically for built-in palettes.
+    widget tokens automatically for built-in palettes. Chrome packs remain
+    selected through ChartConfig.get_skin_pack().
 
     Examples
     --------
@@ -90,11 +79,12 @@ class PaletteSkin(WidgetSkin):
 
 @dataclass(frozen=True)
 class AquaSkin(WidgetSkin):
-    """A WidgetSkin with silver window chrome and a blue-led chart palette.
+    """A WidgetSkin with aqua chart colours; chrome comes from the aqua skin pack.
 
-    Inherits WidgetSkin constructor parameters and overrides chart_skin() and
-    window_chrome(). Appearance is inspired by classic desktop chrome, not an
-    interactive OS implementation. Select it through ChartConfig.get_widget_skin().
+    Inherits WidgetSkin constructor parameters and overrides chart_skin().
+    Appearance is inspired by classic desktop chrome, not an interactive OS
+    implementation. Select tokens through ChartConfig.get_widget_skin() and the
+    packaged ``aqua`` pack through the default get_skin_pack() mapping.
 
     >>> from unchartable import AquaSkin
     >>> AquaSkin().chart_skin().colors[0]
@@ -107,16 +97,6 @@ class AquaSkin(WidgetSkin):
 
     def chart_skin(self):
         return Skin(background='#ffffff', text='#252525', grid='#e1e6ed', colors=('#237dd4', '#8b65ba', '#399779', '#d57a36'))
-
-    def window_chrome(self, title, width, height):
-        items = [Rectangle(0, 0, width, height, '#8b8b8b', radius=10), Rectangle(1, 1, width-2, height-2, self.surface, radius=9)]
-        for y in range(2, self.title_height):
-            v = round(244-61*(y-2)/(self.title_height-2))
-            items.append(Rectangle(2, y, width-4, 1, f'#{v:02x}{v:02x}{v:02x}'))
-        for x, color in ((22, '#dd625c'), (44, '#e6b743'), (66, '#65b65c')):
-            items += [Circle(x, 21, 7, '#858585'), Circle(x, 20.5, 6, color), Circle(x-1.5, 18, 2, '#fff3df')]
-        items += [Rectangle(1, self.title_height, width-2, 1, '#969696'), Text(width/2, 12, title, self.ink, 16, 'middle')]
-        return tuple(items)
 
 
 NAMED_PALETTES = {

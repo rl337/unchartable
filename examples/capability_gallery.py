@@ -42,6 +42,15 @@ content = MeasuredColumn((RichText((Span('A measured report\\n',size=28),Span('S
 figure = Figure(Window('Report controls',content),800,380)
 ''')
 
+add('skin-pack-chrome','skins','SVG skin pack chrome','Window and button chrome from a packaged SVG Skin Pack (chrome-basic).','SkinPack','''
+from unchartable import Figure, Window, Button, TextBlock, Column, Row, Sized
+from unchartable.skin_pack.builtin import load_packaged_skin_pack
+pack = load_packaged_skin_pack('neutral')
+assert pack.manifest.profile == 'chrome-basic'
+content = Column((TextBlock('Pack id: '+pack.manifest.id), Sized(Row((Button('Export'), Button('Share'))), 48)))
+figure = Figure(Window('Skin pack chrome', content), 720, 320)
+''')
+
 add('vector-paths','composition','Authored vector paths','Cubic and quadratic curves scaled inside a component viewport.','PathView','''
 from unchartable import Figure, PathView, Path
 paths = (Path((('M',10,70),('C',30,0,65,0,85,70),('Q',120,120,150,35)),stroke='#4459b8',width=5),Path((('M',20,100),('L',60,100),('L',40,135),('Z',)),fill='#e76f51'))

@@ -7,6 +7,23 @@
   breaking source change; published 0.3.0 remains unchanged.
 - Keep native models, palettes, graph/symbol metadata, resolved scenes and
   regression fixtures. See [replacement mappings](docs/guides/native-api-migration.md).
+- Add SVG Skin Pack v1 (SKIN-01…SKIN-11): normative requirements, `SkinPackConfig`,
+  fail-fast `validate_skin_pack` / `load_skin_pack` (directory + ZIP/`.skinpack`),
+  `bake_svg_skin_pack` for `chrome`, `flowchart`, and stub `glyph` families,
+  packaged packs (`neutral`, `aqua`, `flowchart-basic`, `bubble-trouble`,
+  `biscuitbox-desktop`), and Python instantiate for Window/Button chrome.
+  Profiles: `chrome-basic`, `biscuitbox-desktop-v1` (window+button+launcher;
+  remaining chrome symbols documented), `june-bubble-trouble` (glyph +
+  `states.frontier`; geometric stub defs — full BT art is a later port).
+  **Breaking:** remove `WidgetSkin.window_chrome` / `button`; hosts consume
+  chrome only via skin packs (`ChartConfig.get_skin_pack()`). JS loader MVP
+  at `js/svg-skin-pack/`. Follow-on: fuller BT glyph art, remaining BiscuitBox
+  chrome symbols, bundled JS ZIP unzip.
+- Harden SVG Skin Pack v1: reject all event-handler attrs / `foreignObject` /
+  `javascript:` in defs (Python + JS); refuse non-positive nine-slice edge/
+  corner in JS; fix nine-slice corner notches and edge-stroke grids; drop baked
+  `Button` placeholder text; resolve archive members under unpack root
+  (Windows-safe). Ship skin-pack fixture SVGs and JS loader in the sdist.
 - No package release or tag accompanies this cleanup.
 
 ## 0.3.0 — 2026-12-02

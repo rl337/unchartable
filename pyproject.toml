@@ -26,4 +26,4 @@ Repository = "https://github.com/rl337/unchartable"
 where = ["src"]
 
 [tool.setuptools.package-data]
-unchartable = ["data/schematic/*.json"]
+unchartable = ["data/schematic/*.json", "data/skins/*/*"]

@@ -9,6 +9,7 @@ from .graph_layout import GraphLayout
 from .widget_skin import WidgetSkin
 from .renderers.base import Renderer
 from .scene import Scene, Rectangle, Text, Group, Polyline
+from .skin_pack.model import SkinPack
 
 
 @dataclass(frozen=True)
@@ -100,7 +101,7 @@ def compose_figure(model, options, context):
     if isinstance(model, Chart):
         chart_items = layout.build(replace(model, width=pw, height=ph)).items
     else:
-        chart_items = getattr(model,'arrange_plot',model.arrange)(LayoutContext(context.renderer, layout, skin, context.graphs, context.composer), pw, ph)
+        chart_items = getattr(model,'arrange_plot',model.arrange)(LayoutContext(context.renderer, layout, skin, context.graphs, context.composer, context.skin_pack), pw, ph)
     cx = width-60-panel_width if side == 'right' else 60
     items = [Rectangle(0, 0, width, height, palette.background),
              Group(tuple(caption_items), cx, 60), Group(chart_items, px, py)]
@@ -121,11 +122,12 @@ class FigureComposer:
     >>> create_figure_composer().render(PieChart(('A','B'),(2,3))).media_type
     'image/svg+xml'
     """
-    def __init__(self, renderer: Renderer, charts: ChartLayout, skin: WidgetSkin, graphs: GraphLayout):
+    def __init__(self, renderer: Renderer, charts: ChartLayout, skin: WidgetSkin, graphs: GraphLayout, skin_pack: SkinPack = None):
         self.renderer, self.charts, self.skin, self.graphs = renderer, charts, skin, graphs
+        self.skin_pack = skin_pack
 
     def layout(self, model, options=CompositionOptions(), *, context=None):
-        context = context or LayoutContext(self.renderer,self.charts,self.skin,self.graphs,self)
+        context = context or LayoutContext(self.renderer,self.charts,self.skin,self.graphs,self,self.skin_pack)
         return compose_figure(model,options,context)
 
     def render(self, model, options=CompositionOptions()):

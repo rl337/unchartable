@@ -29,6 +29,7 @@ CAPABILITIES = (
  ('Scene primitives, typography, clipping and transparency',('Scene','Rectangle','Circle','Polyline','Group','Text','TextLayout','FontProvider'),('scene-typography','vector-paths','resolved-mobile-snapshots')),
  ('Measured captions, keys and compact canvases',('AnnotatedFigure','FigureAnnotation','FigureComposer','CompositionOptions'),('annotated-figure','compact-composer','scientific-explicit-panels')),
  ('Coordinated skins and palettes',('WidgetSkin','AquaSkin','Skin','PaletteSkin'),('skin-neutral','skin-aqua','skin-benthic','skin-skittles','skin-watercolor','skin-dusk')),
+ ('SVG Skin Pack chrome artifacts',('SkinPackConfig','bake_svg_skin_pack','validate_skin_pack','load_skin_pack','SkinPack'),('skin-pack-chrome','window','skin-neutral','skin-aqua')),
 )
 
 CAPABILITIES += (

@@ -1,0 +1,108 @@
+# SVG Skin Pack v1
+
+## Motivation
+
+Hosts (June, BiscuitBox, Unchartable static snapshots, and third parties) need
+one portable appearance format. Skins are standalone loadable artifacts whose
+behaviour is pack configuration. Hosts consume packs only through loaders;
+they MUST NOT reimplement chrome drawing or invent private pack formats.
+
+Unchartable owns the normative pack and loader specification and the official
+conformance validator. Anyone MAY author a conformant pack. See also
+[charting-library](./charting-library.md) (renderer-independent appearance
+assets) and [public-api](./public-api.md).
+
+## Ownership
+
+| Surface | Owner |
+|---|---|
+| Normative pack+loader requirements | Unchartable (`docs/requirements/`) |
+| Conformance validation | Unchartable (`validate_skin_pack`) |
+| Python / JS loaders | Unchartable |
+| Built-in pack bake helpers | Unchartable |
+| Conformant third-party packs | External authors |
+| Host layout, interaction, a11y | Consuming applications |
+
+## Requirements
+
+- **SKIN-01:** Unchartable MUST own the normative SVG Skin Pack and loader
+  specification. Downstream docs MAY link here; they MUST NOT publish a
+  conflicting SoT for the same schema.
+- **SKIN-02:** A skin MUST be a standalone directory or archive artifact with
+  `manifest.json` and referenced resources. Directory and ZIP (including
+  provisional `.skinpack`) forms MUST be semantically equivalent once archive
+  support ships. Ordinary `.zip` MUST be accepted; `.skinpack` is provisional.
+- **SKIN-03:** Pack behaviour MUST be expressed as configuration in the
+  manifest and declarative SVG assets. Packs MUST NOT embed executable script,
+  event handlers, or unexpected external fetches.
+- **SKIN-04:** Manifests MUST use `schema: "svg-skin-pack/v1"` and include
+  `id`, `version`, `baker`, `tokens`, `defs_href`, and `families`. Tokens MUST
+  include `surface`, `ink`, `accent`, `selected`, `edge_idle`, and `edge_live`
+  as six-digit hex colours. Symbol `fit` MUST be one of `stretch`,
+  `nine_slice`, `tile`, or `none`.
+- **SKIN-05:** Anyone MAY author a conformant pack. `baker` identifies the
+  authoring tool or party; it does not grant format ownership.
+- **SKIN-06:** Unchartable MUST provide `validate_skin_pack` that reports
+  conformance. Validation failure MUST be decisive: a non-conformant pack
+  MUST NOT be usable.
+- **SKIN-07:** Loader Python and Loader JS MUST validate before use and MUST
+  refuse non-conformant packs (fail fast/hard). Soft-fail, warn-and-continue,
+  or partial use of a bad pack MUST NOT be offered.
+- **SKIN-08:** Hosts MUST consume covered chrome appearance only through the
+  loaders. Legacy `WidgetSkin.window_chrome` and `WidgetSkin.button` MUST be
+  removed in the same release that introduces host loader consumption. No
+  warn-and-continue deprecation train for those methods.
+- **SKIN-09:** Unchartable MUST provide `bake_svg_skin_pack` that emits
+  conforming packs from authoring configuration. Bake output MUST pass
+  `validate_skin_pack`. The initial profile MUST include `chrome-basic`
+  (`families.chrome` window and button, nine-slice where required).
+- **SKIN-10:** Capability profiles MUST document required symbols and
+  fallbacks. Required profiles in this train:
+  - `chrome-basic` — `families.chrome` `window` + `button`
+  - `biscuitbox-desktop-v1` — minimum `window` + `button` + `launcher`;
+    remaining chrome symbols (`title_close`, `title_minimize`,
+    `title_maximize`, `scrollbar_track`, `scrollbar_thumb`, `menu_bar`,
+    `menu_item`, `text_field`, `checkbox`, `radio`, `progress`, `slider`,
+    `tooltip`) are documented for later slices and MUST NOT be required yet
+  - `june-bubble-trouble` — `families.chrome` window+button, `families.glyph`
+    (`chamber`, `door`, `dive`, `bead`, `plaque`, `badge`), and
+    `states.frontier` (`idle`, `recent`, `occupied`, `running`, `failed`)
+  Flowchart packs MAY include `families.flowchart` (`process`, `decision`,
+  `terminator`, `input`, `subroutine`) under any profile that already
+  satisfies its chrome rules.
+- **SKIN-11:** Pack-relative paths MUST reject traversal, absolute paths, and
+  references that escape the package root.
+
+## Acceptance anchors
+
+1. A hand-authored mini pack and a baked Aqua/neutral `chrome-basic` pack both
+   pass `validate_skin_pack`; mutating required fields or symbol ids fails
+   validation and causes `load_skin_pack` to raise.
+2. `bake_svg_skin_pack` writes `manifest.json` + `skin-defs.svg` under the
+   output directory with `schema: "svg-skin-pack/v1"`.
+3. Requirements and the `svg-skin-pack` skill stay aligned; gallery/public-API
+   docs update when host consumption lands.
+4. `./run_checks.sh` covers validator and bake fixtures.
+
+## Out of scope (remaining)
+
+- In-browser Unchartable layout/window management.
+- Requiring every family in every pack.
+- Pixel-perfect OS clones.
+- Folding chart `Skin`, `ConnectionSkin`, or `NodeShape` into the pack format
+  (separate concerns until explicitly revised).
+- Full Bubble Trouble chamber art / interaction (pack ships geometric glyph
+  stubs + frontier paints; replace defs without renaming keys).
+- Remaining `biscuitbox-desktop-v1` chrome symbols beyond window/button/launcher.
+- Bundled ZIP unzip inside the JS loader (hosts may pass `options.unzip`).
+
+## Open defaults (non-blocking)
+
+| Topic | Default until revised |
+|---|---|
+| WidgetSkin naming | Option C: pack authoring uses `SkinPackConfig`; chart-token helpers may keep `WidgetSkin` / `palette_skin` without chrome methods |
+| JS loader delivery | ES module source under the Unchartable repo |
+| Release train | Breaking 0.4.x train; document in CHANGELOG |
+
+Procedure: [svg-skin-pack skill](../../.cursor/skills/svg-skin-pack/SKILL.md),
+[write-requirements](../../.cursor/skills/write-requirements/SKILL.md).
