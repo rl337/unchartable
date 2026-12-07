@@ -211,7 +211,10 @@ class NumericWidget:
             if self.peak is not None:
                 pf=NumericValue(self.peak,self.model.minimum,self.model.maximum,mapping=self.model.mapping,range_policy=self.model.range_policy).fraction
                 items.append(art('meter_peak',width if vertical else 3,3 if vertical else body_h,0 if vertical else (width-3)*pf,(body_h-3)*(1-pf) if vertical else 0))
-        elif kind=='indicator':items.append(Group((art('lamp',s=active_state if f and f>0 else 'inactive'),),opacity=0.2+0.8*(f or 0)))
+        elif kind=='indicator':
+            exceptional=self.mode=='disabled' or f is None
+            lamp_state=state if exceptional else active_state if f>0 else 'inactive'
+            items.append(Group((art('lamp',s=lamp_state),),opacity=1 if exceptional else 0.2+0.8*f))
         else:items.append(art('numeric_field' if kind=='field' else 'stepper'))
         ink=p.manifest.tokens['ink']
         if self.show_text:

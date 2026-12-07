@@ -1,4 +1,4 @@
-import {numericProposal} from './numeric.js';
+import {numericProposal,numericIncrement} from './numeric.js';
 import {portableSans,portableMono,portableSerif} from './fonts.js';
 import {resolveStyles} from './styles.js';
 /** Controlled host adapter. Proposals never mutate authoritative model state. */
@@ -59,8 +59,8 @@ export function createWidget(svg,pack,initial,{width=180,height=140,onEvent=()=>
         const size=Math.min(width,body);part(presentations[kind],size,size,(width-size)/2,0,state);
         if(f!==null){const n=part(kind==='knob'?'dial_pointer':'gauge_pointer',size,size,0,0,state);n.element.setAttribute('transform',`translate(${(width-size)/2} 0) rotate(${(model.start_angle??-135)+(model.sweep??270)*f} ${size/2} ${size/2})`);}
       } else {
-        const base=part(presentations[kind],width,body,0,0,kind==='indicator'?(f>0?active:'inactive'):state);
-        if(kind==='indicator')base.element.setAttribute('opacity',String(.2+.8*(f||0)));
+        const base=part(presentations[kind],width,body,0,0,kind==='indicator'&&!disabled&&f!==null?(f>0?active:'inactive'):state);
+        if(kind==='indicator')base.element.setAttribute('opacity',String(disabled||f===null?1:.2+.8*f));
         if(f!==null && kind==='slider')part('slider_thumb',vertical?width:14,vertical?14:body,vertical?0:(width-14)*f,vertical?(body-14)*(1-f):0,state);
         if(f!==null && kind==='meter' && f>0)part('meter_fill',vertical?width:Math.max(1,width*f),vertical?Math.max(1,body*f):body,0,vertical?body*(1-f):0,active);
         if(f!==null && kind==='segmented') {
@@ -101,7 +101,7 @@ export function createWidget(svg,pack,initial,{width=180,height=140,onEvent=()=>
     pointerup(e){if(!dragging)return;dragging=false;element.releasePointerCapture?.(e.pointerId);if(!editable())return;if(model.kind==='command'){emit('release',null);emit('activate',null);}else if(model.kind==='boolean')emit('change',!model.value);else pointer(e,'change');},
     pointercancel(){if(dragging){dragging=false;emit('cancel',null);}},
     keydown(e){if(!editable())return;
-      if(model.kind==='numeric' && ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Home','End'].includes(e.key)) {e.preventDefault();const value=e.key==='Home'?model.minimum:e.key==='End'?model.maximum:Math.max(model.minimum,Math.min(model.maximum,(model.value??model.minimum)+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*(model.step??1)));emit('input',value);emit('change',value);}
+      if(model.kind==='numeric' && ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Home','End'].includes(e.key)) {e.preventDefault();const value=e.key==='Home'?model.minimum:e.key==='End'?model.maximum:numericIncrement(model.value??model.minimum,model.exact_step??model.step??1,['ArrowUp','ArrowRight'].includes(e.key)?1:-1);emit('input',value);emit('change',value);}
       else if(model.kind==='choice' && ['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const i=model.options.findIndex(o=>o.id===model.value),n=model.options.length;emit('change',model.options[(i+(e.key==='ArrowDown'?1:n-1))%n].id);}
       else if(['Enter',' '].includes(e.key)){e.preventDefault();if(model.kind==='boolean')emit('change',!model.value);else if(model.kind==='command')emit('activate',null);}
     },

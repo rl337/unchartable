@@ -2,6 +2,8 @@
 
 ## Unreleased — skin contract candidate
 
+- Honour exact decimal keyboard steps and preserve unavailable/disabled compact indicator artwork.
+
 - Apply diagram edge widths to typed relationship strokes/markers and card typography to class/interface/provider measurement and drawing.
 
 - Resolve semantic styles in Python/browser, with portable serif typography, syntax contrast, diagram roles and continuous scales.

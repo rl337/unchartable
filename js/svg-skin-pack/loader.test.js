@@ -129,3 +129,23 @@ test('window intents remain controlled and maximize/restore keeps control identi
  assert.equal(b.model.active,false);assert.throws(()=>a.update({...model,width:10}));
  a.dispose();b.dispose();assert.equal(root.childNodes.length,0);
 });
+
+test('keyboard edits honour exact_step and host authority',()=>{
+ const events=[],model={id:'gain',kind:'numeric',presentation:'field',mode:'interactive',minimum:0,maximum:2,value:.3,step:1,exact_step:'0.1'};
+ const widget=createWidget(svg(),pack(),model,{onEvent:e=>events.push(e)});
+ const key=k=>{const e=new window.Event('keydown');Object.defineProperty(e,'key',{value:k});widget.element.dispatchEvent(e);};
+ key('ArrowUp');assert.equal(events.at(-1).exact,'0.4');assert.equal(events.at(-1).tick,'4');assert.equal(widget.model.value,.3);
+ widget.update({...model,value:.4});key('ArrowDown');assert.equal(events.at(-1).exact,'0.3');
+ key('End');assert.equal(events.at(-1).exact,'2');key('Home');assert.equal(events.at(-1).exact,'0');
+ widget.update({...model,value:.3,mode:'readonly'});const count=events.length;key('ArrowUp');assert.equal(events.length,count);widget.dispose();
+});
+
+test('compact indicators preserve unavailable and disabled artwork',()=>{
+ const model={id:'signal',kind:'numeric',presentation:'indicator',mode:'readonly',minimum:0,maximum:1,value:0,show_text:false};
+ const widget=createWidget(svg(),pack(),model,{width:32,height:32});
+ const lamp=()=>widget.element.querySelector('[data-state]');
+ assert.equal(lamp().getAttribute('data-state'),'inactive');assert.equal(lamp().getAttribute('opacity'),'0.2');
+ widget.update({...model,value:null});assert.equal(lamp().getAttribute('data-state'),'unavailable');assert.equal(lamp().getAttribute('opacity'),'1');
+ widget.update({...model,value:1,mode:'disabled'});assert.equal(lamp().getAttribute('data-state'),'disabled');
+ widget.update({...model,value:1});assert.equal(lamp().getAttribute('data-state'),'active');widget.dispose();
+});

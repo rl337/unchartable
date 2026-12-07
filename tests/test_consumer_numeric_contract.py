@@ -41,3 +41,23 @@ class ConsumerNumericTests(unittest.TestCase):
         context=SimpleNamespace(renderer=SimpleNamespace(measure_text=lambda text,size:len(text)*size))
         with self.assertRaisesRegex(ValueError,'requires width'):
             NumericWidget('exact',NumericValue(-3.25,-60,0,formatted='-3.250 dB')).arrange(context,48,64)
+
+    def test_compact_indicator_missing_zero_and_disabled_are_distinct(self):
+        from io import BytesIO
+        from PIL import Image,ImageChops
+        from unchartable import Figure,render,load_skin_pack,ChartConfig,PillowChartConfig
+        pack=load_skin_pack('studio-digital');images={}
+        for mode,value,state in (('readonly',0,'inactive'),('readonly',None,'unavailable'),('disabled',1,'disabled'),('readonly',1,'active')):
+            widget=NumericWidget('signal',NumericValue(value,0,1),'indicator',mode=mode,show_text=False)
+            calls=[]
+            context=SimpleNamespace(skin_pack=pack)
+            with patch('unchartable.skin_widgets.symbol_items',lambda p,f,n,w,h,s:(calls.append(s) or ())):
+                nodes=widget.arrange(context,32,32)
+            self.assertEqual(calls,[state]);self.assertEqual(nodes[0].opacity,.2 if state=='inactive' else 1)
+            for base in (ChartConfig,PillowChartConfig):
+                class Config(base):
+                    def get_skin_pack(self):return pack
+                data=render(Figure(widget,64,64,padding=16),config=Config).data
+                if base is PillowChartConfig:images[state]=Image.open(BytesIO(data)).convert('RGB')
+        self.assertIsNotNone(ImageChops.difference(images['inactive'],images['unavailable']).getbbox())
+        self.assertIsNotNone(ImageChops.difference(images['active'],images['disabled']).getbbox())
