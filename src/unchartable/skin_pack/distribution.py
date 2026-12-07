@@ -68,6 +68,17 @@ def export_skin_library(destination: str | Path) -> Path:
         raise SkinPackError('Library export destination already exists')
     destination.mkdir(parents=True)
     shutil.copytree(browser_loader_root(), destination / 'js')
+    from ..font_provider import FontProvider
+    import fontpkg_inter, fontpkg_roboto_mono
+    fonts=destination/'fonts';fonts.mkdir()
+    provider=FontProvider()
+    for family,stem in (('sans-serif','Inter'),('monospace','RobotoMono')):
+        for style,suffix in (('normal','Regular'),('italic','Italic')):
+            shutil.copyfile(provider.resolve(family,400,style),fonts/f'{stem}-{suffix}.ttf')
+    shutil.copyfile(provider.fallback_paths()[-1],fonts/'NotoSansSymbols2-Regular.ttf')
+    shutil.copyfile(provider.fallback_paths()[-1].with_name('OFL.txt'),fonts/'Noto-OFL.txt')
+    for module,stem in ((fontpkg_inter,'Inter'),(fontpkg_roboto_mono,'RobotoMono')):
+        shutil.copyfile(Path(module.__file__).parent/'LICENSE',fonts/f'{stem}-LICENSE.txt')
     shutil.copytree(Path(str(resources.files('unchartable').joinpath('data','skins'))), destination / 'skins')
     return destination
 

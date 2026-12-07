@@ -107,3 +107,7 @@ The new release must pass downstream wheel qualification before publication.
 [Bubble Trouble](docs/guides/bubble-trouble.md) includes a reproducible bubble-biome desktop simulation with shared instrument controls.
 
 Bundled and project-owned skins share one registry. See [skin discovery](docs/guides/skin-discovery.md). Run `python -m unchartable.skin_pack --list` to enumerate bundled IDs, or `--library build/skin-library` to export a browser-ready library with automatic discovery.
+
+See [portable UI fonts and browser verification](docs/guides/portable-ui-fonts.md) for deterministic symbol coverage.
+
+[Remaining skin replacement gates](docs/guides/skin-release-gates.md) track diagram, typography, syntax and browser visual acceptance.

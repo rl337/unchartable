@@ -1,6 +1,7 @@
 """Resolve packaged fonts without modifying the operating system's font registry."""
 from pathlib import Path
 import fontpkg
+from importlib import resources
 
 
 class FontProvider:
@@ -33,7 +34,8 @@ class FontProvider:
 
     def fallback_paths(self, family: str = 'sans-serif') -> tuple[Path, ...]:
         """Explicit, ordered fallback fonts; never search viewer/system fonts."""
-        return ()
+        symbols=Path(str(resources.files('unchartable').joinpath('data/fonts/NotoSansSymbols2-Regular.ttf')))
+        return ((self.path('sans-serif'), symbols) if family == 'monospace' else (symbols,))
 
     def path(self, family: str = 'sans-serif') -> Path:
         if family not in ('sans-serif','monospace'):

@@ -541,3 +541,5 @@ export const svgSkinPack = {
 
 import { SkinRegistry } from './registry.js';
 export { SkinRegistry };
+
+export {loadPortableFonts, portableSans, portableMono} from './fonts.js';

@@ -1,3 +1,4 @@
+import {portableSans} from './fonts.js';
 /** Controlled host adapter. Proposals never mutate authoritative model state. */
 import { createInstance, SkinPackError } from './loader.js';
 const NS='http://www.w3.org/2000/svg';
@@ -66,7 +67,7 @@ export function createWidget(svg,pack,initial,{width=180,height=140,onEvent=()=>
     else if(model.kind==='choice')part(model.presentation||'dropdown',width,body,0,0,state);
     else part('button',width,Math.max(32,body),0,0,state,'chrome');
     let text=model.kind==='numeric'?(model.value===null?'Unavailable':model.formatted??String(model.value))+(model.units?' '+model.units:''):model.kind==='choice'?model.options.find(o=>o.id===model.value).label:model.label||'';
-    for(const [value,y,size] of [[model.label||'',height-36,12],[text,height-18,14]]){const t=document.createElementNS(NS,'text');t.setAttribute('x','0');t.setAttribute('y',String(y+size));t.setAttribute('font-size',String(size));t.setAttribute('fill',pack.manifest.tokens.ink);t.textContent=value;element.appendChild(t);}
+    for(const [value,y,size] of [[model.label||'',height-36,12],[text,height-18,14]]){const t=document.createElementNS(NS,'text');t.setAttribute('x','0');t.setAttribute('y',String(y+size));t.setAttribute('font-size',String(size));t.setAttribute('font-family',portableSans);t.style.fontSynthesis='none';t.setAttribute('fill',pack.manifest.tokens.ink);t.textContent=value;element.appendChild(t);}
     element.setAttribute('opacity',disabled?'0.45':'1');
     const role=model.kind==='numeric'?(['meter','segmented','gauge','indicator'].includes(model.presentation)?'meter':model.presentation==='field'?'spinbutton':'slider'):model.kind==='boolean'?'checkbox':model.kind==='choice'?'listbox':'button';
     element.setAttribute('role',role);element.setAttribute('aria-label',model.label||model.id);element.setAttribute('tabindex',disabled?'-1':'0');element.setAttribute('aria-disabled',String(disabled));element.setAttribute('aria-readonly',String(!editable()));

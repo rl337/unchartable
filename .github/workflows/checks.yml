@@ -25,6 +25,20 @@ jobs:
       - run: python scripts/run_checks.py
         env:
           UNCHARTABLE_BROWSER_TESTS: '1' 
+      - name: Verify portable fonts in real Chromium
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        shell: bash
+        run: |
+          python -m unchartable.skin_pack --library build/font-verification
+          cd js/svg-skin-pack
+          npx playwright-core install --with-deps chromium
+          node browser-font-check.mjs ../../build/font-verification
+      - name: Save browser font evidence
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-font-evidence
+          path: build/font-verification/verification/
       - run: python -m build --outdir build/dist
       - run: python scripts/check_distribution.py --dist build/dist
       - name: Check distribution metadata
