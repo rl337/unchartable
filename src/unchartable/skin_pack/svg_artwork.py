@@ -137,11 +137,22 @@ def _walk_supported(
         target = index.get(ref)
         if target is None:
             raise SkinPackError(f'Skin pack symbol {symbol_id!r} use references missing id {ref!r}')
-        assert_supported_symbol_tree(target, symbol_id=ref, index=index)
+        # Keep the full seen chain — do not restart via assert_supported_symbol_tree.
         _walk_supported(target, symbol_id=ref, index=index, seen=(*seen, ref))
+        return
     transform = node.get('transform')
     if transform:
         _parse_transform(transform, label=f'symbol {symbol_id!r}')
+    for paint_attr in ('fill', 'stroke'):
+        paint = node.get(paint_attr)
+        if paint == 'currentColor':
+            raise SkinPackError(
+                f'Skin pack symbol {symbol_id!r} uses unsupported paint currentColor'
+            )
+        if paint not in (None, '', 'none') and not _HEX.fullmatch(paint):
+            raise SkinPackError(
+                f'Skin pack symbol {symbol_id!r} paint must be none or a six-digit hex colour, got {paint!r}'
+            )
     for child in list(node):
         if isinstance(child.tag, str):
             _walk_supported(child, symbol_id=symbol_id, index=index, seen=seen)
@@ -175,8 +186,12 @@ def _number(attrs: dict[str, str], key: str, default: float = 0.0) -> float:
 
 
 def _paint(value: str | None, *, allow_none: bool = True) -> str | None:
-    if value is None or value == '' or value == 'currentColor':
+    if value is None or value == '':
         return None
+    if value == 'currentColor':
+        raise SkinPackError(
+            'Skin pack SVG paint currentColor is unsupported; use none or a six-digit hex colour'
+        )
     if value == 'none':
         return None if allow_none else 'none'
     if not _HEX.fullmatch(value):
@@ -279,6 +294,7 @@ def _emit_node(
     if node.get('transform'):
         matrix = _multiply(matrix, _parse_transform(node.get('transform'), label='Skin pack element'))
     if tag == 'g':
+        # Apply accumulated opacity once via Group; children see opacity=1 relative to it.
         children = _emit_children(
             node,
             index=index,
@@ -286,7 +302,7 @@ def _emit_node(
             oy=matrix[5],
             sx=matrix[0],
             sy=matrix[3],
-            opacity=local_opacity,
+            opacity=1.0,
             seen=seen,
             role=role,
         )
@@ -319,7 +335,7 @@ def _emit_node(
             oy=use_oy - vb[1] * use_sy,
             sx=use_sx,
             sy=use_sy,
-            opacity=local_opacity,
+            opacity=1.0,
             seen=(*seen, ref),
             role=role,
         )

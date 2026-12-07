@@ -95,11 +95,12 @@ assets) and [public-api](./public-api.md).
 
 Allowed elements: `svg`, `defs`, `symbol`, `g`, `rect`, `circle`, `ellipse`,
 `path`, `line`, `polyline`, `polygon`, `use` (same-document `#id` only).
-Allowed paints: `none` or six-digit hex. Transforms: `translate` / `scale`
-only. Path data must record as M/L/C/Q/Z after `fontTools` parsing (arcs OK).
-Rejected (non-exhaustive): `text`, `image`, `foreignObject`, `script`,
-`style`, filters, masks, clip paths, gradients, patterns, animation elements,
-event-handler attributes, external `http(s)` hrefs.
+Allowed paints: `none` or six-digit hex (`currentColor` is rejected).
+Transforms: `translate` / `scale` only. Path data must record as M/L/C/Q/Z
+after `fontTools` parsing (arcs OK). Rejected (non-exhaustive): `text`,
+`image`, `foreignObject`, `script`, `style`, filters, masks, clip paths,
+gradients, patterns, animation elements, event-handler attributes, external
+`http(s)` hrefs.
 
 ## Acceptance anchors
 

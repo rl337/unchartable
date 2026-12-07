@@ -374,5 +374,121 @@ console.log(JSON.stringify(plan(320, 200, 12, 20)));
             self.assertGreater(len(tiled), len(stretched))
 
 
+class SkinPackBugbotRegressionTests(unittest.TestCase):
+    def test_nine_slice_includes_title_fill_and_close_from_window_symbol(self):
+        from unchartable.skin_pack.builtin import load_packaged_skin_pack
+        pack = load_packaged_skin_pack('neutral')
+        chrome = instantiate_chrome_window(pack, 'Title', 400, 240)
+        title_fill = '#dce3ef'
+        fills = {getattr(item, 'fill', None) for item in chrome}
+        # Walk nested groups from the title overlay clip.
+        def walk(items):
+            for item in items:
+                yield item
+                children = getattr(item, 'children', None)
+                if children:
+                    yield from walk(children)
+        all_items = list(walk(chrome))
+        fills = {getattr(item, 'fill', None) for item in all_items}
+        self.assertIn(title_fill, fills)
+        clipped = [item for item in chrome if type(item).__name__ == 'Group' and item.clip is not None]
+        self.assertTrue(clipped)
+        # Close control is an edge-coloured circle in chrome-window; non-uniform
+        # stretch may promote it to a Path, so assert fill presence in the overlay.
+        overlay_fills = {
+            getattr(item, 'fill', None)
+            for item in walk(clipped[0].children)
+            if getattr(item, 'fill', None)
+        }
+        self.assertIn(pack.manifest.tokens['edge_idle'], overlay_fills)
+        self.assertIn(title_fill, overlay_fills)
+
+    def test_cyclic_use_raises_skin_pack_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'pack'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='cycle', surface='#123456', ink='#abcdef', accent='#13579b'),
+                root,
+            )
+            defs = root / 'skin-defs.svg'
+            text = defs.read_text(encoding='utf-8')
+            # Introduce A↔B cycle among otherwise unused symbols referenced from button.
+            cyclic = '''
+  <symbol id="cycle-a" viewBox="0 0 10 10">
+    <use href="#cycle-b" x="0" y="0" width="10" height="10"/>
+  </symbol>
+  <symbol id="cycle-b" viewBox="0 0 10 10">
+    <use href="#cycle-a" x="0" y="0" width="10" height="10"/>
+  </symbol>
+  <symbol id="chrome-button" viewBox="0 0 120 32" preserveAspectRatio="none">
+    <use href="#cycle-a" x="0" y="0" width="120" height="32"/>
+  </symbol>
+'''
+            # Replace the chrome-button symbol with a cyclic use graph.
+            import re
+            text = re.sub(
+                r'<symbol id="chrome-button"[\s\S]*?</symbol>',
+                cyclic.strip(),
+                text,
+                count=1,
+            )
+            defs.write_text(text, encoding='utf-8')
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(root)
+            self.assertIn('recursive use', str(raised.exception).lower())
+
+    def test_group_opacity_not_multiplied_twice(self):
+        from unchartable.skin_pack.svg_artwork import instantiate_symbol, load_symbol_index
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'pack'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='opacity', surface='#123456', ink='#abcdef', accent='#13579b'),
+                root,
+            )
+            defs = root / 'skin-defs.svg'
+            text = defs.read_text(encoding='utf-8')
+            button = '''<symbol id="chrome-button" viewBox="0 0 120 32" preserveAspectRatio="none">
+    <g opacity="0.5">
+      <rect x="0" y="0" width="120" height="32" fill="#ff00ff"/>
+    </g>
+  </symbol>'''
+            import re
+            text = re.sub(
+                r'<symbol id="chrome-button"[\s\S]*?</symbol>',
+                button,
+                text,
+                count=1,
+            )
+            defs.write_text(text, encoding='utf-8')
+            pack = load_skin_pack(root)
+            items = instantiate_symbol(
+                load_symbol_index(pack.defs_path),
+                'chrome-button',
+                x=0, y=0, width=120, height=32,
+            )
+            groups = [item for item in items if type(item).__name__ == 'Group']
+            self.assertEqual(len(groups), 1)
+            self.assertAlmostEqual(groups[0].opacity, 0.5)
+            nested = [item for item in groups[0].children if type(item).__name__ == 'Group']
+            self.assertFalse(nested)
+
+    def test_current_color_paint_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'pack'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='current', surface='#123456', ink='#abcdef', accent='#13579b'),
+                root,
+            )
+            defs = root / 'skin-defs.svg'
+            text = defs.read_text(encoding='utf-8')
+            defs.write_text(
+                text.replace('fill="#13579b"', 'fill="currentColor"', 1),
+                encoding='utf-8',
+            )
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(root)
+            self.assertIn('currentColor', str(raised.exception))
+
+
 if __name__ == '__main__':
     unittest.main()

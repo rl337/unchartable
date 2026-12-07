@@ -322,6 +322,40 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
         });
         g.appendChild(use);
       }
+      // Overlay the main symbol clipped to the title strip so title/close artwork
+      // baked into entry.symbol is consumed (matches Python instantiate).
+      const inset = entry.content_inset;
+      const intrinsicH = entry.intrinsic?.height;
+      if (inset && Number.isInteger(intrinsicH) && intrinsicH > 0) {
+        const titleVb = Math.max(inset.top - inset.bottom, corner);
+        const clipH = Math.max((titleVb / intrinsicH) * h, 1);
+        const clipId = `skin-title-clip-${family}-${name}-${Math.round(w)}x${Math.round(h)}`;
+        let clip = svg.querySelector(`#${CSS.escape(clipId)}`);
+        if (!clip) {
+          const defs = svg.querySelector('defs') || svg.insertBefore(el('defs'), svg.firstChild);
+          const clipPath = el('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' });
+          clipPath.appendChild(el('rect', { x: 0, y: 0, width: w, height: clipH }));
+          defs.appendChild(clipPath);
+          clip = clipPath;
+        } else {
+          const rect = clip.querySelector('rect');
+          if (rect) {
+            rect.setAttribute('width', String(w));
+            rect.setAttribute('height', String(clipH));
+          }
+        }
+        const title = el('g', { 'clip-path': `url(#${clipId})` });
+        title.appendChild(
+          el('use', {
+            href: `#${entry.symbol}`,
+            x: 0,
+            y: 0,
+            width: w,
+            height: h,
+          }),
+        );
+        g.appendChild(title);
+      }
       return;
     }
     if (entry.fit === 'tile') {

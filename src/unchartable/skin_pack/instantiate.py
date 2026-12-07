@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 
-from ..scene import Text
+from ..scene import Group, Text
 from .model import SkinPack, SkinPackError
 from .svg_artwork import cached_symbol_index, instantiate_symbol
 
@@ -99,6 +99,10 @@ def instantiate_chrome_window(pack: SkinPack, title: str, width: float, height: 
                 height=piece['h'],
                 role=f'chrome-window-{piece["piece"]}',
             ))
+        # Consume chrome-window title/close artwork (baked into the main symbol,
+        # not the slice pieces). Clip to the title strip so the stretched body
+        # does not cover content.
+        items.append(_title_chrome_overlay(pack, index, symbol, width, height, nine.corner))
     elif symbol.fit == 'tile':
         items.extend(_tile_symbol(index, symbol.symbol, width, height, role='chrome-window',
                                   intrinsic=_intrinsic(symbol)))
@@ -150,7 +154,6 @@ def instantiate_chrome_button(
     if enabled:
         return (*chrome, label)
     # Disabled: keep authored chrome, dim it, and use ink for the host label.
-    from ..scene import Group
     return (Group(tuple(chrome), opacity=0.45), label)
 
 
@@ -202,3 +205,25 @@ def _title_baseline(pack: SkinPack) -> tuple[float, float]:
     inset = chrome_content_inset(pack)
     # Mirror previous host padding defaults inside the authored inset.
     return (18.0, 13.0 if inset['top'] >= 20 else max(inset['top'] * 0.3, 4.0))
+
+
+def _title_chrome_overlay(pack: SkinPack, index, symbol, width: float, height: float, corner: int) -> Group:
+    """Place the authored window symbol clipped to the title strip."""
+    inset = chrome_content_inset(pack)
+    intrinsic_h = float(symbol.intrinsic_height or 0)
+    if intrinsic_h < 1:
+        raise SkinPackError(
+            'families.chrome.window nine_slice requires intrinsic height to place title artwork'
+        )
+    title_vb = float(max(inset['top'] - inset['bottom'], corner))
+    clip_h = title_vb / intrinsic_h * height
+    chrome = instantiate_symbol(
+        index,
+        symbol.symbol,
+        x=0,
+        y=0,
+        width=width,
+        height=height,
+        role='chrome-window-title',
+    )
+    return Group(tuple(chrome), clip=(0, 0, width, max(clip_h, 1.0)))

@@ -31,6 +31,9 @@
   `SkinPack` on `FigureService` / `FigureComposer` so invalid configured packs
   fail at construction. Distinctive `external_signal` fixture + cross-backend
   regressions (issues #14/#15; NeoStudio PR #6).
+- Skin pack follow-up: nine-slice windows overlay clipped `chrome-window` title
+  artwork; reject cyclic `<use>` with `SkinPackError`; apply group opacity once;
+  reject `currentColor` paints at validation.
 - No package release or tag accompanies this cleanup.
 
 ## 0.3.0 — 2026-12-02
