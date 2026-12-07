@@ -5,6 +5,8 @@ All shading is discrete solid geometry; no glow, gradients or runtime painting.
 """
 from pathlib import Path
 import json
+import math
+import re
 from .full_bake import bake_desktop_skin_pack
 from .model import SkinPackConfig
 from .validate import validate_skin_pack
@@ -39,21 +41,34 @@ def path(points,color):
     return '<path d="M'+' L'.join(f'{x} {y}' for x,y in points)+' Z" fill="'+color+'"/>'
 
 def orb_art(x,y,size,ramp):
-    """Hollow, stepped cell with a lit rim and a deep vacuole."""
-    dark,mid,light=ramp;u=size/16
-    def shape(coords,c):return path([(x+a*u,y+b*u) for a,b in coords],c)
-    return (shape(((5,0),(11,0),(11,1),(14,1),(14,3),(15,3),(15,5),(16,5),(16,11),(15,11),(15,13),(13,13),(13,15),(10,15),(10,16),(5,16),(5,15),(2,15),(2,13),(0,13),(0,5),(1,5),(1,3),(3,3),(3,1),(5,1)),dark)
-        +shape(((5,1),(11,1),(11,2),(13,2),(13,4),(14,4),(14,11),(12,11),(12,13),(4,13),(4,12),(2,12),(2,5),(3,5),(3,3),(5,3)),mid)
-        +shape(((6,3),(11,3),(11,4),(12,4),(12,11),(10,11),(10,13),(5,13),(5,11),(3,11),(3,6),(4,6),(4,4),(6,4)),VOID)
-        +shape(((5,1),(10,1),(10,2),(6,2),(6,3),(4,3),(4,6),(3,6),(3,4),(4,4),(4,2),(5,2)),light)
-        +rect(x+12*u,y+10*u,u,2*u,dark))
+    """Draw each diameter on a one-unit pixel grid, never upscale a tiny sprite."""
+    dark,mid,light=ramp
+    size=max(4,round(size));x=round(x);y=round(y)
+    def disk(inset,colour):
+        diameter=size-2*inset;radius=diameter/2
+        left=[];right=[]
+        for row in range(diameter):
+            extent=math.sqrt(max(0,radius*radius-(row+.5-radius)**2))
+            lo=round(radius-extent);hi=diameter-lo
+            left.extend(((x+inset+lo,y+inset+row),(x+inset+lo,y+inset+row+1)))
+            right.extend(((x+inset+hi,y+inset+row),(x+inset+hi,y+inset+row+1)))
+        return path(left+list(reversed(right)),colour)
+    rim=max(2,round(size*.16))
+    out=disk(0,dark)+disk(1,mid)+disk(rim,VOID)
+    radius=(size-2)/2
+    for row in range(1,max(2,round(size*.43))):
+        extent=math.sqrt(max(0,radius*radius-(row+.5-radius)**2))
+        lo=round(radius-extent)
+        out+=rect(x+1+lo,y+1+row,max(1,round(size*.045)),1,light)
+    return out
 
 
 def core(x,y,size):
     """Red-orange nucleus; its position, rather than a needle, carries direction."""
-    return (orb_art(x,y,size,('#521828','#bc3038','#ff8050'))
-            +rect(x+size*.3,y+size*.25,size*.45,size*.45,'#f05830')
-            +rect(x+size*.35,y+size*.25,size*.2,size*.2,'#ffc060'))
+    return (orb_art(x,y,size,('#521828','#bc3038','#ff8050')).replace(
+                f'fill="{VOID}"', 'fill="#f05830"')
+            +rect(round(x+size*.3),round(y+size*.25),max(1,round(size*.15)),max(1,round(size*.15)),'#ffc060'))
+
 
 
 def terrain(w,h,ramp,seed=0,cores=False):
@@ -91,7 +106,7 @@ def pipe(w,h,vertical=False):
 
 def orb(x,y,size,ramp):
     key=next(name for name,colors in RAMPS.items() if colors==ramp) if ramp in RAMPS.values() else ('blue' if ramp[0]=='#183858' else 'green')
-    return f'<use href="#bubble-{key}" x="{x}" y="{y}" width="{size}" height="{size}"/>'
+    return f'<use href="#bubble-{key}-s{size:g}" x="{x}" y="{y}" width="{size}" height="{size}"/>'
 
 
 def frame(w,h,ramp,bubbles=True):
@@ -174,7 +189,7 @@ def bake_bubble_trouble(destination):
     root=Path(destination)
     config=SkinPackConfig('bubble-trouble',VOID,INK,'#d87828',selected='#88d8f8',edge_idle='#6850a0',edge_live='#ffd878',title_height=40,padding=16,window_radius=0,button_radius=0,nine_slice_corner=16,nine_slice_edge=16,title_fill=VOID)
     bake_desktop_skin_pack(config,root)
-    manifest=json.loads((root/'manifest.json').read_text());manifest['version']=4
+    manifest=json.loads((root/'manifest.json').read_text());manifest['version']=5
     families=manifest['families'];families['glyph']={};families['flowchart']={};families['terrain']={}
     families['chrome']['title_bar']={'symbol':'chrome-title_bar','fit':'stretch','intrinsic':{'width':320,'height':40}}
     for name in ('chamber','door','dive','bead','plaque','badge'):
@@ -193,12 +208,10 @@ def bake_bubble_trouble(destination):
                 entry['intrinsic']={'width':32,'height':32}
             if name in ('panel','group','dialog','tab_panel'):entry['intrinsic']={'width':160,'height':96}
             if name=='desktop':entry['intrinsic']={'width':32,'height':32}
-            if name in ('dial_pointer','gauge_pointer'):entry['intrinsic']={'width':64,'height':64}
+            if name in ('knob','gauge','dial_pointer','gauge_pointer'):entry['intrinsic']={'width':124,'height':124}
             if name=='segment':entry['intrinsic']={'width':16,'height':32}
     symbols=[]
     def add(id,w,h,body):symbols.append(f'<symbol id="{id}" viewBox="0 0 {w} {h}" preserveAspectRatio="none">{body}</symbol>')
-    for name,ramp in {**RAMPS,'blue':('#183858','#3868b8','#88d8f8'),'green':('#183840','#388888','#88d8c0')}.items():
-        add('bubble-'+name,16,16,orb_art(0,0,16,ramp))
     shared={}
     all_states=tuple(dict.fromkeys((*STATES,'idle','recent','occupied','running','failed')))
     for family,entries in families.items():
@@ -226,6 +239,12 @@ def bake_bubble_trouble(destination):
     for piece in ('nw','n','ne','w','c','e','sw','s','se'):
         body=('<g opacity="0.90">'+rect(0,0,16,16,VOID)+'</g>') if piece=='c' else (block(16,16) if len(piece)==2 else pipe(16,16, piece in ('w','e')))
         add('chrome-window-'+piece,16,16,body)
+    # Deduplicate diameter-specific artwork while retaining a common pixel grid.
+    ramps={**RAMPS,'blue':('#183858','#3868b8','#88d8f8'),'green':('#183840','#388888','#88d8c0')}
+    references=sorted(set(re.findall(r'href="#bubble-([a-z]+)-s([0-9.]+)"', ''.join(symbols))))
+    for name,diameter in references:
+        size=float(diameter)
+        add(f'bubble-{name}-s{diameter}',size,size,orb_art(0,0,size,ramps[name]))
     # Stroke declarations act as semantic fallback colours; authored parts use fills
     # exclusively so state-symbol ramps retain their distinct three-tone shading.
     manifest['states']={family:{state:{'stroke':RAMPS[state][2]} for state in all_states} for family in families}

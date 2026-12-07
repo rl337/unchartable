@@ -1,7 +1,7 @@
 {
   "schema": "svg-skin-pack/v1",
   "id": "bubble-trouble",
-  "version": 4,
+  "version": 5,
   "baker": "unchartable",
   "tokens": {
     "surface": "#080410",
@@ -1304,8 +1304,8 @@
         "symbol": "instrument-knob",
         "fit": "stretch",
         "intrinsic": {
-          "width": 64,
-          "height": 64
+          "width": 124,
+          "height": 124
         },
         "min_width": 1,
         "min_height": 1,
@@ -1333,8 +1333,8 @@
         "symbol": "instrument-dial_pointer",
         "fit": "stretch",
         "intrinsic": {
-          "width": 64,
-          "height": 64
+          "width": 124,
+          "height": 124
         },
         "min_width": 1,
         "min_height": 1,
@@ -1681,8 +1681,8 @@
         "symbol": "instrument-gauge",
         "fit": "stretch",
         "intrinsic": {
-          "width": 64,
-          "height": 64
+          "width": 124,
+          "height": 124
         },
         "min_width": 1,
         "min_height": 1,
@@ -1710,8 +1710,8 @@
         "symbol": "instrument-gauge_pointer",
         "fit": "stretch",
         "intrinsic": {
-          "width": 64,
-          "height": 64
+          "width": 124,
+          "height": 124
         },
         "min_width": 1,
         "min_height": 1,

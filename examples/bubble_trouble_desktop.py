@@ -37,7 +37,7 @@ class Files:
 @dataclass(frozen=True)
 class Terminal:
     def arrange(self,c,w,h):
-        lines=(('june@bubble-desktop:~ $ skins list','#88d8f8'),('bubble-trouble   bundled   v4','#eee8fc'),('my-amplifier     local     v1','#eee8fc'),('','#eee8fc'),('3 sessions active. Workspace ready.','#b098dc'),('june@bubble-desktop:~ $ _','#ffd878'))
+        lines=(('june@bubble-desktop:~ $ skins list','#88d8f8'),('bubble-trouble   bundled   v5','#eee8fc'),('my-amplifier     local     v1','#eee8fc'),('','#eee8fc'),('3 sessions active. Workspace ready.','#b098dc'),('june@bubble-desktop:~ $ _','#ffd878'))
         return tuple(label(8,8+i*28,line,13,color) for i,(line,color) in enumerate(lines))
 
 
