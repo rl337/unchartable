@@ -34,3 +34,27 @@ class BubbleTroubleTests(unittest.TestCase):
             self.assertIn(colour, artwork)
         for unsupported in ('<filter', '<linearGradient', '<radialGradient', '<image'):
             self.assertNotIn(unsupported, artwork)
+
+    def test_red_nucleus_tracks_knob_value_and_omits_missing(self):
+        from io import BytesIO
+        from PIL import Image
+        from unchartable import Figure, NumericWidget, NumericValue, PillowChartConfig, render
+        pack = load_skin_pack('bubble-trouble')
+        class Config(PillowChartConfig):
+            def get_skin_pack(self):return pack
+        positions = []
+        for value in (0, 50, 100, None):
+            result = render(Figure(NumericWidget('position', NumericValue(value, 0, 100),
+                                                'knob'), 128, 168, padding=0), config=Config)
+            image = Image.open(BytesIO(result.data)).convert('RGB')
+            points = [(x,y) for y in range(128) for x in range(128)
+                      if (lambda c: c[0] > 140 and c[0] > c[1]*1.5 and c[1] < 150)(image.getpixel((x,y)))]
+            if value is None:
+                self.assertFalse(points)
+            else:
+                self.assertTrue(points)
+                positions.append(tuple(sum(p[i] for p in points)/len(points) for i in (0,1)))
+        self.assertLess(positions[0][0], positions[1][0])
+        self.assertLess(positions[1][0], positions[2][0])
+        self.assertGreater(positions[0][1], positions[1][1])
+        self.assertGreater(positions[2][1], positions[1][1])

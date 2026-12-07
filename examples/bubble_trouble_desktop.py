@@ -37,7 +37,7 @@ class Files:
 @dataclass(frozen=True)
 class Terminal:
     def arrange(self,c,w,h):
-        lines=(('june@bubble-desktop:~ $ skins list','#88d8f8'),('bubble-trouble   bundled   v2','#eee8fc'),('my-amplifier     local     v1','#eee8fc'),('','#eee8fc'),('Loaded 3 observers. Host state is authoritative.','#b098dc'),('june@bubble-desktop:~ $ _','#ffd878'))
+        lines=(('june@bubble-desktop:~ $ skins list','#88d8f8'),('bubble-trouble   bundled   v3','#eee8fc'),('my-amplifier     local     v1','#eee8fc'),('','#eee8fc'),('3 sessions active. Workspace ready.','#b098dc'),('june@bubble-desktop:~ $ _','#ffd878'))
         return tuple(label(8,8+i*28,line,13,color) for i,(line,color) in enumerate(lines))
 
 
@@ -45,10 +45,34 @@ class Terminal:
 class Instruments:
     def arrange(self,c,w,h):
         result=[]
-        widgets=(NumericWidget('gain',NumericValue(-3.25,-60,0,.25,'dB','-3.250'),'knob','GAIN'),NumericWidget('level',NumericValue(-12,-60,0,.1,'dBFS','-12.0'),'segmented','OUTPUT',segments=10,peak=-6))
-        result.append(place(widgets[0],c,8,0,170,h-8))
-        result.append(place(widgets[1],c,208,0,w-224,h-8))
+        for x,value,title in ((12,-42,'INPUT'),(172,-12,'DRIVE')):
+            widget=NumericWidget(title,NumericValue(value,-60,0,.25,'dB'), 'knob', title)
+            result.append(place(widget,c,x,12,124,172))
+        result.append(label(300,12,'STEREO OUTPUT',12,'#b098dc'))
+        # Host-owned threshold bands; each cell is the same pack-authored symbol.
+        # Two hollow bubbles per column, with dark cells beyond the observed level.
+        for row,(value,caption) in enumerate(((-3,'L  -3.0 dBFS'),(-9,'R  -9.0 dBFS'))):
+            y=40+row*78
+            for i in range(16):
+                state=('checked' if i<10 else 'running' if i<14 else 'failed') if i<round((value+60)/60*16) else 'inactive'
+                result.append(place(SkinSymbol('instrument','segment',state),c,300+i*17,y,16,32))
+            result.append(label(300,y+38,caption,12))
+        result.append(label(12,205,'RED CORE = POSITION',11,'#a0b4ac'))
         return tuple(result)
+
+
+@dataclass(frozen=True)
+class DesktopWindow:
+    title: str
+    content: object
+    resizable: bool = True
+    def arrange(self,c,w,h):
+        items=list(Window(self.title,self.content).arrange(c,w,h))
+        for i,name in enumerate(('title_minimize','title_maximize','title_close')):
+            items.append(place(SkinSymbol('chrome',name),c,w-112+i*32,4,28,28))
+        if self.resizable:
+            items.append(place(SkinSymbol('chrome','resize_grip'),c,w-24,h-24,24,24))
+        return tuple(items)
 
 
 @dataclass(frozen=True)
@@ -59,9 +83,9 @@ class Execution:
         for title,state,x in specs:
             result.append(place(SkinSymbol('glyph','chamber',state),c,x,4,160,96))
             result.append(label(x+24,42,title,13))
-            result.append(label(x+24,72,state.upper(),10,'#ffd878' if state=='running' else '#b098dc'))
+            result.append(label(x+24,64,state.upper(),10,'#ffd878' if state=='running' else '#b098dc'))
         for x in (160,344):result.extend((Rectangle(x,48,24,4,'#6850a0'),Rectangle(x+16,44,4,12,'#b098dc')))
-        result.append(label(4,124,'2 completed   /   1 running   /   1 queued',12,'#b098dc'))
+        result.append(label(4,124,'2 done  /  1 running  /  1 queued',12,'#b098dc'))
         return tuple(result)
 
 
@@ -69,20 +93,23 @@ class Execution:
 class BubbleDesktop:
     def arrange(self,c,w,h):
         items=[place(SkinSymbol('chrome','desktop'),c,0,0,w,h)]
-        # Exposed biome at the screen edges and floor; quiet working space inside.
-        items.extend((place(SkinSymbol('terrain','bubble_wall'),c,0,48,32,h-48),place(SkinSymbol('terrain','bubble_wall'),c,w-32,48,32,h-48),place(SkinSymbol('terrain','bubble_floor'),c,0,h-80,w,80)))
-        for x,y,s in ((18,35,64),(w-94,46,64),(566,h-110,48),(608,h-92,32),(40,h-102,48),(w-150,h-108,48)):
-            items.append(place(SkinSymbol('glyph','bead'),c,x,y,s,s))
+        # Large cells and irregular fillers form coherent strips of exposed biome.
+        items.extend((place(SkinSymbol('terrain','green_wall'),c,0,44,128,h-44),
+                      place(SkinSymbol('terrain','purple_cluster'),c,w-128,44,128,h-44),
+                      place(SkinSymbol('terrain','bubble_floor'),c,0,h-116,w,116),
+                      place(SkinSymbol('terrain','bubble_cluster'),c,620,44,128,h-44)))
+        for x,y in ((32,400),(w-64,620),(644,400)):
+            items.append(place(SkinSymbol('terrain','breakable'),c,x,y,32,96))
         items.append(Rectangle(0,0,w,44,'#181020'))
         items.extend((label(24,13,'BUBBLE / OS',17,'#d0b8f0'),label(238,15,'File   Edit   View   Workspace',14),label(w-236,15,'LOCAL   09:41   [ON]',13,'#88d8f8')))
-        items.append(place(Window('FILES  /  Skin library',Files()),c,50,90,620,432))
-        items.append(place(Window('TERMINAL  /  Host console',Terminal()),c,708,106,680,304))
-        items.append(place(Window('INSTRUMENTS  /  Shared skin, supplied values',Instruments()),c,708,450,680,330))
-        items.append(place(Window('EXECUTION  /  June role vocabulary',Execution()),c,50,564,620,244))
+        items.append(place(DesktopWindow('FILES / Skin library',Files()),c,70,90,580,432))
+        items.append(place(DesktopWindow('TERMINAL',Terminal()),c,730,106,640,304))
+        items.append(place(DesktopWindow('INSTRUMENTS',Instruments()),c,730,450,640,300))
+        items.append(place(DesktopWindow('EXECUTION',Execution()),c,70,564,580,244))
         # The dock is host layout. Buttons and coloured beads are pack resources.
         items.append(Rectangle(310,h-66,820,54,'#080410'))
         for i,(name,state) in enumerate((('FILES','selected'),('TERMINAL','normal'),('MONITOR','normal'),('SETTINGS','normal'))):
-            x=330+i*194;items.append(place(SkinControl(name,'command',label=name,state=state),c,x,h-61,178,42))
+            x=300+i*194;items.append(place(SkinControl(name,'command',label=name,state=state),c,x,h-61,178,42))
         return tuple(items)
 
 

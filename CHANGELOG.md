@@ -2,6 +2,8 @@
 
 ## Unreleased — complete skin contract candidate
 
+- Add varied hollow bubble terrain, nucleus-position knobs, bubble meters,
+  mechanical window frames and quiet text surfaces to Bubble Trouble.
 - Recreate Bubble Trouble with original pixel bubble artwork, complete desktop and
   instrument resources, June glyph/frontier names, terrain, and an OS example.
 
