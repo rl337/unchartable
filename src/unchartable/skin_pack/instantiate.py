@@ -208,22 +208,28 @@ def _title_baseline(pack: SkinPack) -> tuple[float, float]:
 
 
 def _title_chrome_overlay(pack: SkinPack, index, symbol, width: float, height: float, corner: int) -> Group:
-    """Place the authored window symbol clipped to the title strip."""
+    """Place authored window title/close artwork clipped to content_inset.top.
+
+    Clip height is the fixed layout inset (never scales into the content area).
+    The symbol is scaled so its title band in viewBox maps onto that inset.
+    """
     inset = chrome_content_inset(pack)
     intrinsic_h = float(symbol.intrinsic_height or 0)
     if intrinsic_h < 1:
         raise SkinPackError(
             'families.chrome.window nine_slice requires intrinsic height to place title artwork'
         )
-    title_vb = float(max(inset['top'] - inset['bottom'], corner))
-    clip_h = title_vb / intrinsic_h * height
+    clip_h = float(max(inset['top'], 1))
+    title_vb = float(max(inset['top'] - inset['bottom'], corner, 1))
+    # Map title_vb / intrinsic_h of the symbol onto clip_h scene units.
+    placed_h = clip_h * intrinsic_h / title_vb
     chrome = instantiate_symbol(
         index,
         symbol.symbol,
         x=0,
         y=0,
         width=width,
-        height=height,
+        height=placed_h,
         role='chrome-window-title',
     )
-    return Group(tuple(chrome), clip=(0, 0, width, max(clip_h, 1.0)))
+    return Group(tuple(chrome), clip=(0, 0, width, clip_h))

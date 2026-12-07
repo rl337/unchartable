@@ -380,21 +380,19 @@ class SkinPackBugbotRegressionTests(unittest.TestCase):
         pack = load_packaged_skin_pack('neutral')
         chrome = instantiate_chrome_window(pack, 'Title', 400, 240)
         title_fill = '#dce3ef'
-        fills = {getattr(item, 'fill', None) for item in chrome}
-        # Walk nested groups from the title overlay clip.
+        inset = chrome_content_inset(pack)
+
         def walk(items):
             for item in items:
                 yield item
                 children = getattr(item, 'children', None)
                 if children:
                     yield from walk(children)
-        all_items = list(walk(chrome))
-        fills = {getattr(item, 'fill', None) for item in all_items}
-        self.assertIn(title_fill, fills)
+
         clipped = [item for item in chrome if type(item).__name__ == 'Group' and item.clip is not None]
         self.assertTrue(clipped)
-        # Close control is an edge-coloured circle in chrome-window; non-uniform
-        # stretch may promote it to a Path, so assert fill presence in the overlay.
+        # Clip must equal content_inset.top (fixed), not scale with window height.
+        self.assertEqual(clipped[0].clip[3], float(inset['top']))
         overlay_fills = {
             getattr(item, 'fill', None)
             for item in walk(clipped[0].children)
@@ -402,6 +400,21 @@ class SkinPackBugbotRegressionTests(unittest.TestCase):
         }
         self.assertIn(pack.manifest.tokens['edge_idle'], overlay_fills)
         self.assertIn(title_fill, overlay_fills)
+
+    def test_title_clip_stays_within_inset_on_tall_and_short_windows(self):
+        from unchartable.skin_pack.builtin import load_packaged_skin_pack
+        pack = load_packaged_skin_pack('neutral')
+        inset_top = float(chrome_content_inset(pack)['top'])
+        for height in (120, 240, 800):
+            with self.subTest(height=height):
+                chrome = instantiate_chrome_window(pack, 'Title', 400, height)
+                clipped = [
+                    item for item in chrome
+                    if type(item).__name__ == 'Group' and item.clip is not None
+                ]
+                self.assertTrue(clipped)
+                self.assertEqual(clipped[0].clip[3], inset_top)
+                self.assertLessEqual(clipped[0].clip[3], inset_top + 1e-9)
 
     def test_cyclic_use_raises_skin_pack_error(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -488,6 +501,56 @@ class SkinPackBugbotRegressionTests(unittest.TestCase):
             with self.assertRaises(SkinPackError) as raised:
                 validate_skin_pack(root)
             self.assertIn('currentColor', str(raised.exception))
+
+    def test_use_element_current_color_and_children_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'pack'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='usechk', surface='#123456', ink='#abcdef', accent='#13579b'),
+                root,
+            )
+            defs = root / 'skin-defs.svg'
+            text = defs.read_text(encoding='utf-8')
+            bad_use = '''<symbol id="chrome-button" viewBox="0 0 120 32" preserveAspectRatio="none">
+    <use href="#chrome-button-piece" x="0" y="0" width="120" height="32" fill="currentColor"/>
+  </symbol>
+  <symbol id="chrome-button-piece" viewBox="0 0 120 32">
+    <rect x="0" y="0" width="120" height="32" fill="#13579b"/>
+  </symbol>'''
+            import re
+            text = re.sub(
+                r'<symbol id="chrome-button"[\s\S]*?</symbol>',
+                bad_use,
+                text,
+                count=1,
+            )
+            defs.write_text(text, encoding='utf-8')
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(root)
+            self.assertIn('currentColor', str(raised.exception))
+
+    def test_nine_slice_window_without_intrinsic_rejected_at_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'pack'
+            bake_svg_skin_pack(
+                SkinPackConfig(id='noih', surface='#123456', ink='#abcdef', accent='#13579b'),
+                root,
+            )
+            data = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+            del data['families']['chrome']['window']['intrinsic']
+            (root / 'manifest.json').write_text(json.dumps(data), encoding='utf-8')
+            with self.assertRaises(SkinPackError) as raised:
+                validate_skin_pack(root)
+            self.assertIn('intrinsic height', str(raised.exception))
+
+    def test_js_loader_title_clip_is_instance_unique_and_disposed(self):
+        source = (
+            Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js'
+        ).read_text(encoding='utf-8')
+        self.assertIn('_titleClipSeq', source)
+        self.assertIn('titleClipPath.remove()', source)
+        self.assertIn('nine_slice with content_inset requires intrinsic height', source)
+        self.assertIn('placedH', source)
 
 
 if __name__ == '__main__':

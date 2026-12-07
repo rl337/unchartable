@@ -34,6 +34,9 @@
 - Skin pack follow-up: nine-slice windows overlay clipped `chrome-window` title
   artwork; reject cyclic `<use>` with `SkinPackError`; apply group opacity once;
   reject `currentColor` paints at validation.
+- Skin pack title overlay: clip to fixed `content_inset.top`; require intrinsic
+  height for nine_slice+inset at validation (Python+JS); instance-unique JS
+  clipPaths cleaned on dispose; validate paints/transforms on `<use>` itself.
 - No package release or tag accompanies this cleanup.
 
 ## 0.3.0 — 2026-12-02

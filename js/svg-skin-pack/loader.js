@@ -141,6 +141,12 @@ function assertManifest(raw) {
         }
         assertPositiveInt(entry.nine_slice.corner, 'nine_slice.corner');
         assertPositiveInt(entry.nine_slice.edge, 'nine_slice.edge');
+        if (entry.content_inset) {
+          const ih = entry.intrinsic?.height;
+          if (!Number.isInteger(ih) || ih < 1) {
+            throw new SkinPackError('nine_slice with content_inset requires intrinsic height');
+          }
+        }
       }
       if (entry.fit === 'tile') {
         const width = entry.intrinsic?.width;
@@ -296,6 +302,8 @@ export function ensureDefs(svg, pack) {
  * Create a namespaced group for a symbol instance.
  * Returns { element, resize, setState, dispose }.
  */
+let _titleClipSeq = 0;
+
 export function createInstance(svg, pack, family, name, { width = 100, height = 40, state = 'normal' } = {}) {
   ensureDefs(svg, pack);
   const entry = pack.manifest.families?.[family]?.[name];
@@ -307,6 +315,24 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
     'data-state': state,
   });
   svg.appendChild(g);
+  const titleClipId = `skin-title-clip-${family}-${name}-${++_titleClipSeq}`;
+  let titleClipPath = null;
+
+  function ensureTitleClip(w, clipH) {
+    if (!titleClipPath) {
+      const defs = svg.querySelector('defs') || svg.insertBefore(el('defs'), svg.firstChild);
+      titleClipPath = el('clipPath', { id: titleClipId, clipPathUnits: 'userSpaceOnUse' });
+      titleClipPath.appendChild(el('rect', { x: 0, y: 0, width: w, height: clipH }));
+      defs.appendChild(titleClipPath);
+    } else {
+      const rect = titleClipPath.querySelector('rect');
+      if (rect) {
+        rect.setAttribute('width', String(w));
+        rect.setAttribute('height', String(clipH));
+      }
+    }
+    return titleClipId;
+  }
 
   function paint(w, h) {
     while (g.firstChild) g.removeChild(g.firstChild);
@@ -322,28 +348,19 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
         });
         g.appendChild(use);
       }
-      // Overlay the main symbol clipped to the title strip so title/close artwork
-      // baked into entry.symbol is consumed (matches Python instantiate).
+      // Overlay main symbol clipped to content_inset.top (fixed layout band).
       const inset = entry.content_inset;
-      const intrinsicH = entry.intrinsic?.height;
-      if (inset && Number.isInteger(intrinsicH) && intrinsicH > 0) {
-        const titleVb = Math.max(inset.top - inset.bottom, corner);
-        const clipH = Math.max((titleVb / intrinsicH) * h, 1);
-        const clipId = `skin-title-clip-${family}-${name}-${Math.round(w)}x${Math.round(h)}`;
-        let clip = svg.querySelector(`#${CSS.escape(clipId)}`);
-        if (!clip) {
-          const defs = svg.querySelector('defs') || svg.insertBefore(el('defs'), svg.firstChild);
-          const clipPath = el('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' });
-          clipPath.appendChild(el('rect', { x: 0, y: 0, width: w, height: clipH }));
-          defs.appendChild(clipPath);
-          clip = clipPath;
-        } else {
-          const rect = clip.querySelector('rect');
-          if (rect) {
-            rect.setAttribute('width', String(w));
-            rect.setAttribute('height', String(clipH));
-          }
+      if (inset) {
+        const intrinsicH = entry.intrinsic?.height;
+        if (!Number.isInteger(intrinsicH) || intrinsicH < 1) {
+          throw new SkinPackError(
+            `Symbol ${family}.${name} nine_slice with content_inset requires intrinsic height`,
+          );
         }
+        const clipH = Math.max(inset.top, 1);
+        const titleVb = Math.max(inset.top - inset.bottom, corner, 1);
+        const placedH = (clipH * intrinsicH) / titleVb;
+        const clipId = ensureTitleClip(w, clipH);
         const title = el('g', { 'clip-path': `url(#${clipId})` });
         title.appendChild(
           el('use', {
@@ -351,7 +368,7 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
             x: 0,
             y: 0,
             width: w,
-            height: h,
+            height: placedH,
           }),
         );
         g.appendChild(title);
@@ -406,6 +423,10 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
     },
     dispose() {
       g.remove();
+      if (titleClipPath) {
+        titleClipPath.remove();
+        titleClipPath = null;
+      }
     },
   };
 }

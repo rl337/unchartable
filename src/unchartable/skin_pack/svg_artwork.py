@@ -139,7 +139,7 @@ def _walk_supported(
             raise SkinPackError(f'Skin pack symbol {symbol_id!r} use references missing id {ref!r}')
         # Keep the full seen chain — do not restart via assert_supported_symbol_tree.
         _walk_supported(target, symbol_id=ref, index=index, seen=(*seen, ref))
-        return
+        # Fall through: still validate transform/paint/children on the <use> itself.
     transform = node.get('transform')
     if transform:
         _parse_transform(transform, label=f'symbol {symbol_id!r}')

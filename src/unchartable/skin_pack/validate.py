@@ -312,6 +312,13 @@ def _check_family_symbols(manifest: PackManifest, symbol_ids: set[str]) -> None:
                     raise SkinPackError(
                         f'families.{family_name}.{name} fit tile requires intrinsic width/height'
                     )
+            if symbol.fit == 'nine_slice' and symbol.content_inset is not None:
+                # Title overlay maps symbol title band onto content_inset.top; needs intrinsic.
+                if symbol.intrinsic_height is None or symbol.intrinsic_height < 1:
+                    raise SkinPackError(
+                        f'families.{family_name}.{name} nine_slice with content_inset '
+                        f'requires intrinsic height'
+                    )
             if symbol.nine_slice is not None:
                 prefix = symbol.nine_slice.symbol_prefix
                 for piece in ('nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w', 'c'):
