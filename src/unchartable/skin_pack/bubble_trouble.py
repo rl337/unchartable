@@ -124,6 +124,9 @@ def art(name,w,h,ramp):
     if name=='meter_track':return rect(0,0,w,h,VOID)
     if name=='resize_grip':
         return block(w,h)+rect(w*.6,h*.55,2,h*.3,INK)+rect(w*.75,h*.4,2,h*.45,INK)
+    if name=='title_bar':
+        active=ramp==RAMPS['active']
+        return rect(0,0,w,h,'#b9a0d0' if active else '#243034')+rect(0,0,w,3,'#e8d8f8' if active else '#a0b4ac')+rect(0,h-2,w,2,'#786088' if active else '#506860')
     if name.startswith('title_'):
         out=block(w,h)
         if name=='title_close':
@@ -171,8 +174,9 @@ def bake_bubble_trouble(destination):
     root=Path(destination)
     config=SkinPackConfig('bubble-trouble',VOID,INK,'#d87828',selected='#88d8f8',edge_idle='#6850a0',edge_live='#ffd878',title_height=40,padding=16,window_radius=0,button_radius=0,nine_slice_corner=16,nine_slice_edge=16,title_fill=VOID)
     bake_desktop_skin_pack(config,root)
-    manifest=json.loads((root/'manifest.json').read_text());manifest['version']=3
+    manifest=json.loads((root/'manifest.json').read_text());manifest['version']=4
     families=manifest['families'];families['glyph']={};families['flowchart']={};families['terrain']={}
+    families['chrome']['title_bar']={'symbol':'chrome-title_bar','fit':'stretch','intrinsic':{'width':320,'height':40}}
     for name in ('chamber','door','dive','bead','plaque','badge'):
         w,h=(48,80) if name=='door' else ((32,32) if name in ('bead','badge') else (160,96))
         families['glyph'][name]={'symbol':'glyph-'+name,'fit':'stretch','intrinsic':{'width':w,'height':h},'min_width':w,'min_height':h}
@@ -220,7 +224,7 @@ def bake_bubble_trouble(destination):
                 entry['state_symbols'][state]=sid
     # Nine-slice pieces keep blocks and pipe joints at native size.
     for piece in ('nw','n','ne','w','c','e','sw','s','se'):
-        body=rect(0,0,16,16,VOID) if piece=='c' else (block(16,16) if len(piece)==2 else pipe(16,16, piece in ('w','e')))
+        body=('<g opacity="0.90">'+rect(0,0,16,16,VOID)+'</g>') if piece=='c' else (block(16,16) if len(piece)==2 else pipe(16,16, piece in ('w','e')))
         add('chrome-window-'+piece,16,16,body)
     # Stroke declarations act as semantic fallback colours; authored parts use fills
     # exclusively so state-symbol ramps retain their distinct three-tone shading.

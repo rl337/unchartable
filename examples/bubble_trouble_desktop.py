@@ -37,7 +37,7 @@ class Files:
 @dataclass(frozen=True)
 class Terminal:
     def arrange(self,c,w,h):
-        lines=(('june@bubble-desktop:~ $ skins list','#88d8f8'),('bubble-trouble   bundled   v3','#eee8fc'),('my-amplifier     local     v1','#eee8fc'),('','#eee8fc'),('3 sessions active. Workspace ready.','#b098dc'),('june@bubble-desktop:~ $ _','#ffd878'))
+        lines=(('june@bubble-desktop:~ $ skins list','#88d8f8'),('bubble-trouble   bundled   v4','#eee8fc'),('my-amplifier     local     v1','#eee8fc'),('','#eee8fc'),('3 sessions active. Workspace ready.','#b098dc'),('june@bubble-desktop:~ $ _','#ffd878'))
         return tuple(label(8,8+i*28,line,13,color) for i,(line,color) in enumerate(lines))
 
 
@@ -66,8 +66,11 @@ class DesktopWindow:
     title: str
     content: object
     resizable: bool = True
+    active: bool = False
     def arrange(self,c,w,h):
         items=list(Window(self.title,self.content).arrange(c,w,h))
+        items.append(place(SkinSymbol('chrome','title_bar','active' if self.active else 'normal'),c,0,0,w,40))
+        items.append(label(18,13,self.title,16,'#180f24' if self.active else '#eee8fc'))
         for i,name in enumerate(('title_minimize','title_maximize','title_close')):
             items.append(place(SkinSymbol('chrome',name),c,w-112+i*32,4,28,28))
         if self.resizable:
@@ -93,18 +96,20 @@ class Execution:
 class BubbleDesktop:
     def arrange(self,c,w,h):
         items=[place(SkinSymbol('chrome','desktop'),c,0,0,w,h)]
-        # Large cells and irregular fillers form coherent strips of exposed biome.
-        items.extend((place(SkinSymbol('terrain','green_wall'),c,0,44,128,h-44),
-                      place(SkinSymbol('terrain','purple_cluster'),c,w-128,44,128,h-44),
-                      place(SkinSymbol('terrain','bubble_floor'),c,0,h-116,w,116),
-                      place(SkinSymbol('terrain','bubble_cluster'),c,620,44,128,h-44)))
+        # One continuous dimmed biome, including the pixels beneath every window.
+        wallpaper=[]
+        for y in range(44,int(h),128):
+            for x in range(0,int(w),128):
+                name=('green_wall','bubble_cluster','purple_cluster','bubble_floor')[(x//128+y//128)%4]
+                wallpaper.append(place(SkinSymbol('terrain',name),c,x,y,128,128))
+        items.append(Group(tuple(wallpaper),clip=(0,44,w,h-44),opacity=0.42))
         for x,y in ((32,400),(w-64,620),(644,400)):
             items.append(place(SkinSymbol('terrain','breakable'),c,x,y,32,96))
         items.append(Rectangle(0,0,w,44,'#181020'))
         items.extend((label(24,13,'BUBBLE / OS',17,'#d0b8f0'),label(238,15,'File   Edit   View   Workspace',14),label(w-236,15,'LOCAL   09:41   [ON]',13,'#88d8f8')))
         items.append(place(DesktopWindow('FILES / Skin library',Files()),c,70,90,580,432))
         items.append(place(DesktopWindow('TERMINAL',Terminal()),c,730,106,640,304))
-        items.append(place(DesktopWindow('INSTRUMENTS',Instruments()),c,730,450,640,300))
+        items.append(place(DesktopWindow('INSTRUMENTS',Instruments(),active=True),c,730,450,640,300))
         items.append(place(DesktopWindow('EXECUTION',Execution()),c,70,564,580,244))
         # The dock is host layout. Buttons and coloured beads are pack resources.
         items.append(Rectangle(310,h-66,820,54,'#080410'))

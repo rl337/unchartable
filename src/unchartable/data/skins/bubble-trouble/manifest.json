@@ -1,7 +1,7 @@
 {
   "schema": "svg-skin-pack/v1",
   "id": "bubble-trouble",
-  "version": 3,
+  "version": 4,
   "baker": "unchartable",
   "tokens": {
     "surface": "#080410",
@@ -1211,6 +1211,33 @@
           "occupied": "chrome-selection-occupied",
           "running": "chrome-selection-pressed",
           "failed": "chrome-selection-failed"
+        }
+      },
+      "title_bar": {
+        "symbol": "chrome-title_bar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 320,
+          "height": 40
+        },
+        "state_symbols": {
+          "normal": "chrome-title_bar",
+          "hover": "chrome-title_bar",
+          "pressed": "chrome-title_bar-pressed",
+          "focused": "chrome-title_bar",
+          "disabled": "chrome-title_bar",
+          "selected": "chrome-title_bar",
+          "checked": "chrome-title_bar",
+          "unavailable": "chrome-title_bar",
+          "active": "chrome-title_bar-pressed",
+          "inactive": "chrome-title_bar",
+          "connected": "chrome-title_bar",
+          "disconnected": "chrome-title_bar",
+          "idle": "chrome-title_bar",
+          "recent": "chrome-title_bar",
+          "occupied": "chrome-title_bar",
+          "running": "chrome-title_bar-pressed",
+          "failed": "chrome-title_bar"
         }
       }
     },

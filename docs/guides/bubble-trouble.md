@@ -60,3 +60,9 @@ minimise, maximise and close symbols plus a resize grip. These are static
 rendered affordances, not implemented window-management interactions. Mobile
 hosts should omit desktop controls; OS-specific policy across other skins is
 not changed by this artwork revision.
+
+The latest desktop uses continuous wallpaper at 42% opacity over the dark
+canvas. Window centres are 90% opaque, so only a faint trace of the wallpaper
+shows through; text and controls remain fully opaque. `chrome.title_bar` offers
+a green normal state and light-purple active state. The example host selects
+the active window and uses dark title ink on the light active band.

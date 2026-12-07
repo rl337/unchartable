@@ -2,6 +2,8 @@
 
 ## Unreleased — complete skin contract candidate
 
+- Dim continuous Bubble Trouble wallpaper, add subtly translucent window panes,
+  and distinguish the active window with a light-purple title band.
 - Add varied hollow bubble terrain, nucleus-position knobs, bubble meters,
   mechanical window frames and quiet text surfaces to Bubble Trouble.
 - Recreate Bubble Trouble with original pixel bubble artwork, complete desktop and
