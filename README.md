@@ -104,4 +104,6 @@ See [the host contract](docs/requirements/skin-host-contract.md),
 [downloadable skins](https://rl337.org/unchartable/external-skins.html).
 The new release must pass downstream wheel qualification before publication.
 
+[Bubble Trouble](docs/guides/bubble-trouble.md) includes a reproducible bubble-biome desktop simulation with shared instrument controls.
+
 Bundled and project-owned skins share one registry. See [skin discovery](docs/guides/skin-discovery.md). Run `python -m unchartable.skin_pack --list` to enumerate bundled IDs, or `--library build/skin-library` to export a browser-ready library with automatic discovery.

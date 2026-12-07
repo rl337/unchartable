@@ -2,6 +2,9 @@
 
 ## Unreleased — complete skin contract candidate
 
+- Recreate Bubble Trouble with original pixel bubble artwork, complete desktop and
+  instrument resources, June glyph/frontier names, terrain, and an OS example.
+
 - Reject ignored SVG attributes; preserve symbol transforms/opacity and inherited paint.
 - Validate browser artwork, isolate resource IDs and state, and dispose owned definitions.
 - Add complete digital/analogue external packs and controlled widget snapshots/adapters.
@@ -23,10 +26,10 @@
   `biscuitbox-desktop`), and Python instantiate for Window/Button chrome.
   Profiles: `chrome-basic`, `biscuitbox-desktop-v1` (window+button+launcher;
   remaining chrome symbols documented), `june-bubble-trouble` (glyph +
-  `states.frontier`; geometric stub defs — full BT art is a later port).
+  `states.frontier`; legacy baker profile; bundled Bubble Trouble now uses desktop-instruments-v1).
   **Breaking:** remove `WidgetSkin.window_chrome` / `button`; hosts consume
   chrome only via skin packs (`ChartConfig.get_skin_pack()`). JS loader MVP
-  at `js/svg-skin-pack/`. Follow-on: fuller BT glyph art, remaining BiscuitBox
+  at `js/svg-skin-pack/`. Follow-on: remaining BiscuitBox
   chrome symbols, bundled JS ZIP unzip.
 - Harden SVG Skin Pack v1: reject all event-handler attrs / `foreignObject` /
   `javascript:` in defs (Python + JS); refuse non-positive nine-slice edge/

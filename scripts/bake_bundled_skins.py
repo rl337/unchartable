@@ -10,6 +10,7 @@ import json
 import xml.etree.ElementTree as ET
 from unchartable import SkinPackConfig, bake_desktop_skin_pack, validate_skin_pack
 from unchartable.widget_skin import NAMED_PALETTES
+from unchartable.skin_pack.bubble_trouble import bake_bubble_trouble
 
 ROOT=Path(__file__).resolve().parents[1]/'src/unchartable/data/skins'
 # id: surface, ink, accent, border, title, desktop, menu, dock, corner
@@ -52,6 +53,7 @@ def main():
     for name,style in OS_SKINS.items():
         surface,ink,accent,edge,title,*_=style
         write_pack(name,SkinPackConfig(name,surface,ink,accent,selected=accent,edge_idle=edge,edge_live=accent,title_fill=title,window_radius=style[-1]),os_style=style)
+    bake_bubble_trouble(ROOT/'bubble-trouble')
     entries=[dict(id=p.name,href=p.name+'/',profile=json.loads((p/'manifest.json').read_text()).get('profile')) for p in sorted(ROOT.iterdir()) if p.is_dir() and (p/'manifest.json').is_file()]
     (ROOT/'skins.json').write_text(json.dumps(dict(schema='svg-skin-catalog/v1',skins=entries),indent=2)+'\n')
 

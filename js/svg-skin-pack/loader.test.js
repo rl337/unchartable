@@ -17,7 +17,7 @@ test('reject missing symbols, external fetch, ignored attributes and recursive u
  }
 });
 test('every production pack validates and creates every appearance',()=>{
- for(const id of ['studio-digital','studio-analogue','benthic','skittles','watercolor','dusk','neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio']) {
+ for(const id of ['bubble-trouble','studio-digital','studio-analogue','benthic','skittles','watercolor','dusk','neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio']) {
   const p=pack(id);validateArtwork(p.manifest,p.defsText);
   const root=svg();for(const [family,entries] of Object.entries(p.manifest.families)) for(const name of Object.keys(entries)) {
    const inst=createInstance(root,p,family,name,{width:320,height:200});inst.resize(420,240);inst.dispose();
