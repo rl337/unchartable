@@ -43,7 +43,7 @@ class GalleryTests(unittest.TestCase):
         renderables = {name for name in unchartable.__all__ if hasattr(getattr(unchartable,name),'arrange')} - {'Component'}
         self.assertFalse(renderables-covered, 'New renderable APIs need gallery inventory coverage')
         for recipe in RECIPES:
-            text = (ROOT / 'docs/reference/charts' / (recipe.slug+'.rst')).read_text()
+            text = (ROOT / 'docs/reference/charts' / (recipe.slug+'.rst')).read_text(encoding='utf-8')
             import doctest
             statements = '\n'.join(e.source.rstrip() for e in doctest.DocTestParser().get_examples(text))
             self.assertIn('\n'.join(line for line in recipe.source.splitlines() if not line.lstrip().startswith('#')), statements)
@@ -88,9 +88,9 @@ class GalleryTests(unittest.TestCase):
             self.assertTrue(svg.tag.endswith('svg'))
             self.assertGreater(len(list(svg.iter())), 10)
         self.assertTrue((output/'skin-playground.js').is_file())
-        self.assertIn('id="desktop"',(output/'skin-playground.html').read_text())
+        self.assertIn('id="desktop"',(output/'skin-playground.html').read_text(encoding='utf-8'))
         for html_path in output.glob('*.html'):
-            text = html_path.read_text()
+            text = html_path.read_text(encoding='utf-8')
             parser = Links()
             parser.feed(text)
             if not html_path.name.startswith('api') and html_path.name!='skin-playground.html':

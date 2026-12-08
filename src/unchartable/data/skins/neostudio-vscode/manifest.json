@@ -62,7 +62,22 @@
           "height": 32
         },
         "min_width": 1,
-        "min_height": 1
+        "min_height": 1,
+        "state_group": "window_controls",
+        "state_symbols": {
+          "normal": "chrome-title_close",
+          "hover": "chrome-title_close-hover",
+          "pressed": "chrome-title_close-pressed",
+          "focused": "chrome-title_close-focused",
+          "disabled": "chrome-title_close-disabled",
+          "selected": "chrome-title_close-selected",
+          "checked": "chrome-title_close-checked",
+          "unavailable": "chrome-title_close-unavailable",
+          "active": "chrome-title_close-active",
+          "inactive": "chrome-title_close-inactive",
+          "connected": "chrome-title_close-connected",
+          "disconnected": "chrome-title_close-disconnected"
+        }
       },
       "title_minimize": {
         "symbol": "chrome-title_minimize",
@@ -72,7 +87,22 @@
           "height": 32
         },
         "min_width": 1,
-        "min_height": 1
+        "min_height": 1,
+        "state_group": "window_controls",
+        "state_symbols": {
+          "normal": "chrome-title_minimize",
+          "hover": "chrome-title_minimize-hover",
+          "pressed": "chrome-title_minimize-pressed",
+          "focused": "chrome-title_minimize-focused",
+          "disabled": "chrome-title_minimize-disabled",
+          "selected": "chrome-title_minimize-selected",
+          "checked": "chrome-title_minimize-checked",
+          "unavailable": "chrome-title_minimize-unavailable",
+          "active": "chrome-title_minimize-active",
+          "inactive": "chrome-title_minimize-inactive",
+          "connected": "chrome-title_minimize-connected",
+          "disconnected": "chrome-title_minimize-disconnected"
+        }
       },
       "title_maximize": {
         "symbol": "chrome-title_maximize",
@@ -82,7 +112,22 @@
           "height": 32
         },
         "min_width": 1,
-        "min_height": 1
+        "min_height": 1,
+        "state_group": "window_controls",
+        "state_symbols": {
+          "normal": "chrome-title_maximize",
+          "hover": "chrome-title_maximize-hover",
+          "pressed": "chrome-title_maximize-pressed",
+          "focused": "chrome-title_maximize-focused",
+          "disabled": "chrome-title_maximize-disabled",
+          "selected": "chrome-title_maximize-selected",
+          "checked": "chrome-title_maximize-checked",
+          "unavailable": "chrome-title_maximize-unavailable",
+          "active": "chrome-title_maximize-active",
+          "inactive": "chrome-title_maximize-inactive",
+          "connected": "chrome-title_maximize-connected",
+          "disconnected": "chrome-title_maximize-disconnected"
+        }
       },
       "title_restore": {
         "symbol": "chrome-title_restore",
@@ -92,7 +137,22 @@
           "height": 32
         },
         "min_width": 1,
-        "min_height": 1
+        "min_height": 1,
+        "state_group": "window_controls",
+        "state_symbols": {
+          "normal": "chrome-title_restore",
+          "hover": "chrome-title_restore-hover",
+          "pressed": "chrome-title_restore-pressed",
+          "focused": "chrome-title_restore-focused",
+          "disabled": "chrome-title_restore-disabled",
+          "selected": "chrome-title_restore-selected",
+          "checked": "chrome-title_restore-checked",
+          "unavailable": "chrome-title_restore-unavailable",
+          "active": "chrome-title_restore-active",
+          "inactive": "chrome-title_restore-inactive",
+          "connected": "chrome-title_restore-connected",
+          "disconnected": "chrome-title_restore-disconnected"
+        }
       },
       "resize_grip": {
         "symbol": "chrome-resize_grip",
@@ -445,6 +505,15 @@
         },
         "min_width": 1,
         "min_height": 1
+      },
+      "title_bar": {
+        "symbol": "chrome-title_bar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "state_group": "window_controls"
       }
     },
     "instrument": {
@@ -791,6 +860,44 @@
         "fill": "#555b66",
         "stroke": "#c9cbd0"
       }
+    },
+    "window_controls": {
+      "normal": {
+        "stroke": "#555b66"
+      },
+      "hover": {
+        "stroke": "#555b66"
+      },
+      "pressed": {
+        "stroke": "#555b66"
+      },
+      "focused": {
+        "stroke": "#555b66"
+      },
+      "disabled": {
+        "stroke": "#555b66"
+      },
+      "selected": {
+        "stroke": "#555b66"
+      },
+      "checked": {
+        "stroke": "#555b66"
+      },
+      "unavailable": {
+        "stroke": "#555b66"
+      },
+      "active": {
+        "stroke": "#555b66"
+      },
+      "inactive": {
+        "stroke": "#555b66"
+      },
+      "connected": {
+        "stroke": "#555b66"
+      },
+      "disconnected": {
+        "stroke": "#555b66"
+      }
     }
   },
   "styles": {
@@ -800,7 +907,11 @@
         "close",
         "minimize",
         "maximize"
-      ]
+      ],
+      "title_background": "#2d2d30",
+      "active_title_background": "#2d2d30",
+      "title_height": 44,
+      "margin": 12.0
     }
   }
 }

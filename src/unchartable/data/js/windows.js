@@ -22,20 +22,23 @@ export function createWindow(svg,pack,initial,{onEvent=()=>{}}={}){
  const emit=(type,extra={})=>onEvent({id:model.id,type,...extra});
  function paint(){
   const p=windowLayout(pack.manifest,model),styles=resolveStyles(pack.manifest),s=styles.window;
-  owned.forEach(x=>x.dispose());owned=[];element.replaceChildren();
+  owned=[];
   const part=(name,w,h,x=0,y=0,state='normal')=>{const c=createInstance(svg,pack,'chrome',name,{width:w,height:h,state});owned.push(c);c.element.setAttribute('transform',`translate(${x} ${y})`);element.appendChild(c.element);return c.element;};
-  if(p.content_visible)part('window',p.width,p.height);part('toolbar',p.width,s.title_height,0,0,model.active?'active':'inactive');
+  if(p.content_visible)part('window',p.width,p.height);part(pack.manifest.families.chrome.title_bar?'title_bar':'toolbar',p.width,s.title_height,0,0,model.active?'active':'inactive');
   const text=document.createElementNS(ns,'text'),font=styles.typography.menu;
-  const titleBackground=pack.manifest.states?.chrome?.[model.active?'active':'inactive']?.fill||styles.palette.canvas;
+  const titleBackground=s[model.active?'active_title_background':'title_background'];
   const titleInk=contrast(pack.manifest.tokens.ink,titleBackground)>=4.5?pack.manifest.tokens.ink:contrast('#ffffff',titleBackground)>contrast('#000000',titleBackground)?'#ffffff':'#000000';
   text.textContent=model.title||'';for(const[k,v]of Object.entries({x:p.title.x,y:p.title.y+font.size,'font-size':font.size,'font-family':{'sans-serif':portableSans,monospace:portableMono,serif:portableSerif}[font.family],'font-weight':font.weight,'font-style':font.style,fill:titleInk}))text.setAttribute(k,v);element.appendChild(text);
   if(text.getComputedTextLength&&text.getComputedTextLength()>p.title.width||font.size>p.title.height)throw new Error('Window title exceeds measured bounds');
   for(const c of p.controls){
-   const button=part(c.symbol,c.width,c.height,c.x,c.y,c.enabled?'normal':'disabled');button.setAttribute('role','button');button.setAttribute('aria-label',c.intent);button.setAttribute('aria-disabled',String(!c.enabled));button.setAttribute('tabindex',c.enabled?'0':'-1');button.dataset.controlId=c.id;
+   const button=part(c.symbol,c.width,c.height,c.x,c.y,c.enabled?(model.active?'normal':'inactive'):'disabled');button.setAttribute('role','button');button.setAttribute('aria-label',c.intent);button.setAttribute('aria-disabled',String(!c.enabled));button.setAttribute('tabindex',c.enabled?'0':'-1');button.dataset.controlId=c.id;
+   const control=owned.at(-1),rest=()=>control.setState(c.enabled?(model.active?'normal':'inactive'):'disabled');
+   for(const [event,state] of [['pointerenter','hover'],['pointerdown','pressed'],['focus','focused']])button.addEventListener(event,()=>{if(c.enabled)control.setState(state);});
+   for(const event of ['pointerleave','pointerup','pointercancel','blur'])button.addEventListener(event,rest);
    button.addEventListener('click',()=>{if(c.enabled)emit(c.intent,{control_id:c.id});});
    button.addEventListener('keydown',e=>{if(c.enabled&&!e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();emit(c.intent,{control_id:c.id});}});
   }
-  const contentNode=document.createElementNS(ns,'svg');for(const[k,v]of Object.entries({...p.content,overflow:'hidden'}))contentNode.setAttribute(k,v);contentNode.setAttribute('data-window-content',model.id);if(content)while(content.firstChild)contentNode.appendChild(content.firstChild);if(p.content_visible)element.appendChild(contentNode);
+  const contentNode=document.createElementNS(ns,'svg');for(const[k,v]of Object.entries({...p.content,overflow:'hidden'}))contentNode.setAttribute(k,v);contentNode.setAttribute('data-window-content',model.id);if(p.content_visible)element.appendChild(contentNode);
   if(p.resize.enabled){const r=p.resize,grip=part('resize_grip',r.width,r.height,r.x,r.y);grip.setAttribute('role','button');grip.setAttribute('aria-label','Resize window');grip.setAttribute('tabindex','0');
    const local=e=>{const m=element.getScreenCTM?.();if(!m)return {x:e.clientX,y:e.clientY};const inverse=m.inverse();return {x:inverse.a*e.clientX+inverse.c*e.clientY+inverse.e,y:inverse.b*e.clientX+inverse.d*e.clientY+inverse.f};};
    grip.addEventListener('pointerdown',e=>{drag={...local(e),width:model.width,height:model.height};grip.setPointerCapture?.(e.pointerId);});
@@ -46,9 +49,10 @@ export function createWindow(svg,pack,initial,{onEvent=()=>{}}={}){
    grip.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const step=e.shiftKey?1:8;emit('resize',{bounds:{width:Math.max(p.minimum[0],model.width+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0)),height:Math.max(p.minimum[1],model.height+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0))}});}});
   }
   if(model.focused){const h=p.content_visible?p.height:s.title_height;for(const [x,y,w,h2]of [[0,0,p.width,2],[0,h-2,p.width,2],[0,0,2,h],[p.width-2,0,2,h]]){const clip=document.createElementNS(ns,'svg');for(const[k,v]of Object.entries({x,y,width:w,height:h2,viewBox:`${x} ${y} ${w} ${h2}`,overflow:'hidden'}))clip.setAttribute(k,v);const ring=part('focus_ring',p.width,h,0,0,'focused');clip.appendChild(ring);element.appendChild(clip);}}
+  if(content)while(content.firstChild)contentNode.appendChild(content.firstChild);
   return contentNode;
  }
  let content;
  try{content=paint();}catch(e){owned.forEach(x=>x.dispose());element.remove();throw e;}
- return {element,get content(){return content;},get model(){return structuredClone(model);},update(next){windowLayout(pack.manifest,next);if(next.id!==model.id)throw new Error('Window id is immutable');drag=null;model=structuredClone(next);content=paint();},dispose(){drag=null;owned.forEach(x=>x.dispose());element.remove();}};
+ return {element,get content(){return content;},get model(){return structuredClone(model);},update(next){windowLayout(pack.manifest,next);if(next.id!==model.id)throw new Error('Window id is immutable');const previous=model,oldOwned=owned,oldNodes=[...element.childNodes];drag=null;model=structuredClone(next);try{const nextContent=paint();oldOwned.forEach(x=>x.dispose());oldNodes.forEach(n=>n.remove());content=nextContent;}catch(error){owned.forEach(x=>x.dispose());for(const n of [...element.childNodes])if(!oldNodes.includes(n))n.remove();owned=oldOwned;model=previous;throw error;}},dispose(){drag=null;owned.forEach(x=>x.dispose());element.remove();}};
 }

@@ -183,3 +183,9 @@ over-range compact meters, PNG decode/placement and signed-polar paths.
 Consumer production fixtures, full appearance migration and human screenshot
 acceptance remain required. A passing shared fixture is not evidence that all
 nine equipment appearances or every workstation timeline have been migrated.
+
+Authored desktop chrome may provide `chrome.title_bar`; otherwise controlled
+windows use `chrome.toolbar`. Declare `styles.window.title_background` and
+`active_title_background` to match its pixels so native titles remain readable.
+An optional symbol `state_group` selects a dedicated state paint table, useful
+for multicolour title controls whose fills must survive hover/active states.

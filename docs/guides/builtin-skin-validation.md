@@ -79,3 +79,16 @@ pack resources. CI's real Chromium job cycles every skin, checks state retention
 exercises controls and saves a screenshot per pack. The browser fixture is
 `js/svg-skin-pack/browser-playground-check.mjs`; screenshots remain review evidence,
 not an automatic declaration of production parity.
+
+Batch 3 covers `neostudio-macos`, `neostudio-linux`, `neostudio-vscode` and
+`neostudio-lm-studio`: authored title bars, OS control placement, traffic-light
+colour preservation, matching restore artwork and inactive/disabled states.
+Batch 4 covers `bubble-trouble`: active purple/inactive green title bars,
+contrast-safe titles, square resize artwork, bounded terrain tiles and a dimmed
+native bubble wallpaper. Its existing 32-pixel detailed, flat-colour bubble
+artwork and red-nucleus control pointers are retained. The gallery lets the
+skin's translucent centre show through rather than adding a solid content fill.
+
+Regression coverage checks both runtime state-group handling, failed browser
+repaint rollback, maximize/restore, title contrast and bubble tile bounds.
+These batches still require consumer review of the immutable release candidate.

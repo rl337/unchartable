@@ -84,9 +84,12 @@ class PackSymbol:
     intrinsic_width: int | None = None
     intrinsic_height: int | None = None
     state_symbols: Mapping[str, str] | None = None
+    state_group: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {'symbol': self.symbol, 'fit': self.fit}
+        if self.state_group is not None:
+            data['state_group'] = self.state_group
         if self.state_symbols is not None:
             data['state_symbols'] = dict(self.state_symbols)
         if self.nine_slice is not None:

@@ -142,6 +142,10 @@ def _parse_manifest(raw: dict[str, Any]) -> PackManifest:
             symbols[symbol_name] = _parse_symbol(family_name, symbol_name, entry)
         families[family_name] = symbols
     states = _parse_states(raw.get('states'))
+    for entries in families.values():
+        for entry in entries.values():
+            if entry.state_group is not None and entry.state_group not in (states or {}):
+                raise SkinPackError('Unknown symbol state_group')
     # Strip before profile checks so padded names cannot skip requirements.
     profile_name = profile.strip() if isinstance(profile, str) else None
     _check_profile_and_families(profile_name, families, states)
@@ -293,7 +297,11 @@ def _parse_symbol(family: str, name: str, entry: Any) -> PackSymbol:
     variants = entry.get('state_symbols')
     if variants is not None and (not isinstance(variants, dict) or not variants or any(not isinstance(k,str) or not isinstance(v,str) or not v for k,v in variants.items())):
         raise SkinPackError(f'{label}.state_symbols must map state names to symbol IDs')
+    group = entry.get('state_group')
+    if group is not None and (not isinstance(group,str) or not group.strip()):
+        raise SkinPackError(f'{label}.state_group must be a nonempty string')
     return PackSymbol(
+        state_group=group,
         state_symbols=variants,        name=name,
         symbol=symbol.strip(),
         fit=fit,

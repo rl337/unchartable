@@ -103,7 +103,7 @@ def terrain(w,h,ramp,seed=0,cores=False):
            (0,34,16),(18,34,12),(34,20,48),(84,30,20),(106,30,20),
            (0,54,28),(0,84,44),(30,70,20),(52,72,16),(72,70,56),
            (48,94,32),(0,130,16),(84,0,12),(18,116,12),(34,116,12),
-           (80,112,16),(100,128,12),(112,114,16),(20,66,12),(88,52,16))
+           (80,112,16),(100,128,12),(112,112,16),(20,66,12),(88,52,16))
     out=rect(0,0,w,h,VOID)
     for i,(x,y,z) in enumerate(cells):
         if y>=128:continue
@@ -143,7 +143,7 @@ def frame(w,h,ramp,bubbles=True):
     else:out+=rect(4,4,w-8,2,mid)+rect(4,4,2,h-8,light)
     return out
 
-def art(name,w,h,ramp):
+def art(name,w,h,ramp,state='normal'):
     dark,mid,light=ramp
     if name in ('knob','gauge'):
         return orb(0,0,min(w,h),('#184038','#409870','#a0e8a0'))
@@ -165,7 +165,7 @@ def art(name,w,h,ramp):
     if name=='resize_grip':
         return block(w,h)+rect(w*.6,h*.55,2,h*.3,INK)+rect(w*.75,h*.4,2,h*.45,INK)
     if name=='title_bar':
-        active=ramp==RAMPS['active']
+        active=state=='active'
         return rect(0,0,w,h,'#b9a0d0' if active else '#243034')+rect(0,0,w,3,'#e8d8f8' if active else '#a0b4ac')+rect(0,h-2,w,2,'#786088' if active else '#506860')
     if name.startswith('title_'):
         out=block(w,h)
@@ -177,7 +177,7 @@ def art(name,w,h,ramp):
         return out
     if name in ('button','readout','numeric_field','stepper','tab','menu_item'):
         return rect(0,0,w,h,ramp[0])+rect(0,h-2,w,2,ramp[1])+rect(0,0,2,h,ramp[2])
-    if name=='desktop':return rect(0,0,w,h,VOID)
+    if name=='desktop':return rect(0,0,w,h,VOID)+'<g opacity="0.35">'+terrain(w,h,('#184038','#409870','#a0e8a0'),2,True)+'</g>'
     if name in ('chamber','dive'):
         out=frame(w,h,ramp)
         if name=='dive':out+=orb(w-36,h/2-10,20,ramp)+path(((w-28,h/2-4),(w-22,h/2),(w-28,h/2+4)),INK)
@@ -214,7 +214,8 @@ def bake_bubble_trouble(destination):
     root=Path(destination)
     config=SkinPackConfig('bubble-trouble',VOID,INK,'#d87828',selected='#88d8f8',edge_idle='#6850a0',edge_live='#ffd878',title_height=40,padding=16,window_radius=0,button_radius=0,nine_slice_corner=16,nine_slice_edge=16,title_fill=VOID)
     bake_desktop_skin_pack(config,root)
-    manifest=json.loads((root/'manifest.json').read_text());manifest['version']=5
+    manifest=json.loads((root/'manifest.json').read_text());manifest['version']=6
+    manifest['styles']={'window':{'title_height':40,'margin':10,'title_background':'#243034','active_title_background':'#b9a0d0'}}
     families=manifest['families'];families['glyph']={};families['flowchart']={};families['terrain']={}
     families['chrome']['title_bar']={'symbol':'chrome-title_bar','fit':'stretch','intrinsic':{'width':320,'height':40}}
     for name in ('chamber','door','dive','bead','plaque','badge'):
@@ -229,10 +230,10 @@ def bake_bubble_trouble(destination):
         for name,entry in families[family].items():
             if name in ('knob','gauge','lamp','socket','plug','launcher','pointer'):
                 entry['intrinsic']={'width':64,'height':64}
-            if name in ('checkbox','radio','toggle','title_close','title_minimize','title_maximize','title_restore'):
+            if name in ('checkbox','radio','toggle','title_close','title_minimize','title_maximize','title_restore','resize_grip'):
                 entry['intrinsic']={'width':32,'height':32}
             if name in ('panel','group','dialog','tab_panel'):entry['intrinsic']={'width':160,'height':96}
-            if name=='desktop':entry['intrinsic']={'width':32,'height':32}
+            if name=='desktop':entry.update(fit='tile',intrinsic={'width':128,'height':128})
             if name in ('knob','gauge','dial_pointer','gauge_pointer'):entry['intrinsic']={'width':124,'height':124}
             if name=='segment':entry['intrinsic']={'width':16,'height':32}
     symbols=[]
@@ -245,7 +246,7 @@ def bake_bubble_trouble(destination):
             entry['state_symbols']={}
             for state in all_states:
                 sid=identifier if state=='normal' else identifier+'-'+state
-                body=art(name,w,h,RAMPS[state])
+                body=art(name,w,h,RAMPS[state],state)
                 if family=='flowchart':
                     body=art('chamber' if name in ('process','subroutine') else 'dive',w,h,RAMPS[state])
                     if name=='decision':body=path(((80,0),(160,48),(80,96),(0,48)),RAMPS[state][1])+path(((80,8),(148,48),(80,88),(12,48)),VOID)+orb(64,32,32,RAMPS[state])

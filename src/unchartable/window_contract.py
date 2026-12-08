@@ -1,6 +1,6 @@
 """Host-owned window state and portable control/hit geometry."""
 import math
-from .skin_styles import resolve_skin_styles
+from .skin_styles import resolve_skin_styles, contrast
 
 
 def window_layout(manifest,state):
@@ -54,12 +54,15 @@ class SkinWindow:
         active='active' if model.get('active',False) else 'inactive';title=style['typography']['menu']
         h=height if plan['content_visible'] else style['window']['title_height']
         items=list(symbol_items(pack,'chrome','window',width,h)) if plan['content_visible'] else []
-        items.extend(symbol_items(pack,'chrome','toolbar',width,style['window']['title_height'],active))
+        items.extend(symbol_items(pack,'chrome','title_bar' if 'title_bar' in pack.manifest.families['chrome'] else 'toolbar',width,style['window']['title_height'],active))
         box=plan['title'];text=model.get('title','')
         run=context.renderer.text_layout.shape(text,title['size'],title['family'],weight=title['weight'],style=title['style'])
         if run.width>box['width'] or title['size']>box['height']:raise ValueError('Window title exceeds measured bounds')
-        items.append(Text(box['x'],box['y'],text,pack.manifest.tokens['ink'],title['size'],family=title['family'],weight=title['weight'],style=title['style']))
-        for c in plan['controls']:items.append(Group(symbol_items(pack,'chrome',c['symbol'],c['width'],c['height'],'normal' if c['enabled'] else 'disabled'),c['x'],c['y']))
+        background=style['window']['active_title_background' if model.get('active',False) else 'title_background']
+        ink=pack.manifest.tokens['ink']
+        if contrast(ink,background)<4.5:ink=max(('#000000','#ffffff'),key=lambda c:contrast(c,background))
+        items.append(Text(box['x'],box['y'],text,ink,title['size'],family=title['family'],weight=title['weight'],style=title['style']))
+        for c in plan['controls']:items.append(Group(symbol_items(pack,'chrome',c['symbol'],c['width'],c['height'],('normal' if model.get('active',False) else 'inactive') if c['enabled'] else 'disabled'),c['x'],c['y']))
         if plan['content_visible']:
             if self.content is not None:
                 c=plan['content'];items.append(Group(tuple(self.content.arrange(context,c['width'],c['height'])),c['x'],c['y'],clip=(0,0,c['width'],c['height'])))

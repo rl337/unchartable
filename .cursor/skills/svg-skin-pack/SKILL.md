@@ -83,3 +83,11 @@ resource-hashed reports. Automated passes do not replace CON-14 consumer review.
 Release inventory: every bundled pack uses desktop-instruments-v1; exclude
 BiscuitBox artwork. Preserve legacy chrome on upgrade. Verify Socials style
 changes with rendered mutation tests and identical measurement/paint metrics.
+
+For authored OS chrome, verify optional title_bar selection, declared window
+background colours and 4.5:1 title contrast in Python and JavaScript. Preserve
+multicolour controls through explicit state_group tables; reject unknown groups.
+Check inactive/disabled and maximize/restore artwork, stateful tiles, and failed
+window repaint rollback. Keep Bubble Trouble's pixel grid and specular highlights;
+let its native wallpaper and translucent window centre compose without opaque
+host backplates. Validate batches 3–4 without claiming consumer visual sign-off.

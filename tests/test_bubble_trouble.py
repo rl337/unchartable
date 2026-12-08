@@ -58,3 +58,20 @@ class BubbleTroubleTests(unittest.TestCase):
         self.assertLess(positions[1][0], positions[2][0])
         self.assertGreater(positions[0][1], positions[1][1])
         self.assertGreater(positions[2][1], positions[1][1])
+
+
+    def test_native_tile_title_and_resize_geometry(self):
+        import xml.etree.ElementTree as ET
+        from unchartable.skin_pack.bubble_trouble import art, terrain, RAMPS
+        pack=load_skin_pack('bubble-trouble');chrome=pack.manifest.families['chrome']
+        self.assertEqual(chrome['desktop'].fit,'tile')
+        self.assertEqual((chrome['resize_grip'].intrinsic_width,chrome['resize_grip'].intrinsic_height),(32,32))
+        for state in ('normal','active','running','pressed','inactive'):
+            self.assertEqual('#b9a0d0' in art('title_bar',320,40,RAMPS[state],state),state=='active')
+        for seed in range(3):
+            tile=ET.fromstring('<g>'+terrain(128,128,RAMPS['normal'],seed,True)+'</g>')
+            for use in tile.iter('use'):
+                for position,extent in (('x','width'),('y','height')):
+                    self.assertGreaterEqual(float(use.get(position)),0)
+                    self.assertLessEqual(float(use.get(position))+float(use.get(extent)),128)
+        self.assertIn('opacity="0.35"',art('desktop',128,128,RAMPS['normal']))

@@ -92,7 +92,7 @@ def symbol_items(pack,family,name,width,height,state='normal'):
     selected_symbol=(entry.state_symbols or {}).get(state,entry.symbol)
     index=_symbol_index(pack)
     if state!='normal':
-        try:paints=pack.manifest.states[family][state]
+        try:paints=pack.manifest.states[entry.state_group or family][state]
         except (KeyError,TypeError) as exc:raise SkinPackError(f'Unknown {family} state {state}') from exc
         index=copy.deepcopy(index)
         for symbol in index.values():
@@ -107,7 +107,7 @@ def symbol_items(pack,family,name,width,height,state='normal'):
     if entry.fit=='tile':
         tw,th=entry.intrinsic_width,entry.intrinsic_height
         if math.ceil(width/tw)*math.ceil(height/th)>10000:raise SkinPackError('Too many tiles')
-        children=tuple(item for y in range(0,math.ceil(height),th) for x in range(0,math.ceil(width),tw) for item in place(entry.symbol,x,y,tw,th))
+        children=tuple(item for y in range(0,math.ceil(height),th) for x in range(0,math.ceil(width),tw) for item in place(selected_symbol,x,y,tw,th))
         return (Group(children,clip=(0,0,width,height)),)
     return place(selected_symbol,0,0,width,height)
 

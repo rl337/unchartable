@@ -121,3 +121,28 @@ class SkinBatchTests(unittest.TestCase):
         marks=[i for i in flatten(scene.items) if isinstance(i,Rectangle) and i.width==3 or isinstance(i,Polyline)]
         self.assertGreaterEqual(len(marks),2)
         for mark in marks:self.assertGreaterEqual(contrast(mark.fill if isinstance(mark,Rectangle) else mark.stroke,'#000000'),4.5)
+
+
+class DesktopBatchTests(unittest.TestCase):
+    def test_authored_control_colours_and_window_titles(self):
+        from unchartable.window_contract import SkinWindow
+        from unchartable.skin_widgets import symbol_items
+        from unchartable.skin_styles import resolve_skin_styles,contrast
+        from unchartable.window_contract import window_layout
+        names=('neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio','bubble-trouble')
+        for name in names:
+            pack=load_skin_pack(name)
+            styles=resolve_skin_styles(pack.manifest)
+            for active in (False,True):
+                class Config(ChartConfig):
+                    def get_skin_pack(self):return pack
+                output=render(Figure(SkinWindow(dict(id='os',title='Workbench',active=active)),400,240,padding=0),config=Config).data
+                self.assertTrue(output)
+            plan=window_layout(pack.manifest,dict(id='os',width=400,height=240,presentation='maximized'))
+            self.assertIn('restore',[c['intent'] for c in plan['controls']])
+            self.assertEqual(styles['window']['side'],'left' if name in ('neostudio-macos','neostudio-vscode','neostudio-lm-studio') else 'right')
+            if name.startswith('neostudio-') and name!='neostudio-linux':
+                for state in ('hover','pressed','active','inactive','disabled'):
+                    items=symbol_items(pack,'chrome','title_close',20,20,state)
+                    self.assertIn('#a5a5a5' if state in ('inactive','disabled') else '#ff5f57',repr(items))
+                self.assertEqual(pack.manifest.as_dict()['families']['chrome']['title_close']['state_group'],'window_controls')

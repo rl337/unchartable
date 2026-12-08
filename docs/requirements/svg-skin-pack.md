@@ -149,3 +149,18 @@ attributes fail; `vector-effect="non-scaling-stroke"` is supported. `none` uses
 intrinsic dimensions; tiles retain their intrinsic size and clip partial edges.
 The browser and Python runtimes share these rules. Legacy partial profiles
 remain available but are not complete desktop/instrument packs.
+
+An optional symbol `state_group` MUST name an existing manifest state table.
+Both runtimes MUST use that table instead of the family table when supplied,
+including state-symbol rendering. This allows authored multicolour chrome to
+retain its fills while declaring stroke-only state paints. Unknown groups fail
+validation. Tile rendering MUST select the requested state symbol.
+
+Controlled windows MUST use optional `chrome.title_bar` artwork when present,
+falling back to `chrome.toolbar`. `styles.window.title_background` and
+`active_title_background` declare six-digit title background colours for text
+contrast; defaults use the matching chrome state fill or palette canvas.
+Python and browser window titles MUST achieve at least 4.5:1 against that declared
+colour. Pack authors MUST keep the declaration consistent with title artwork.
+Inactive windows use inactive control artwork; disabled controls remain disabled.
+A failed browser window update MUST preserve the previous model and content.

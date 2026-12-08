@@ -173,3 +173,39 @@ test('active window titles retain contrast against state artwork',async()=>{
   assert.ok(contrast(win.element.querySelector('text').getAttribute('fill'),p.manifest.states.chrome.active.fill)>=4.5,id);win.dispose();
  }
 });
+
+
+test('OS and bubble windows use authored titles, contrast and reversible updates',async()=>{
+ const {createWindow}=await import('./windows.js'),{resolveStyles,contrast}=await import('./styles.js');
+ for(const id of ['neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio','bubble-trouble']){
+  const p=pack(id),root=svg(),model={id:'os',title:'Workbench',width:400,height:240,active:true};
+  const win=createWindow(root,p,model),child=document.createElementNS('http://www.w3.org/2000/svg','text');win.content.appendChild(child);
+  for(const active of [false,true]){
+   win.update({...model,active});assert.equal(win.content.firstChild,child);
+   assert.ok(contrast(win.element.querySelector('text').getAttribute('fill'),resolveStyles(p.manifest).window[active?'active_title_background':'title_background'])>=4.5,id);
+   assert.ok([...win.element.querySelectorAll('use')].some(n=>n.getAttribute('href').includes('title_bar')),id);
+  }
+  const prior=win.element.innerHTML,previous=win.model,entry=p.manifest.families.chrome.resize_grip;
+  p.manifest.families.chrome.resize_grip={...entry,symbol:'missing-grip'};
+  assert.throws(()=>win.update({...model,title:'Invalid repaint'}));
+  assert.deepEqual(win.model,previous);assert.equal(win.element.innerHTML,prior);assert.equal(win.content.firstChild,child);
+  p.manifest.families.chrome.resize_grip=entry;win.update({...model,presentation:'maximized'});
+  assert.ok(win.element.querySelector('[aria-label="restore"]'));assert.equal(win.content.firstChild,child);
+  win.dispose();assert.equal(root.childNodes.length,0);
+ }
+});
+
+test('traffic light fills survive every state and invalid state groups fail',()=>{
+ for(const id of ['neostudio-macos','neostudio-vscode','neostudio-lm-studio']){
+  const p=pack(id),root=svg();
+  for(const [name,colour]of [['title_close','#ff5f57'],['title_minimize','#febc2e'],['title_maximize','#28c840'],['title_restore','#28c840']]){
+   const instance=createInstance(root,p,'chrome',name,{width:20,height:20});
+   for(const state of ['hover','pressed','active','disabled','inactive']){
+    instance.setState(state);const use=instance.element.querySelector('use'),symbol=root.querySelector(use.getAttribute('href'));
+    assert.equal(symbol.querySelector('circle').getAttribute('fill'),['disabled','inactive'].includes(state)?'#a5a5a5':colour);
+   }
+   instance.dispose();
+  }
+  p.manifest.families.chrome.title_close.state_group='missing';assert.throws(()=>validateArtwork(p.manifest,p.defsText));
+ }
+});

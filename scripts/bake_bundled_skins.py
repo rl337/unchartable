@@ -39,11 +39,33 @@ def write_pack(name, config, *, palette=None, os_style=None):
         pointer=symbols['chrome-pointer'];pointer.set('viewBox','0 0 24 24')
         for child in list(pointer):pointer.remove(child)
         ET.SubElement(pointer,'{http://www.w3.org/2000/svg}path',{'d':'M2 1 L2 21 L7.5 15.5 L11.5 23 L14.5 21.5 L10.5 14 L18 14 Z','fill':'#ffffff','stroke':'#111111' if name=='neostudio-linux' else '#111318','stroke-width':'1.5','vector-effect':'non-scaling-stroke'})
+        ns='{http://www.w3.org/2000/svg}'
+        defs=next(n for n in tree.getroot().iter() if n.tag.endswith('defs'))
+        chrome=manifest['families']['chrome']
+        manifest.setdefault('styles',{}).setdefault('window',{}).update(
+            title_background=os_style[4],active_title_background=os_style[4],
+            title_height=config.title_height,margin=(config.title_height-20)/2)
+        # Authored fills must survive global chrome state paints.
+        manifest['states']['window_controls']={state:{'stroke':config.edge_idle} for state in manifest['states']['chrome']}
+        title=ET.SubElement(defs,ns+'symbol',{'id':'chrome-title_bar','viewBox':'0 0 120 32'})
+        ET.SubElement(title,ns+'rect',dict(x='0',y='0',width='120',height='32',fill=os_style[4]))
+        chrome['title_bar']={'symbol':'chrome-title_bar','fit':'stretch','intrinsic':{'width':120,'height':32},'state_group':'window_controls'}
         if name!='neostudio-linux':
-            for part,color in (('title_close','#ff5f57'),('title_minimize','#febc2e'),('title_maximize','#28c840')):
-                symbol=symbols['chrome-'+part]
-                for child in list(symbol):symbol.remove(child)
-                ET.SubElement(symbol,'{http://www.w3.org/2000/svg}circle',{'cx':'16','cy':'16','r':'7','fill':color,'stroke':config.edge_idle,'stroke-width':'1.5','vector-effect':'non-scaling-stroke'})
+            glyphs={'title_close':'M12 12 L20 20 M20 12 L12 20','title_minimize':'M11 16 L21 16','title_maximize':'M12 12 H20 V20 H12 Z','title_restore':'M14 11 H21 V18 H18 M11 14 H18 V21 H11 Z'}
+            for part,color in (('title_close','#ff5f57'),('title_minimize','#febc2e'),('title_maximize','#28c840'),('title_restore','#28c840')):
+                entry=chrome[part];entry['state_group']='window_controls';entry['state_symbols']={}
+                for state in ('normal',*manifest['states']['chrome']):
+                    sid='chrome-'+part+('' if state=='normal' else '-'+state)
+                    if state=='normal':
+                        symbol=symbols[sid]
+                        for child in list(symbol):symbol.remove(child)
+                    else:symbol=ET.SubElement(defs,ns+'symbol',{'id':sid,'viewBox':'0 0 32 32'})
+                    muted=state in ('inactive','disabled','unavailable')
+                    ET.SubElement(symbol,ns+'circle',{'cx':'16','cy':'16','r':'11','fill':'#a5a5a5' if muted else color})
+                    if state!='normal' or part=='title_restore':
+                        # Filled paths avoid state stroke repainting the identifying glyph.
+                        ET.SubElement(symbol,ns+'path',{'d':glyphs[part],'fill':'none','stroke':config.edge_idle,'stroke-width':'2'})
+                    entry['state_symbols'][state]=sid
         ET.register_namespace('','http://www.w3.org/2000/svg');tree.write(dest/'skin-defs.svg',encoding='unicode')
     (dest/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     validate_skin_pack(dest)

@@ -1,7 +1,7 @@
 {
   "schema": "svg-skin-pack/v1",
   "id": "bubble-trouble",
-  "version": 5,
+  "version": 6,
   "baker": "unchartable",
   "tokens": {
     "surface": "#080410",
@@ -231,7 +231,7 @@
         "symbol": "chrome-resize_grip",
         "fit": "stretch",
         "intrinsic": {
-          "width": 120,
+          "width": 32,
           "height": 32
         },
         "min_width": 1,
@@ -258,10 +258,10 @@
       },
       "desktop": {
         "symbol": "chrome-desktop",
-        "fit": "stretch",
+        "fit": "tile",
         "intrinsic": {
-          "width": 32,
-          "height": 32
+          "width": 128,
+          "height": 128
         },
         "min_width": 1,
         "min_height": 1,
@@ -1223,20 +1223,20 @@
         "state_symbols": {
           "normal": "chrome-title_bar",
           "hover": "chrome-title_bar",
-          "pressed": "chrome-title_bar-pressed",
+          "pressed": "chrome-title_bar",
           "focused": "chrome-title_bar",
           "disabled": "chrome-title_bar",
           "selected": "chrome-title_bar",
           "checked": "chrome-title_bar",
           "unavailable": "chrome-title_bar",
-          "active": "chrome-title_bar-pressed",
+          "active": "chrome-title_bar-active",
           "inactive": "chrome-title_bar",
           "connected": "chrome-title_bar",
           "disconnected": "chrome-title_bar",
           "idle": "chrome-title_bar",
           "recent": "chrome-title_bar",
           "occupied": "chrome-title_bar",
-          "running": "chrome-title_bar-pressed",
+          "running": "chrome-title_bar",
           "failed": "chrome-title_bar"
         }
       }
@@ -2786,6 +2786,14 @@
         "fill": "#501828",
         "stroke": "#ff8890"
       }
+    }
+  },
+  "styles": {
+    "window": {
+      "title_height": 40,
+      "margin": 10,
+      "title_background": "#243034",
+      "active_title_background": "#b9a0d0"
     }
   },
   "palette": {

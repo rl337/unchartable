@@ -98,13 +98,13 @@ function onWindow(event){const win=state.windows.find(w=>w.id===event.id);if(!wi
 }
 function paint(){
  owned.forEach(item=>item.dispose());owned=[];widgets=[];svg.replaceChildren();styles=resolveStyles(pack.manifest);
- surface(svg,0,0,1440,1000);const wallpaper=art(svg,'chrome','desktop',0,0,1440,1000);wallpaper.setAttribute('opacity','.35');
+ surface(svg,0,0,1440,1000);const wallpaper=art(svg,'chrome','desktop',0,0,1440,1000);
  art(svg,'chrome','menu_bar',0,0,1440,40);surface(svg,8,4,1424,32);label(svg,22,27,'▸ UNCHARTABLE    File    Edit    View    Window','menu');label(svg,1130,27,'LOCAL / 09:41 / READY','menu');
  const order=[...state.windows].sort((a,b)=>(a.id===state.active)-(b.id===state.active));
  for(const win of order){if(win.closed||win.presentation==='minimized')continue;
   const maximized=win.presentation==='maximized',x=maximized?12:win.x,y=maximized?52:win.y,width=maximized?1416:win.width,height=maximized?886:win.height;
   const item=createWindow(svg,pack,{...win,width,height,active:win.id===state.active},{onEvent:onWindow});owned.push(item);item.element.dataset.windowId=win.id;item.element.setAttribute('transform',`translate(${x} ${y})`);
-  const content=item.content,cw=Number(content.getAttribute('width')),ch=Number(content.getAttribute('height'));surface(content,0,0,cw,ch);renderers[win.id](content,cw,ch);
+  const content=item.content,cw=Number(content.getAttribute('width')),ch=Number(content.getAttribute('height'));renderers[win.id](content,cw,ch);
   let drag=null;
   item.element.addEventListener('pointerdown',e=>{const p=localPoint(e);if(p.y-y>styles.window.title_height||e.target.closest('[role=button]'))return;drag={x:p.x,y:p.y,wx:win.x,wy:win.y};state.active=win.id;svg.appendChild(item.element);item.element.setPointerCapture(e.pointerId);});
   item.element.addEventListener('pointermove',e=>{if(!drag||maximized)return;const p=localPoint(e);win.x=Math.max(0,Math.min(1440-width,drag.wx+p.x-drag.x));win.y=Math.max(44,Math.min(946-height,drag.wy+p.y-drag.y));item.element.setAttribute('transform',`translate(${win.x} ${win.y})`);});

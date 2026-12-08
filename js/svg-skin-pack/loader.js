@@ -355,6 +355,7 @@ export function validateArtwork(manifest, defsText) {
     for(const child of node.children) walk(child,seen);
   }
   for (const family of Object.values(manifest.families)) for(const entry of Object.values(family)) {
+    if(entry.state_group!==undefined&&(typeof entry.state_group!=='string'||!entry.state_group.trim()||!Object.hasOwn(manifest.states||{},entry.state_group)))throw new SkinPackError('Unknown symbol state_group');
     const required=[entry.symbol,...Object.values(entry.state_symbols || {})];
     if(entry.fit==='nine_slice') for(const piece of ['nw','ne','sw','se','n','s','e','w','c']) required.push(`${entry.nine_slice.symbol_prefix || entry.symbol}-${piece}`);
     for(const id of required) {const node=ids.get(id); if(!node || node.localName!=='symbol') throw new SkinPackError(`Missing symbol ${id}`);walk(node,new Set([id]));}

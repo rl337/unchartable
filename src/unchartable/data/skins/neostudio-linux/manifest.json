@@ -445,6 +445,15 @@
         },
         "min_width": 1,
         "min_height": 1
+      },
+      "title_bar": {
+        "symbol": "chrome-title_bar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "state_group": "window_controls"
       }
     },
     "instrument": {
@@ -791,6 +800,52 @@
         "fill": "#68717a",
         "stroke": "#d9dee3"
       }
+    },
+    "window_controls": {
+      "normal": {
+        "stroke": "#68717a"
+      },
+      "hover": {
+        "stroke": "#68717a"
+      },
+      "pressed": {
+        "stroke": "#68717a"
+      },
+      "focused": {
+        "stroke": "#68717a"
+      },
+      "disabled": {
+        "stroke": "#68717a"
+      },
+      "selected": {
+        "stroke": "#68717a"
+      },
+      "checked": {
+        "stroke": "#68717a"
+      },
+      "unavailable": {
+        "stroke": "#68717a"
+      },
+      "active": {
+        "stroke": "#68717a"
+      },
+      "inactive": {
+        "stroke": "#68717a"
+      },
+      "connected": {
+        "stroke": "#68717a"
+      },
+      "disconnected": {
+        "stroke": "#68717a"
+      }
+    }
+  },
+  "styles": {
+    "window": {
+      "title_background": "#303840",
+      "active_title_background": "#303840",
+      "title_height": 44,
+      "margin": 12.0
     }
   }
 }
