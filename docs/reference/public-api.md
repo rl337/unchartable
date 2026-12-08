@@ -106,8 +106,8 @@ Bake, validate, and load portable chrome packs. Non-conformant packs cannot be
 used — `validate_skin_pack` / `load_skin_pack` raise `SkinPackError`. Window and
 Button chrome come from `ChartConfig.get_skin_pack()` (packaged `neutral` /
 `aqua` by default). Packaged demos also include `flowchart-basic`,
-`bubble-trouble` (glyph + frontier stub), and `biscuitbox-desktop`
-(window/button/launcher). Python instantiate places authored SVG symbols
+`bubble-trouble` (desktop/instruments and bubble terrain). BiscuitBox artwork is
+not bundled in this release. Python instantiate places authored SVG symbols
 (supported subset; see requirements); `RenderSession.metadata()['skin_pack']`
 carries manifest + resource hashes. A failing configured pack fails
 `FigureService` construction. `WidgetSkin.window_chrome` / `button` are removed.

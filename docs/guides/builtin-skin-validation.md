@@ -31,7 +31,7 @@ been reviewed. Finish those checks before declaring complete replacement.
 - Qualify unmodified NeoStudio workstation scenes, Socials production diagrams/code,
   and Submediant equipment scenes against the same immutable candidate.
 - Expand automated checks whenever these reviews expose a missing invariant.
-- Decide whether the four limited-profile packs should remain explicitly limited
+- Decide whether the three limited-profile packs should remain explicitly limited
   or be upgraded to the desktop/instrument vocabulary. They currently pass only
   their declared profiles; this report does not certify them as full OS skins.
 - Keep mobile parity outside the current desktop release claim.
@@ -39,3 +39,6 @@ been reviewed. Finish those checks before declaring complete replacement.
 The full suite also tests exact proposals, state isolation, styles, routing and
 resource loading. These shared renderer tests complement per-pack checks rather
 than being repeated for every resource file.
+
+BiscuitBox is excluded from the release inventory, rather than being a limited
+bundled skin. The release contains 14 packs: 11 full and three limited profiles.

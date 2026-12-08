@@ -205,7 +205,6 @@ class SkinPackBakeTests(unittest.TestCase):
         expectations = {
             'flowchart-basic': ('chrome-basic', {'chrome', 'flowchart'}),
             'bubble-trouble': ('desktop-instruments-v1', {'chrome', 'instrument', 'glyph', 'flowchart', 'terrain'}),
-            'biscuitbox-desktop': ('biscuitbox-desktop-v1', {'chrome'}),
         }
         for pack_id, (profile, families) in expectations.items():
             with self.subTest(pack_id=pack_id):

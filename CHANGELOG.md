@@ -2,6 +2,8 @@
 
 ## Unreleased — skin contract candidate
 
+- Exclude the provisional BiscuitBox skin from bundled resources, discovery and release archives.
+
 - Gate built-in profiles with a CI compliance report and actual-size control sheets; correct squashed title-control artwork in ten packs and their bakers.
 
 - Honour exact decimal keyboard steps and preserve unavailable/disabled compact indicator artwork.

@@ -32,6 +32,7 @@ def verify_archives(dist):
         raise ValueError('Release directory must contain exactly one wheel and one sdist')
     with zipfile.ZipFile(wheels[0]) as archive:
         names = archive.namelist()
+        assert not any('/skins/biscuitbox-desktop/' in n for n in names), 'Excluded BiscuitBox artwork in wheel'
         metadata = email.message_from_bytes(archive.read(next(n for n in names if n.endswith('/METADATA'))))
         assert metadata['Name'] == 'unchartable'
         assert metadata['License'] == 'MIT' or metadata['License-Expression'] == 'MIT'
@@ -51,6 +52,7 @@ def verify_archives(dist):
         assert 'unchartable/data/skins/styles.json' in names
     with tarfile.open(sources[0]) as archive:
         names = {name.split('/', 1)[1] for name in archive.getnames() if '/' in name}
+        assert not any('/skins/biscuitbox-desktop/' in n for n in names), 'Excluded BiscuitBox artwork in source archive'
         missing = set(REQUIRED_SOURCE) - names
         if missing:
             raise ValueError(f'Source archive missing required files: {sorted(missing)}')

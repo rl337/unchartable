@@ -11,7 +11,7 @@ Unchartable ships 15 named packs. The complete desktop/instrument packs are:
 | Bubble-biome desktop and instruments | `bubble-trouble` |
 | General instruments | `studio-digital`, `studio-analogue` |
 
-Legacy `neutral`, `aqua`, `biscuitbox-desktop`, `flowchart-basic` remain available with their declared partial profiles.
+Legacy `neutral`, `aqua`, `flowchart-basic` remain available with their declared partial profiles.
 OS colours, pointer geometry, title treatments and application surfaces were
 recreated from NeoStudio's simulator resources. Commands, motion, actual
 application content and scene layout remain with the host. Portable fonts ship
@@ -109,3 +109,6 @@ No change to Unchartable's Python or JavaScript source is needed.
 `python -m unchartable.skin_pack --list --search-url file:///srv/submediant/skins/`
 lists available IDs. The pack baker is reproducible with
 `python scripts/bake_bundled_skins.py`; it does not import downstream projects.
+
+`biscuitbox-desktop` is excluded from the bundled release and discovery catalogue.
+BiscuitBox may supply its own external pack once its requirements are established.
