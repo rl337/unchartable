@@ -106,8 +106,11 @@ Bake, validate, and load portable chrome packs. Non-conformant packs cannot be
 used — `validate_skin_pack` / `load_skin_pack` raise `SkinPackError`. Window and
 Button chrome come from `ChartConfig.get_skin_pack()` (packaged `neutral` /
 `aqua` by default). Packaged demos also include `flowchart-basic`,
-`bubble-trouble` (glyph + frontier stub), and `biscuitbox-desktop`
-(window/button/launcher). `WidgetSkin.window_chrome` / `button` are removed.
+`bubble-trouble` (desktop/instruments and bubble terrain). BiscuitBox artwork is
+not bundled in this release. Python instantiate places authored SVG symbols
+(supported subset; see requirements); `RenderSession.metadata()['skin_pack']`
+carries manifest + resource hashes. A failing configured pack fails
+`FigureService` construction. `WidgetSkin.window_chrome` / `button` are removed.
 Browser hosts use `js/svg-skin-pack/loader.js`. Requirements:
 [svg-skin-pack](../requirements/svg-skin-pack.md).
 
@@ -294,7 +297,8 @@ custom providers or extension policies not represented by their configuration.
 Services are not thread-safe; use one per worker.
 
 `metadata()` reports package/backend versions, renderer options, provider identity,
-font SHA-256 digests and styling/layout configuration. External caches should
+font SHA-256 digests, styling/layout configuration, and the active skin pack
+manifest plus referenced-resource content hashes. External caches should
 combine this metadata with the complete input document, dimensions and snapshot.
 Custom renderer/provider extensions should expose stable serialisable configuration
 and invalidate after changes. No rendered-frame cache or animation model is added;
@@ -321,3 +325,10 @@ model and layout limits in a session as in `render()`, including code figures
 whose generated geometry exceeds the raw-scene node budget. Components remain
 responsible for their own validation; sessions do not silently reduce source
 limits or discard glyphs.
+
+## External desktop and instrument packs
+
+`SkinSymbol`, `NumericValue`, `NumericWidget`, `ChoiceValue`, `SkinControl`,
+`SkinPanel`, `bake_desktop_skin_pack`, `export_skin_pack` and `browser_loader_root`
+provide pack-authored components and distributable assets. See the
+[complete example and migration limits](../guides/external-desktop-skins.md).

@@ -15,7 +15,9 @@ def dotted_box(box,color,width):
 
 def region_decorations(diagram,layout,frames,boxes,group_boxes,width,height):
     from .typed_diagram_layout import rotated_label,intersects
-    paint=layout.skin.schematic_style();palette=layout.skin.chart_skin().colors
+    from .typography import role_spec
+    from .skin_styles import readable
+    paint=layout.skin.schematic_style();styles=getattr(layout.skin,'resolved_styles',None);palette=styles['palette']['regions'] if styles else layout.skin.chart_skin().colors
     colors=[palette[i%len(palette)] for i in range(len(frames))]
     items=[];references={i:[] for i in range(len(frames))}
     def add(a,b,owners):
@@ -60,7 +62,7 @@ def region_decorations(diagram,layout,frames,boxes,group_boxes,width,height):
             for fraction in (.5,.3,.7,.2,.8,.4,.6):
                 for distance in (28,48,68,88):
                     x=a[0]+dx*fraction+normal[0]*distance;y=a[1]+dy*fraction+normal[1]*distance
-                    text,box=rotated_label(layout.renderer,region.label,x,y,angle,colors[i])
+                    text,box=rotated_label(layout.renderer,region.label,x,y,angle,readable(colors[i],paint.background),role_spec(layout.skin,'caption'))
                     if inside(frame,box,text) and not any(intersects(box,other,8) for other in occupied):
                         found=(text,box);break
                 if found:break

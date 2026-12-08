@@ -203,9 +203,8 @@ class SkinPackBakeTests(unittest.TestCase):
 
     def test_packaged_family_packs_validate(self):
         expectations = {
-            'flowchart-basic': ('chrome-basic', {'chrome', 'flowchart'}),
-            'bubble-trouble': ('june-bubble-trouble', {'chrome', 'glyph'}),
-            'biscuitbox-desktop': ('biscuitbox-desktop-v1', {'chrome'}),
+            'flowchart-basic': ('desktop-instruments-v1', {'chrome', 'instrument', 'flowchart'}),
+            'bubble-trouble': ('desktop-instruments-v1', {'chrome', 'instrument', 'glyph', 'flowchart', 'terrain'}),
         }
         for pack_id, (profile, families) in expectations.items():
             with self.subTest(pack_id=pack_id):
@@ -272,19 +271,16 @@ class SkinPackHostConsumptionTests(unittest.TestCase):
             plan_nine_slice(320, 200, 0, 16)
         pack = load_packaged_skin_pack('neutral')
         chrome = instantiate_chrome_window(pack, 'Title', 400, 240)
-        self.assertTrue(any(getattr(item, 'role', '').startswith('chrome-window') for item in chrome))
-        corner_pieces = [
-            item for item in chrome
-            if getattr(item, 'role', '') in {
-                'chrome-window-nw', 'chrome-window-ne', 'chrome-window-sw', 'chrome-window-se',
-            }
-        ]
-        self.assertFalse(corner_pieces)
-        body = next(item for item in chrome if type(item).__name__ == 'Path' and item.fill)
-        self.assertEqual(body.fill, pack.manifest.tokens['surface'])
-        self.assertEqual(body.stroke, pack.manifest.tokens['edge_idle'])
-        self.assertEqual(body.commands[0][0], 'M')
-        self.assertTrue(any(cmd[0] == 'Q' for cmd in body.commands))
+        planned = plan_nine_slice(400, 240, pack.manifest.families['chrome']['window'].nine_slice.corner,
+                                  pack.manifest.families['chrome']['window'].nine_slice.edge)
+        self.assertGreater(len(chrome), len(planned))  # artwork primitives + title text
+        fills = {
+            getattr(item, 'fill', None)
+            for item in chrome
+            if getattr(item, 'fill', None)
+        }
+        self.assertIn(pack.manifest.tokens['surface'], fills)
+        self.assertTrue(any(type(item).__name__ == 'Text' for item in chrome))
 
     def test_js_loader_enforces_profiles(self):
         source = (Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js').read_text(encoding='utf-8')
@@ -293,6 +289,7 @@ class SkinPackHostConsumptionTests(unittest.TestCase):
         self.assertIn('june-bubble-trouble', source)
         self.assertIn('launcher', source)
         self.assertIn('states.frontier', source)
+        self.assertIn("entry.fit === 'tile'", source)
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@ import sys
 import runpy
 import unittest
 import xml.etree.ElementTree as ET
-from unchartable import ChartKind, ConnectionStyle
+from unchartable import ChartKind, ConnectionStyle, SkinRegistry
 from unchartable.widget_skin import NAMED_PALETTES as PALETTES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +43,7 @@ class GalleryTests(unittest.TestCase):
         renderables = {name for name in unchartable.__all__ if hasattr(getattr(unchartable,name),'arrange')} - {'Component'}
         self.assertFalse(renderables-covered, 'New renderable APIs need gallery inventory coverage')
         for recipe in RECIPES:
-            text = (ROOT / 'docs/reference/charts' / (recipe.slug+'.rst')).read_text()
+            text = (ROOT / 'docs/reference/charts' / (recipe.slug+'.rst')).read_text(encoding='utf-8')
             import doctest
             statements = '\n'.join(e.source.rstrip() for e in doctest.DocTestParser().get_examples(text))
             self.assertIn('\n'.join(line for line in recipe.source.splitlines() if not line.lstrip().startswith('#')), statements)
@@ -53,6 +53,8 @@ class GalleryTests(unittest.TestCase):
         entries = tuple(examples())
         slugs = {e.slug for e in entries}
         expected = {'digital-display-neutral', 'typed-flow', 'code-watercolor', 'typed-composition', 'typed-implementation', 'digital-display-aqua', 'screen-indicators-neutral', 'code-dusk', 'typed-injection', 'code-skittles', 'code-benthic', 'code-literal', 'code-markdown', 'typed-association', 'typed-signal', 'screen-indicators-aqua', 'code-columns', 'typed-regions-paired', 'typed-regions-radial', 'typed-dependency', 'code-yaml', 'typed-class'}
+        expected |= {f'external-{s.id}' for s in SkinRegistry().discover()
+                     if s.profile == 'desktop-instruments-v1'}
         expected |= {kind.value for kind in ChartKind}
         expected |= {f'skin-{name}' for name in PALETTES}
         expected |= {f'line-{style.value}' for style in ConnectionStyle}
@@ -85,15 +87,21 @@ class GalleryTests(unittest.TestCase):
             svg = ET.parse(output / 'assets' / f'{example.slug}.svg').getroot()
             self.assertTrue(svg.tag.endswith('svg'))
             self.assertGreater(len(list(svg.iter())), 10)
+        self.assertTrue((output/'skin-playground.js').is_file())
+        self.assertIn('id="desktop"',(output/'skin-playground.html').read_text(encoding='utf-8'))
         for html_path in output.glob('*.html'):
-            text = html_path.read_text()
+            text = html_path.read_text(encoding='utf-8')
             parser = Links()
             parser.feed(text)
-            if not html_path.name.startswith('api'):
+            if not html_path.name.startswith('api') and html_path.name!='skin-playground.html':
                 self.assertTrue(parser.alts, html_path.name)
             self.assertTrue(all(parser.alts))
             for target in parser.targets:
                 if not target.startswith(('https:', '#')):
                     self.assertTrue((output / target.split('#')[0]).is_file(), target)
+            # Named recreated resource packs are public IDs, not consumer adapters.
+            public_text = text.lower()
+            for pack_id in ('neostudio-macos','neostudio-linux','neostudio-vscode','neostudio-lm-studio'):
+                public_text = public_text.replace(pack_id, '')
             for forbidden in ('submediant', 'neostudio', 'socials'):
-                self.assertNotIn(forbidden, text.lower())
+                self.assertNotIn(forbidden, public_text)

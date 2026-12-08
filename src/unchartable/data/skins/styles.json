@@ -1,0 +1,212 @@
+{
+  "benthic": {
+    "diagram": {
+      "fills": {
+        "process": "#151c28",
+        "terminator": "#253246",
+        "decision": "#35465e",
+        "input": "#465b76",
+        "subroutine": "#596e88",
+        "class": "#151c28",
+        "interface": "#253246",
+        "provider": "#596e88"
+      },
+      "border": "#78849b",
+      "edge_colour": "#636f84",
+      "radius": 10,
+      "stroke_width": 3
+    },
+    "typography": {
+      "title": {
+        "family": "sans-serif"
+      },
+      "diagram": {
+        "family": "sans-serif",
+        "size": 21
+      },
+      "card": {
+        "family": "sans-serif",
+        "size": 21
+      }
+    },
+    "palette": {
+      "muted": "#8690a3",
+      "missing": "#969ba4",
+      "regions": [
+        "#b1b9c7",
+        "#768298",
+        "#8e99ac",
+        "#606d84",
+        "#4f5b72",
+        "#404b60"
+      ]
+    }
+  },
+  "skittles": {
+    "diagram": {
+      "fills": {
+        "process": "#2455ff",
+        "terminator": "#00c853",
+        "decision": "#ffdc00",
+        "input": "#ff7900",
+        "subroutine": "#a62dff",
+        "class": "#2455ff",
+        "interface": "#00c853",
+        "provider": "#a62dff"
+      },
+      "border": "#2455ff",
+      "edge_colour": "#a62dff",
+      "radius": 18,
+      "stroke_width": 3.5
+    },
+    "typography": {
+      "title": {
+        "family": "sans-serif"
+      },
+      "diagram": {
+        "family": "sans-serif",
+        "size": 21
+      },
+      "card": {
+        "family": "sans-serif",
+        "size": 21
+      }
+    },
+    "palette": {
+      "muted": "#5f6073",
+      "missing": "#969ba4",
+      "regions": [
+        "#2455ff",
+        "#ff243e",
+        "#a62dff",
+        "#00c853",
+        "#ff7900",
+        "#ffdc00"
+      ]
+    }
+  },
+  "watercolor": {
+    "diagram": {
+      "fills": {
+        "process": "#aacdd4",
+        "terminator": "#dab8cd",
+        "decision": "#c3d6b0",
+        "input": "#e7cbaa",
+        "subroutine": "#c9c0e1",
+        "class": "#aacdd4",
+        "interface": "#dab8cd",
+        "provider": "#c9c0e1"
+      },
+      "border": "#a9c5c0",
+      "edge_colour": "#8fabae",
+      "radius": 14,
+      "stroke_width": 2.5
+    },
+    "typography": {
+      "title": {
+        "family": "serif"
+      },
+      "diagram": {
+        "family": "serif",
+        "size": 22
+      },
+      "card": {
+        "family": "serif",
+        "size": 22
+      }
+    },
+    "palette": {
+      "muted": "#69767c",
+      "missing": "#969ba4",
+      "regions": [
+        "#aacdd4",
+        "#dab8cd",
+        "#c3d6b0",
+        "#e7cbaa",
+        "#c9c0e1",
+        "#bfd8e5"
+      ]
+    }
+  },
+  "dusk": {
+    "diagram": {
+      "fills": {
+        "process": "#353c69",
+        "terminator": "#4b5189",
+        "decision": "#6863a5",
+        "input": "#8580bf",
+        "subroutine": "#a69bd5",
+        "class": "#353c69",
+        "interface": "#4b5189",
+        "provider": "#a69bd5"
+      },
+      "border": "#9183cc",
+      "edge_colour": "#8790d4",
+      "radius": 10,
+      "stroke_width": 3
+    },
+    "typography": {
+      "title": {
+        "family": "serif"
+      },
+      "diagram": {
+        "family": "serif",
+        "size": 21
+      },
+      "card": {
+        "family": "serif",
+        "size": 21
+      }
+    },
+    "palette": {
+      "muted": "#a5a4c8",
+      "missing": "#969ba4",
+      "regions": [
+        "#7d9de3",
+        "#aa8bd3",
+        "#9183cc",
+        "#8790d4",
+        "#6f7abf",
+        "#b399d6"
+      ]
+    },
+    "syntax": {
+      "roles": {
+        "string": "#9183cc",
+        "number": "#8790d4",
+        "constant": "#aa8bd3"
+      },
+      "emphasis": "#ffbf4a"
+    }
+  },
+  "neostudio-macos": {
+    "window": {
+      "side": "left",
+      "controls": [
+        "close",
+        "minimize",
+        "maximize"
+      ]
+    }
+  },
+  "neostudio-vscode": {
+    "window": {
+      "side": "left",
+      "controls": [
+        "close",
+        "minimize",
+        "maximize"
+      ]
+    }
+  },
+  "neostudio-lm-studio": {
+    "window": {
+      "side": "left",
+      "controls": [
+        "close",
+        "minimize",
+        "maximize"
+      ]
+    }
+  }
+}

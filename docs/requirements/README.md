@@ -23,3 +23,5 @@ Durable product and technical constraints for agents and humans.
 - Follow `.cursor/skills/write-requirements/SKILL.md`.
 
 Derived projects: keep these stubs or replace with product-specific requirements; do not leave product scope only in chat.
+
+- [Skin/host contract](skin-host-contract.md): full profile, controlled state and consumer release gates.

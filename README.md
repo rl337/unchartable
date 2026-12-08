@@ -89,3 +89,31 @@ symbols and image outputs. Generated files live under `build/`.
 Dependencies and font assets retain their respective licences.
 
 See the [rendering capability inventory](docs/reference/rendering-capabilities.md) for every rendering family and its runnable gallery examples, including static desktops and mobile screen snapshots.
+
+## External desktop and instrument packs
+
+The 0.4.0 candidate includes `studio-digital` and `studio-analogue`, each with
+the shared desktop/instrument appearance catalogue. Export a portable ZIP:
+
+```sh
+python -m unchartable.skin_pack studio-digital build/studio-digital.zip --browser-runtime build/browser-runtime
+```
+
+See [the host contract](docs/requirements/skin-host-contract.md),
+[usage and migration gates](docs/guides/external-desktop-skins.md), and
+[downloadable skins](https://rl337.org/unchartable/external-skins.html).
+The new release must pass downstream wheel qualification before publication.
+
+[Bubble Trouble](docs/guides/bubble-trouble.md) includes a reproducible bubble-biome desktop simulation with shared instrument controls.
+
+Bundled and project-owned skins share one registry. See [skin discovery](docs/guides/skin-discovery.md). Run `python -m unchartable.skin_pack --list` to enumerate bundled IDs, or `--library build/skin-library` to export a browser-ready library with automatic discovery.
+
+See [portable UI fonts and browser verification](docs/guides/portable-ui-fonts.md) for deterministic symbol coverage.
+
+[Remaining skin replacement gates](docs/guides/skin-release-gates.md) track diagram, typography, syntax and browser visual acceptance.
+
+[Consumer contract APIs and examples](docs/guides/consumer-skin-contract.md) cover semantic styles, exact edits, observation overflow, window intents, signed polar responses and PNG materials.
+
+Compare the [skin identities and intentional palette families](docs/guides/skin-identities.md).
+
+Built-in skin checks and coverage limits: [validation guide](docs/guides/builtin-skin-validation.md).

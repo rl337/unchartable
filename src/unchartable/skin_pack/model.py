@@ -83,9 +83,15 @@ class PackSymbol:
     min_height: int | None = None
     intrinsic_width: int | None = None
     intrinsic_height: int | None = None
+    state_symbols: Mapping[str, str] | None = None
+    state_group: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {'symbol': self.symbol, 'fit': self.fit}
+        if self.state_group is not None:
+            data['state_group'] = self.state_group
+        if self.state_symbols is not None:
+            data['state_symbols'] = dict(self.state_symbols)
         if self.nine_slice is not None:
             data['nine_slice'] = self.nine_slice.as_dict()
         if self.content_inset is not None:
@@ -145,6 +151,10 @@ class PackManifest:
     profile: str | None = None
     states: Mapping[str, Mapping[str, Mapping[str, str]]] | None = None
 
+    palette: Mapping[str, Any] | None = None
+    styles: Mapping[str, Any] | None = None
+    resources: Mapping[str, Any] | None = None
+
     def as_dict(self) -> dict[str, Any]:
         families = {
             family: {name: symbol.as_dict() for name, symbol in symbols.items()}
@@ -159,6 +169,12 @@ class PackManifest:
             'defs_href': self.defs_href,
             'families': families,
         }
+        if self.resources is not None:
+            data['resources'] = dict(self.resources)
+        if self.styles is not None:
+            data['styles'] = dict(self.styles)
+        if self.palette is not None:
+            data['palette'] = dict(self.palette)
         if self.profile is not None:
             data['profile'] = self.profile
         if self.states is not None:
@@ -251,6 +267,7 @@ class SkinPackConfig:
     button_radius: int = 6
     nine_slice_corner: int = 10
     nine_slice_edge: int = 16
+    title_fill: str | None = None
 
     def tokens(self) -> dict[str, str]:
         return {
@@ -261,3 +278,9 @@ class SkinPackConfig:
             'edge_idle': self.edge_idle,
             'edge_live': self.edge_live,
         }
+
+    def resolved_title_fill(self) -> str:
+        """Title-band fill baked into window artwork (not selected by pack id)."""
+        if self.title_fill is not None:
+            return self.title_fill
+        return '#dce3ef'

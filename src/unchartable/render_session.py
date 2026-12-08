@@ -88,7 +88,7 @@ class RenderSession:
         fonts={}
         # Include every packaged style and fallback. Custom providers can support
         # fewer styles; unsupported selections still fail when actually requested.
-        for family in ('sans-serif','monospace'):
+        for family in ('sans-serif','monospace','serif'):
             for weight,style in ((400,'normal'),(700,'normal'),(400,'italic')):
                 try: paths=(self.text.fonts.resolve(family,weight,style),*self.text.fonts.fallback_paths(family))
                 except ValueError: continue
@@ -99,12 +99,16 @@ class RenderSession:
         opts=getattr(renderer,'options',None)
         if opts and getattr(opts,'font_path',None):
             fonts['renderer_override']=[{'path':opts.font_path,'sha256':font_digest(self.text.file_identity(opts.font_path))}]
+        from .skin_pack.instantiate import pack_resource_identity
+        skin_pack = getattr(self.figures, 'skin_pack', None)
+        pack_identity = pack_resource_identity(skin_pack) if skin_pack is not None else None
         return {'backend':f'{type(renderer).__module__}.{type(renderer).__qualname__}',
                 'versions':versions,'renderer_options':asdict(opts) if opts else {},
                 'font_provider':self.text.fonts.identity(),
                 'fonts':fonts,'skin':object_identity(self.figures.skin), 'chart_skin':object_identity(self.charts.chart_layout.skin), 'figure_chart_skin':object_identity(self.figures.chart_layout.skin),'limits':asdict(self.scenes.limits),
                 'layout_types':[type(self.rendering).__qualname__,type(self.figures.composer).__qualname__,type(self.charts).__qualname__,type(self.figures.chart_layout).__qualname__,type(self.figures.graphs).__qualname__],
-                'graph_options':object_identity(self.figures.graphs.options),'connection_skin':object_identity(self.figures.graphs.connections)}
+                'graph_options':object_identity(self.figures.graphs.options),'connection_skin':object_identity(self.figures.graphs.connections),
+                'skin_pack':pack_identity}
 
     def invalidate(self):
         """Clear all session layouts and shared typography/file digest caches."""

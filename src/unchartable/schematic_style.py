@@ -33,6 +33,13 @@ class SchematicStyle:
     edge_outline_width: float = 1
     accent: str = '#4459b8'
     connection_colors: ConnectionPalette | None = None
+    role_fills: dict | None = None
+    typography: dict | None = None
+    edge_colour: str | None = None
+    corner_radius: float = 5
+    separator: str | None = None
+    label_background: str | None = None
+    selection: str | None = None
 
     def __post_init__(self):
         Skin(background=self.background, text=self.foreground, grid=self.border)

@@ -72,9 +72,18 @@ class PaletteSkin(WidgetSkin):
     '#123456'
     """
     palette: Skin = Skin()
+    resolved_styles: dict | None = None
+
+    def schematic_style(self):
+        if self.resolved_styles:
+            from .schematic_style import SchematicStyle
+            d=self.resolved_styles['diagram']
+            return SchematicStyle(**{k:d[k] for k in ('foreground','background','border','accent','stroke_width','border_width','edge_width')},typography=self.resolved_styles['typography'],edge_colour=d['edge_colour'],role_fills=d['fills'],corner_radius=d['radius'],separator=d['separator'],label_background=d['label_background'],selection=d['selection'])
+        return super().schematic_style()
 
     def chart_skin(self):
-        return self.palette
+        from dataclasses import replace
+        return replace(self.palette,resolved_styles=self.resolved_styles) if self.resolved_styles else self.palette
 
 
 @dataclass(frozen=True)

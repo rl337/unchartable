@@ -13,7 +13,8 @@ class DiagramNode:
 
     id/label are nonempty strings; kind selects a supported semantic node type.
     fields/methods are measured single-line members on software cards. abstract
-    applies only to classes; scope/qualifier only to providers. Optional position
+    selected paints the skin selection border without changing node geometry.
+    abstract applies only to classes; scope/qualifier only to providers. Optional position
     is a nonnegative (x,y) in the diagram viewport; use all explicit or all auto.
 
     >>> from unchartable import DiagramNode
@@ -30,8 +31,10 @@ class DiagramNode:
     qualifier: str = ''
     position: tuple[float,float] | None = None
     shape: str | None = None
+    selected: bool = False
 
     def __post_init__(self):
+        if type(self.selected) is not bool:raise ValueError('selected must be boolean')
         object.__setattr__(self,'fields',tuple(self.fields)); object.__setattr__(self,'methods',tuple(self.methods))
         for text in (self.id,self.label,self.scope,self.qualifier,*self.fields,*self.methods): label(text)
         if not self.id or not self.label or self.kind not in KINDS: raise ValueError('Node needs ID, label and supported kind')

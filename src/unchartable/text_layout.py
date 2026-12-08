@@ -134,14 +134,19 @@ class TextLayout:
             raise ValueError('Shape requires a single line and positive font size')
         path = font_path or self.fonts.resolve(family, weight, style)
         font, shaped_font, upem = self._face(str(path), weight)
-        if bool(font['head'].macStyle & 2) != (style == 'italic'):
+        # Some upstream static Noto faces omit the legacy macStyle bit.
+        # Their authored post-table angle still identifies a real italic face.
+        italic=bool(font['head'].macStyle & 2 or font['OS/2'].fsSelection & 1 or font['post'].italicAngle)
+        if italic != (style == 'italic'):
             raise ValueError('Selected font does not provide requested style')
         metrics = (font['hhea'].ascent*size/upem, -font['hhea'].descent*size/upem, font['hhea'].lineGap*size/upem)
         if not text:
             return TextRun(0, 0, (), None, *metrics)
         if font_path is None and any(ord(char) not in font.getBestCmap() for char in text):
             paths = (path, *self.fonts.fallback_paths(family))
-            faces = [(str(path), self._face(str(path), weight)[0].getBestCmap()) for path in paths]
+            primary=str(path)
+            # Fallback symbols use their real regular face, never synthetic bold/italic.
+            faces = [(str(p), self._face(str(p), weight if i==0 else 400)[0].getBestCmap()) for i,p in enumerate(paths)]
             runs = []
             for char in text:
                 path = next((path for path, cmap in faces if ord(char) in cmap), None)
@@ -153,7 +158,9 @@ class TextLayout:
                     runs.append((path, char))
             recording = RecordingPen(); x = 0; top = 0
             for path, value in runs:
-                run = self.shape(value, size, family, font_path=path, weight=weight, style=style)
+                run = self.shape(value, size, family, font_path=path,
+                                 weight=weight if path==primary else 400,
+                                 style=style if path==primary else 'normal')
                 # Preserve a common baseline across fonts rather than aligning tops.
                 run.draw(recording, x, run.top)
                 top = min(top, run.top)

@@ -1,0 +1,851 @@
+{
+  "schema": "svg-skin-pack/v1",
+  "id": "neostudio-linux",
+  "version": 1,
+  "baker": "unchartable",
+  "tokens": {
+    "surface": "#111417",
+    "ink": "#d9dee3",
+    "accent": "#c7f0bd",
+    "selected": "#c7f0bd",
+    "edge_idle": "#68717a",
+    "edge_live": "#c7f0bd"
+  },
+  "defs_href": "skin-defs.svg",
+  "families": {
+    "chrome": {
+      "window": {
+        "symbol": "chrome-window",
+        "fit": "nine_slice",
+        "nine_slice": {
+          "corner": 10,
+          "edge": 16,
+          "symbol_prefix": "chrome-window"
+        },
+        "content_inset": {
+          "top": 60,
+          "right": 16,
+          "bottom": 16,
+          "left": 16
+        },
+        "min_width": 220,
+        "min_height": 100,
+        "intrinsic": {
+          "width": 320,
+          "height": 200
+        }
+      },
+      "button": {
+        "symbol": "chrome-button",
+        "fit": "stretch",
+        "min_height": 32,
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        }
+      },
+      "launcher": {
+        "symbol": "chrome-launcher",
+        "fit": "stretch",
+        "min_width": 48,
+        "min_height": 48,
+        "intrinsic": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "title_close": {
+        "symbol": "chrome-title_close",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 32,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "title_minimize": {
+        "symbol": "chrome-title_minimize",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 32,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "title_maximize": {
+        "symbol": "chrome-title_maximize",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 32,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "title_restore": {
+        "symbol": "chrome-title_restore",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 32,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "resize_grip": {
+        "symbol": "chrome-resize_grip",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "desktop": {
+        "symbol": "chrome-desktop",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "taskbar": {
+        "symbol": "chrome-taskbar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "dock": {
+        "symbol": "chrome-dock",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "menu_bar": {
+        "symbol": "chrome-menu_bar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "menu_item": {
+        "symbol": "chrome-menu_item",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "menu_separator": {
+        "symbol": "chrome-menu_separator",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "tooltip": {
+        "symbol": "chrome-tooltip",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "dialog": {
+        "symbol": "chrome-dialog",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "panel": {
+        "symbol": "chrome-panel",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "group": {
+        "symbol": "chrome-group",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "toolbar": {
+        "symbol": "chrome-toolbar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "statusbar": {
+        "symbol": "chrome-statusbar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "tab": {
+        "symbol": "chrome-tab",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "tab_panel": {
+        "symbol": "chrome-tab_panel",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "list": {
+        "symbol": "chrome-list",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "list_item": {
+        "symbol": "chrome-list_item",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "tree_expander": {
+        "symbol": "chrome-tree_expander",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "table_header": {
+        "symbol": "chrome-table_header",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "table_cell": {
+        "symbol": "chrome-table_cell",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "selection": {
+        "symbol": "chrome-selection",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "focus_ring": {
+        "symbol": "chrome-focus_ring",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "text_field": {
+        "symbol": "chrome-text_field",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "text_area": {
+        "symbol": "chrome-text_area",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "caret": {
+        "symbol": "chrome-caret",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "pointer": {
+        "symbol": "chrome-pointer",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "scrollbar_track": {
+        "symbol": "chrome-scrollbar_track",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "scrollbar_thumb": {
+        "symbol": "chrome-scrollbar_thumb",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "scrollbar_arrow": {
+        "symbol": "chrome-scrollbar_arrow",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "splitter": {
+        "symbol": "chrome-splitter",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "checkbox": {
+        "symbol": "chrome-checkbox",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 32,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1,
+        "state_symbols": {
+          "checked": "chrome-checkbox",
+          "normal": "chrome-checkbox-normal"
+        }
+      },
+      "radio": {
+        "symbol": "chrome-radio",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 32,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1,
+        "state_symbols": {
+          "checked": "chrome-radio",
+          "normal": "chrome-radio-normal"
+        }
+      },
+      "toggle": {
+        "symbol": "chrome-toggle",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1,
+        "state_symbols": {
+          "checked": "chrome-toggle",
+          "normal": "chrome-toggle-normal"
+        }
+      },
+      "progress": {
+        "symbol": "chrome-progress",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "title_bar": {
+        "symbol": "chrome-title_bar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "state_group": "window_controls"
+      }
+    },
+    "instrument": {
+      "numeric_field": {
+        "symbol": "instrument-numeric_field",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "stepper": {
+        "symbol": "instrument-stepper",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "knob": {
+        "symbol": "instrument-knob",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "dial_pointer": {
+        "symbol": "instrument-dial_pointer",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "slider_track": {
+        "symbol": "instrument-slider_track",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "slider_thumb": {
+        "symbol": "instrument-slider_thumb",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "dropdown": {
+        "symbol": "instrument-dropdown",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "segmented_choice": {
+        "symbol": "instrument-segmented_choice",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "detent": {
+        "symbol": "instrument-detent",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "trigger_pad": {
+        "symbol": "instrument-trigger_pad",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "readout": {
+        "symbol": "instrument-readout",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "segment": {
+        "symbol": "instrument-segment",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "meter_track": {
+        "symbol": "instrument-meter_track",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "meter_fill": {
+        "symbol": "instrument-meter_fill",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "meter_peak": {
+        "symbol": "instrument-meter_peak",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "gauge": {
+        "symbol": "instrument-gauge",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "gauge_pointer": {
+        "symbol": "instrument-gauge_pointer",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "lamp": {
+        "symbol": "instrument-lamp",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "socket": {
+        "symbol": "instrument-socket",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "plug": {
+        "symbol": "instrument-plug",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 100,
+          "height": 100
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "image_frame": {
+        "symbol": "instrument-image_frame",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "legend_swatch": {
+        "symbol": "instrument-legend_swatch",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "plot_frame": {
+        "symbol": "instrument-plot_frame",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      },
+      "annotation": {
+        "symbol": "instrument-annotation",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "min_width": 1,
+        "min_height": 1
+      }
+    }
+  },
+  "profile": "desktop-instruments-v1",
+  "states": {
+    "chrome": {
+      "normal": {
+        "fill": "#111417",
+        "stroke": "#d9dee3"
+      },
+      "hover": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "pressed": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "focused": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "disabled": {
+        "fill": "#68717a",
+        "stroke": "#d9dee3"
+      },
+      "selected": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "checked": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "unavailable": {
+        "fill": "#68717a",
+        "stroke": "#d9dee3"
+      },
+      "active": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "inactive": {
+        "fill": "#111417",
+        "stroke": "#d9dee3"
+      },
+      "connected": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "disconnected": {
+        "fill": "#68717a",
+        "stroke": "#d9dee3"
+      }
+    },
+    "instrument": {
+      "normal": {
+        "fill": "#111417",
+        "stroke": "#d9dee3"
+      },
+      "hover": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "pressed": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "focused": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "disabled": {
+        "fill": "#68717a",
+        "stroke": "#d9dee3"
+      },
+      "selected": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "checked": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "unavailable": {
+        "fill": "#68717a",
+        "stroke": "#d9dee3"
+      },
+      "active": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "inactive": {
+        "fill": "#111417",
+        "stroke": "#d9dee3"
+      },
+      "connected": {
+        "fill": "#c7f0bd",
+        "stroke": "#d9dee3"
+      },
+      "disconnected": {
+        "fill": "#68717a",
+        "stroke": "#d9dee3"
+      }
+    },
+    "window_controls": {
+      "normal": {
+        "stroke": "#68717a"
+      },
+      "hover": {
+        "stroke": "#68717a"
+      },
+      "pressed": {
+        "stroke": "#68717a"
+      },
+      "focused": {
+        "stroke": "#68717a"
+      },
+      "disabled": {
+        "stroke": "#68717a"
+      },
+      "selected": {
+        "stroke": "#68717a"
+      },
+      "checked": {
+        "stroke": "#68717a"
+      },
+      "unavailable": {
+        "stroke": "#68717a"
+      },
+      "active": {
+        "stroke": "#68717a"
+      },
+      "inactive": {
+        "stroke": "#68717a"
+      },
+      "connected": {
+        "stroke": "#68717a"
+      },
+      "disconnected": {
+        "stroke": "#68717a"
+      }
+    }
+  },
+  "styles": {
+    "window": {
+      "title_background": "#303840",
+      "active_title_background": "#303840",
+      "title_height": 44,
+      "margin": 12.0
+    }
+  }
+}

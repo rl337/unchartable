@@ -19,7 +19,35 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e '.[dev]' twine
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python scripts/run_checks.py
+        env:
+          UNCHARTABLE_BROWSER_TESTS: '1' 
+      - name: Save built-in skin compliance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skin-compliance-${{ matrix.os }}-${{ matrix.python }}
+          path: build/skin-compliance/
+      - name: Verify portable fonts in real Chromium
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        shell: bash
+        run: |
+          python -m unchartable.skin_pack --library build/font-verification
+          cd js/svg-skin-pack
+          npx playwright-core install --with-deps chromium
+          node browser-font-check.mjs ../../build/font-verification
+          node browser-playground-check.mjs ../../build/site
+      - name: Save browser font evidence
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-font-evidence
+          path: |
+            build/font-verification/verification/
+            build/site/verification/
       - run: python -m build --outdir build/dist
       - run: python scripts/check_distribution.py --dist build/dist
       - name: Check distribution metadata

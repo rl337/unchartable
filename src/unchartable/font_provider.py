@@ -1,6 +1,7 @@
 """Resolve packaged fonts without modifying the operating system's font registry."""
 from pathlib import Path
 import fontpkg
+from importlib import resources
 
 
 class FontProvider:
@@ -33,12 +34,15 @@ class FontProvider:
 
     def fallback_paths(self, family: str = 'sans-serif') -> tuple[Path, ...]:
         """Explicit, ordered fallback fonts; never search viewer/system fonts."""
-        return ()
+        symbols=Path(str(resources.files('unchartable').joinpath('data/fonts/NotoSansSymbols2-Regular.ttf')))
+        return ((self.path('sans-serif'), symbols) if family in ('monospace','serif') else (symbols,))
 
     def path(self, family: str = 'sans-serif') -> Path:
+        if family=='serif':
+            return Path(str(resources.files('unchartable').joinpath('data/fonts/NotoSerif-Regular.ttf')))
         if family not in ('sans-serif','monospace'):
             raise ValueError(f'Unknown font family/role: {family}; supply a FontProvider')
-        name = 'Roboto Mono' if family == 'monospace' else 'Inter'
+        name = 'Roboto Mono' if family in ('monospace','serif') else 'Inter'
         return Path(fontpkg.path(name))
 
     def resolve(self, family='sans-serif', weight=400, style='normal') -> Path:
@@ -50,11 +54,15 @@ class FontProvider:
         """
         if type(weight) is not int or not 100 <= weight <= 900 or style not in ('normal', 'italic'):
             raise ValueError('Font weight must be 100–900; style normal or italic')
+        if family=='serif':
+            if weight not in (400,700):raise ValueError('Packaged serif supports weights 400 and 700')
+            face=('BoldItalic' if style=='italic' else 'Bold') if weight==700 else ('Italic' if style=='italic' else 'Regular')
+            return Path(str(resources.files('unchartable').joinpath('data/fonts/NotoSerif-'+face+'.ttf')))
         if weight == 400 and style == 'normal':
             return self.path(family)
         if type(self).path is not FontProvider.path:
             raise ValueError('Custom fonts must override resolve() for non-regular styles')
         if family not in ('sans-serif','monospace'):
             raise ValueError(f'Unknown font family/role: {family}; supply a FontProvider')
-        name = 'Roboto Mono' if family == 'monospace' else 'Inter'
+        name = 'Roboto Mono' if family in ('monospace','serif') else 'Inter'
         return Path(fontpkg.path(name, weight=weight, style=style))

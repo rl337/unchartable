@@ -163,6 +163,8 @@ class Skin:
     grid: str = '#dfe3ec'
     colors: tuple[str, ...] = ('#4459b8', '#8056ad', '#278478', '#b35345', '#95751e', '#456b86')
 
+    resolved_styles: dict | None = None
+
     def __post_init__(self):
         import re
         object.__setattr__(self, 'colors', tuple(self.colors))
