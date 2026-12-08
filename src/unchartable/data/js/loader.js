@@ -399,8 +399,15 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
   if(!pack.manifest.families?.[family]?.[name]) throw new SkinPackError(`Unknown symbol ${family}.${name}`);
   const instancePack={...pack,manifest:{...pack.manifest,id:pack.manifest.id+'-instance-'+(++defsSequence)}};
   const defs = ensureDefs(svg, instancePack);
-  const originalDefs=defs.node.cloneNode(true);
   const entry = pack.manifest.families?.[family]?.[name];
+  // Keep all variants and their transitive references, not an entire pack per
+  // widget. State paints remain isolated while dense desktops stay responsive.
+  const symbols=new Map([...defs.node.querySelectorAll('symbol')].map(n=>[n.id,n])),needed=new Set();
+  function retain(id){if(needed.has(id))return;needed.add(id);const node=symbols.get(id);if(node)for(const use of node.querySelectorAll('use'))retain(use.getAttribute('href').slice(1));}
+  for(const id of [entry.symbol,...Object.values(entry.state_symbols||{})])retain(defs.ids.get(id));
+  if(entry.fit==='nine_slice')for(const piece of ['nw','n','ne','w','c','e','sw','s','se'])retain(defs.ids.get(`${entry.nine_slice.symbol_prefix||entry.symbol}-${piece}`));
+  for(const [id,node]of symbols)if(!needed.has(id))node.remove();
+  const originalDefs=defs.node.cloneNode(true);
   if (!entry) {
     throw new SkinPackError(`Unknown symbol ${family}.${name}`);
   }

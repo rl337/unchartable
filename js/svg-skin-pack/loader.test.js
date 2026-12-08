@@ -185,6 +185,9 @@ test('OS and bubble windows use authored titles, contrast and reversible updates
    assert.ok(contrast(win.element.querySelector('text').getAttribute('fill'),resolveStyles(p.manifest).window[active?'active_title_background':'title_background'])>=4.5,id);
    assert.ok([...win.element.querySelectorAll('use')].some(n=>n.getAttribute('href').includes('title_bar')),id);
   }
+  const button=win.element.querySelector('[aria-label="maximize"]'),hit=button.querySelector('[data-control-hit]');assert.ok(hit);
+  for(const event of ['pointerenter','pointerdown','pointerup'])button.dispatchEvent(new window.Event(event));
+  assert.equal(button.querySelector('[data-control-hit]'),hit);
   const prior=win.element.innerHTML,previous=win.model,entry=p.manifest.families.chrome.resize_grip;
   p.manifest.families.chrome.resize_grip={...entry,symbol:'missing-grip'};
   assert.throws(()=>win.update({...model,title:'Invalid repaint'}));
@@ -208,4 +211,18 @@ test('traffic light fills survive every state and invalid state groups fail',()=
   }
   p.manifest.families.chrome.title_close.state_group='missing';assert.throws(()=>validateArtwork(p.manifest,p.defsText));
  }
+});
+
+
+test('bubble instances retain transitive variants without unrelated pack artwork',()=>{
+ const p=pack('bubble-trouble'),root=svg(),instance=createInstance(root,p,'chrome','title_close',{width:20,height:20});
+ assert.ok(root.querySelectorAll('symbol').length<10);
+ for(const state of ['hover','pressed','active','disabled','normal']){
+  instance.setState(state);
+  for(const use of root.querySelectorAll('use'))assert.ok(root.querySelector(use.getAttribute('href')));
+ }
+ instance.dispose();assert.equal(root.childNodes.length,0);
+ const desktop=createInstance(root,p,'chrome','desktop',{width:500,height:300});
+ for(const use of root.querySelectorAll('use'))assert.ok(root.querySelector(use.getAttribute('href')));
+ desktop.dispose();
 });

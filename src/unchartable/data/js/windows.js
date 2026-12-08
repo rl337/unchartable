@@ -32,6 +32,7 @@ export function createWindow(svg,pack,initial,{onEvent=()=>{}}={}){
   if(text.getComputedTextLength&&text.getComputedTextLength()>p.title.width||font.size>p.title.height)throw new Error('Window title exceeds measured bounds');
   for(const c of p.controls){
    const button=part(c.symbol,c.width,c.height,c.x,c.y,c.enabled?(model.active?'normal':'inactive'):'disabled');button.setAttribute('role','button');button.setAttribute('aria-label',c.intent);button.setAttribute('aria-disabled',String(!c.enabled));button.setAttribute('tabindex',c.enabled?'0':'-1');button.dataset.controlId=c.id;
+   const hit=document.createElementNS(ns,'rect');for(const[k,v]of Object.entries({x:0,y:0,width:c.width,height:c.height,fill:'transparent','pointer-events':'all','data-control-hit':c.id}))hit.setAttribute(k,v);button.appendChild(hit);
    const control=owned.at(-1),rest=()=>control.setState(c.enabled?(model.active?'normal':'inactive'):'disabled');
    for(const [event,state] of [['pointerenter','hover'],['pointerdown','pressed'],['focus','focused']])button.addEventListener(event,()=>{if(c.enabled)control.setState(state);});
    for(const event of ['pointerleave','pointerup','pointercancel','blur'])button.addEventListener(event,rest);
