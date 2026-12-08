@@ -2,6 +2,8 @@
 
 ## Unreleased — skin contract candidate
 
+- Gate built-in profiles with a CI compliance report and actual-size control sheets; correct squashed title-control artwork in ten packs and their bakers.
+
 - Honour exact decimal keyboard steps and preserve unavailable/disabled compact indicator artwork.
 
 - Apply diagram edge widths to typed relationship strokes/markers and card typography to class/interface/provider measurement and drawing.

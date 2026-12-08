@@ -43,7 +43,7 @@ def write_pack(name, config, *, palette=None, os_style=None):
             for part,color in (('title_close','#ff5f57'),('title_minimize','#febc2e'),('title_maximize','#28c840')):
                 symbol=symbols['chrome-'+part]
                 for child in list(symbol):symbol.remove(child)
-                ET.SubElement(symbol,'{http://www.w3.org/2000/svg}circle',{'cx':'60','cy':'16','r':'7','fill':color})
+                ET.SubElement(symbol,'{http://www.w3.org/2000/svg}circle',{'cx':'16','cy':'16','r':'7','fill':color,'stroke':config.edge_idle,'stroke-width':'1.5','vector-effect':'non-scaling-stroke'})
         ET.register_namespace('','http://www.w3.org/2000/svg');tree.write(dest/'skin-defs.svg',encoding='unicode')
     (dest/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     validate_skin_pack(dest)

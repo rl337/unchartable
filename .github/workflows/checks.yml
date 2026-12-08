@@ -25,6 +25,12 @@ jobs:
       - run: python scripts/run_checks.py
         env:
           UNCHARTABLE_BROWSER_TESTS: '1' 
+      - name: Save built-in skin compliance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skin-compliance-${{ matrix.os }}-${{ matrix.python }}
+          path: build/skin-compliance/
       - name: Verify portable fonts in real Chromium
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         shell: bash

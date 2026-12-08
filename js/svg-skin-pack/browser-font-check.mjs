@@ -8,7 +8,7 @@ const root=path.resolve(process.argv[2]||'../../build/font-verification');
 const symbols='▸▾▴◂▶▼▲◀✓✕×−+…→←↑↓↗↘⚠☑☐●○■□⏵⏸⏹⌘⌥⇧⌄⌃';
 const server=createServer(async(req,res)=>{
  try {
-  if(req.url==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body><svg id="stage" width="1000" height="2400"></svg></body></html>');return;}
+  if(req.url==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body><svg id="stage" width="1000" height="3500"></svg></body></html>');return;}
   const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
   if(!file.startsWith(root+path.sep))throw new Error('outside root');
   res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.ttf')?'font/ttf':file.endsWith('.svg')?'image/svg+xml':'application/json');
@@ -19,11 +19,12 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
- const page=await browser.newPage({viewport:{width:1100,height:2400}});
+ const page=await browser.newPage({viewport:{width:1100,height:3500}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}/`);
  const result=await page.evaluate(async symbols=>{
   const {loadPortableFonts,portableSans,portableMono,portableSerif,SkinRegistry}=await import('/js/loader.js');
+  const {resolveStyles}=await import('/js/styles.js');
   const {createWidget}=await import('/js/widgets.js');
   await loadPortableFonts();
   const svg=document.querySelector('#stage');
@@ -31,6 +32,7 @@ try {
   for(const entry of await registry.discover()) {
    if(entry.profile!=='desktop-instruments-v1')continue;
    const pack=await registry.load(entry.id);
+   const backdrop=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const[k,v]of Object.entries({x:10,y:row*90,width:900,height:80,fill:resolveStyles(pack.manifest).palette.canvas}))backdrop.setAttribute(k,v);svg.appendChild(backdrop);
    const widget=createWidget(svg,pack,{id:entry.id,kind:'numeric',presentation:'field',minimum:0,maximum:100,value:42,mode:'readonly',label:entry.id,formatted:symbols},{width:900,height:80});
    widget.element.setAttribute('transform',`translate(10 ${row++*90})`);
   }
@@ -40,7 +42,7 @@ try {
    text.setAttribute('x','10');text.setAttribute('y',String(row++*90));svg.appendChild(text);
   }
   // Exercise the browser's real SVG/FontFace/PNG paths as well as font lookup.
-  const {createWindow,resolveStyles,signedPolarPaths,createPackImage}=await import('/js/loader.js');
+  const {createWindow,createInstance,signedPolarPaths,createPackImage}=await import('/js/loader.js');
   const {validatePng}=await import('/js/materials.js');
   const bubble=await registry.load('bubble-trouble'),events=[];
   const state={id:'qualification',title:'▸ Controlled window',width:500,height:240,active:true};
@@ -70,6 +72,17 @@ try {
   if(!paths.some(p=>p.negative)||!paths.some(p=>!p.negative))throw Error('Lost signed lobe');
   for(const path of paths){const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');line.setAttribute('points',path.points.map(([x,y])=>`${820+x*80},${1400+y*80}`).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#3868b8');if(path.negative)line.setAttribute('stroke-dasharray','8 6');svg.appendChild(line);}
   if(!resolveStyles((await registry.load('dusk')).manifest).syntax.roles.keyword)throw Error('Missing semantic style');
+  let controlRow=0;
+  for(const entry of await registry.discover()){
+   if(entry.profile!=='desktop-instruments-v1')continue;
+   const pack=await registry.load(entry.id),styles=resolveStyles(pack.manifest),y=1600+controlRow++*150;
+   const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const[k,v]of Object.entries({x:10,y,width:900,height:145,fill:styles.palette.canvas}))bg.setAttribute(k,v);svg.appendChild(bg);
+   const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.textContent=entry.id+' — normal / hover / pressed / focused / disabled / active / inactive';label.setAttribute('x','16');label.setAttribute('y',y+16);label.setAttribute('fill',styles.palette.text);label.style.fontFamily=portableSans;label.setAttribute('font-size','12');svg.appendChild(label);
+   for(const [i,name]of ['title_close','title_minimize','title_maximize','title_restore'].entries())for(const [j,state]of ['normal','hover','pressed','focused','disabled','active','inactive'].entries()){
+    const instance=createInstance(svg,pack,'chrome',name,{width:20,height:20,state});instance.element.setAttribute('transform',`translate(${20+j*110} ${y+25+i*28})`);
+    const bounds=instance.element.getBBox();if(bounds.width<=0||bounds.height<=0)throw Error(entry.id+' invisible '+name+'/'+state);
+   }
+  }
   await document.fonts.ready;
   return {skins:row-3,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status}))};
  },symbols);

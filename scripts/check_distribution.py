@@ -14,7 +14,7 @@ import venv
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED_SOURCE = ('LICENSE', 'README.md', 'run_checks.sh', 'scripts/run_checks.py',
+REQUIRED_SOURCE = ('scripts/check_builtin_skins.py', 'tests/fixtures/builtin-skin-profiles.json', 'LICENSE', 'README.md', 'run_checks.sh', 'scripts/run_checks.py',
                    'scripts/build_site.py', 'examples/site_gallery.py', 'site/index.html',
                    'docs/reference/charts/heatmap.rst',
                    'tests/fixtures/consumers/socials-panels.json',

@@ -35,7 +35,7 @@ def bake_desktop_skin_pack(config: SkinPackConfig, destination: str | Path, *, s
         entries=data['families'].setdefault(family,{})
         for name in names:
             if name in entries: continue
-            width,height=(100,100) if name in ('knob','gauge','dial_pointer','gauge_pointer','lamp','socket','plug','pointer') else (120,32)
+            width,height=(32,32) if name in ('title_close','title_minimize','title_maximize','title_restore') else (100,100) if name in ('knob','gauge','dial_pointer','gauge_pointer','lamp','socket','plug','pointer') else (120,32)
             entries[name]={'symbol':f'{family}-{name}','fit':'stretch','intrinsic':{'width':width,'height':height},'min_width':1,'min_height':1}
             art=_art(name,config,style,width,height)
             symbols.append(f'<symbol id="{family}-{name}" viewBox="0 0 {width} {height}" preserveAspectRatio="none">{art}</symbol>')
@@ -94,7 +94,7 @@ def _art(name,c,style,w,h):
         return f'<circle cx="50" cy="50" r="35" fill="{edge}" stroke="{ink}" stroke-width="3"/><circle cx="50" cy="50" r="24" fill="{accent if name=="lamp" else ink}"/>'
     if name=='pointer': return path('M10 5 L10 80 L30 60 L48 92 L60 84 L42 54 L72 54 Z',ink,surface)
     if name in ('title_close','title_minimize','title_maximize','title_restore'):
-        glyph={'title_close':'M50 8 L70 24 M70 8 L50 24','title_minimize':'M48 23 H72','title_maximize':'M48 8 H72 V24 H48 Z','title_restore':'M52 6 H76 V22 H52 Z M46 12 H68 V26 H46 Z'}[name]
+        glyph={'title_close':'M6 8 L26 24 M26 8 L6 24','title_minimize':'M4 23 H28','title_maximize':'M4 8 H28 V24 H4 Z','title_restore':'M10 6 H28 V22 H10 Z M4 12 H22 V28 H4 Z'}[name]
         return panel+path(glyph)
     if name in ('checkbox','radio','toggle'):
         if name=='radio': return f'<circle cx="16" cy="16" r="12" fill="{surface}" stroke="{ink}"/><circle cx="16" cy="16" r="6" fill="{accent}"/>'

@@ -70,3 +70,12 @@ BiscuitBox is exploratory. Test exact edit proposals, measurement overflow/fixed
 zones, compact stereo, style precedence, typography/code metrics, controlled
 window intents, signed polar gaps and packaged-material identity. Never mark
 a capability accepted merely because its manifest fields or artwork exist.
+
+## Built-in compliance gate
+
+Follow BSV-01–BSV-04 in `docs/requirements/builtin-skin-validation.md`. Run
+`python scripts/check_builtin_skins.py` and the shared checks before publishing.
+Keep the reviewed profile inventory aligned with every bundled pack; never lower
+a profile to evade required coverage. Inspect actual-size control sheets and
+browser captures, fix the baker as well as authored resources, and preserve
+resource-hashed reports. Automated passes do not replace CON-14 consumer review.

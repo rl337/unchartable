@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    for args in (['-m', 'unittest', 'discover', '-s', 'tests', '-v'],
+    for args in (['scripts/check_builtin_skins.py'],
+                 ['-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                  ['scripts/check_project_metadata.py']):
         subprocess.run([sys.executable, *args], cwd=ROOT, check=True)
     if os.environ.get('UNCHARTABLE_BROWSER_TESTS') == '1':
