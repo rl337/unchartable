@@ -1,7 +1,7 @@
 SVG skin pack chrome
 ====================
 
-Window and button chrome from a packaged SVG Skin Pack (chrome-basic).
+Window and button chrome from a packaged SVG Skin Pack (desktop-instruments-v1).
 
 Install Python 3.11 or later and the current source:
 
@@ -15,7 +15,7 @@ Copy and run
 
 >>> pack = load_packaged_skin_pack('neutral')
 
->>> assert pack.manifest.profile == 'chrome-basic'
+>>> assert pack.manifest.profile == 'desktop-instruments-v1'
 
 >>> content = Column((TextBlock('Pack id: '+pack.manifest.id), Sized(Row((Button('Export'), Button('Share'))), 48)))
 

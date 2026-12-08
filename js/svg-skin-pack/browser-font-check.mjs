@@ -41,41 +41,42 @@ try {
    text.id='font-proof-'+i;text.textContent=symbols;text.style.fontFamily=family;
    text.setAttribute('x','10');text.setAttribute('y',String(row++*90));svg.appendChild(text);
   }
+  const demoY=(row+1)*90;
   // Exercise the browser's real SVG/FontFace/PNG paths as well as font lookup.
   const {createWindow,createInstance,signedPolarPaths,createPackImage}=await import('/js/loader.js');
   const {validatePng}=await import('/js/materials.js');
   const bubble=await registry.load('bubble-trouble'),events=[];
   const state={id:'qualification',title:'▸ Controlled window',width:500,height:240,active:true};
   const win=createWindow(svg,bubble,state,{onEvent:e=>events.push(e)});
-  win.element.setAttribute('transform','translate(10 1320)');
+  win.element.setAttribute('transform',`translate(10 ${demoY})`);
   const command=win.element.querySelector('[aria-label="maximize"]');command.dispatchEvent(new MouseEvent('click'));
   if(events.length!==1||events[0].type!=='maximize'||win.model.presentation)throw Error('Window proposal mutated host state');
   win.update({...state,presentation:'maximized'});
   if(events.length!==1||!win.element.querySelector('[aria-label="restore"]'))throw Error('Window restore/update failed');
   const mono=document.createElementNS('http://www.w3.org/2000/svg','text');mono.textContent='Exact -3.250 dB';mono.setAttribute('y','24');mono.style.fontFamily=portableMono;mono.setAttribute('fill','#ffffff');win.content.appendChild(mono);
   win.update({...state,active:false});if(win.content.firstChild!==mono)throw Error('Window lost host content');
-  win.element.setAttribute('transform','translate(10 1320) scale(2)');
+  win.element.setAttribute('transform',`translate(10 ${demoY}) scale(2)`);
   const grip=win.element.querySelector('[aria-label="Resize window"]');
   // Synthetic events cannot acquire native pointer capture; test coordinates explicitly.
   grip.setPointerCapture=()=>{};
   grip.dispatchEvent(new PointerEvent('pointerdown',{clientX:100,clientY:1400,pointerId:1}));
   grip.dispatchEvent(new PointerEvent('pointerup',{clientX:120,clientY:1410,pointerId:1}));
   const resized=events.at(-1);if(resized.type!=='resize'||Math.abs(resized.bounds.width-510)>.001||Math.abs(resized.bounds.height-245)>.001)throw Error('Scaled window resize coordinates changed');
-  win.element.setAttribute('transform','translate(10 1320)');
+  win.element.setAttribute('transform',`translate(10 ${demoY})`);
   const meter=createWidget(svg,bubble,{id:'stereo-left',kind:'numeric',presentation:'segmented',minimum:-54,maximum:0,value:6,peak:12,range_policy:'clamp',show_text:false,orientation:'vertical',segments:18,segment_gap:1,thresholds:[[-54,'connected'],[-18,'running'],[-6,'failed']]},{width:22,height:80});
-  meter.element.setAttribute('transform','translate(550 1320)');if(meter.element.getAttribute('data-range-state')!=='over')throw Error('Lost overload');
+  meter.element.setAttribute('transform',`translate(550 ${demoY})`);if(meter.element.getAttribute('data-range-state')!=='over')throw Error('Lost overload');
   const canvas=document.createElement('canvas');canvas.width=8;canvas.height=4;const ctx=canvas.getContext('2d');ctx.fillStyle='#603010';ctx.fillRect(0,0,8,4);ctx.fillStyle='#c09050';ctx.fillRect(0,1,8,1);
   const bytes=new Uint8Array(await (await fetch(canvas.toDataURL())).arrayBuffer()),spec={href:'material.png',type:'image/png',width:8,height:4};
   const material={manifest:{resources:{wood:spec}},resources:{wood:await validatePng(spec,bytes)}};
-  const image=createPackImage(svg,material,'wood',{width:80,height:80,fit:'tile'});image.element.setAttribute('x','600');image.element.setAttribute('y','1320');
+  const image=createPackImage(svg,material,'wood',{width:80,height:80,fit:'tile'});image.element.setAttribute('x','600');image.element.setAttribute('y',String(demoY));
   const paths=signedPolarPaths(Array.from({length:25},(_,i)=>[i*15,i===12?null:Math.cos(i*Math.PI/12)]),1);
   if(!paths.some(p=>p.negative)||!paths.some(p=>!p.negative))throw Error('Lost signed lobe');
-  for(const path of paths){const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');line.setAttribute('points',path.points.map(([x,y])=>`${820+x*80},${1400+y*80}`).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#3868b8');if(path.negative)line.setAttribute('stroke-dasharray','8 6');svg.appendChild(line);}
+  for(const path of paths){const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');line.setAttribute('points',path.points.map(([x,y])=>`${820+x*80},${demoY+80+y*80}`).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#3868b8');if(path.negative)line.setAttribute('stroke-dasharray','8 6');svg.appendChild(line);}
   if(!resolveStyles((await registry.load('dusk')).manifest).syntax.roles.keyword)throw Error('Missing semantic style');
   let controlRow=0;
   for(const entry of await registry.discover()){
    if(entry.profile!=='desktop-instruments-v1')continue;
-   const pack=await registry.load(entry.id),styles=resolveStyles(pack.manifest),y=1600+controlRow++*150;
+   const pack=await registry.load(entry.id),styles=resolveStyles(pack.manifest),y=demoY+300+controlRow++*150;
    const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const[k,v]of Object.entries({x:10,y,width:900,height:145,fill:styles.palette.canvas}))bg.setAttribute(k,v);svg.appendChild(bg);
    const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.textContent=entry.id+' — normal / hover / pressed / focused / disabled / active / inactive';label.setAttribute('x','16');label.setAttribute('y',y+16);label.setAttribute('fill',styles.palette.text);label.style.fontFamily=portableSans;label.setAttribute('font-size','12');svg.appendChild(label);
    for(const [i,name]of ['title_close','title_minimize','title_maximize','title_restore'].entries())for(const [j,state]of ['normal','hover','pressed','focused','disabled','active','inactive'].entries()){
@@ -84,6 +85,7 @@ try {
    }
   }
   await document.fonts.ready;
+  svg.setAttribute('height',String(demoY+300+controlRow*150));
   return {skins:row-3,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status}))};
  },symbols);
  assert.ok(result.skins>=11);assert.equal(result.fonts.length,9);assert.ok(result.fonts.every(f=>f.status==='loaded'));

@@ -240,12 +240,16 @@ class Heatmap:
     def arrange(self, context, width, height):
         from .chart_layout import domain
         skin = context.skin
-        left = max(context.renderer.measure_text(t, 14) for t in self.y_labels)+24
-        top, bottom, right = 60, height-48, width-100
+        from .typography import role_spec,measure,text as styled_text
+        axis=role_spec(skin,'axis');heading=role_spec(skin,'title',20);legend=role_spec(skin,'legend');body=role_spec(skin,'body')
+        axis_step=max(20,axis['size']*axis['line_height'])
+        legend_step=max(20,legend['size']*legend['line_height'])
+        left = max(measure(context.renderer,t,axis) for t in self.y_labels)+24
+        top, bottom, right = max(60,24+heading['size']*heading['line_height']), height-max(48,axis_step+24), width-max(100,legend['size']*5+30)
         cw, ch = (right-left)/len(self.x_labels), (bottom-top)/len(self.y_labels)
-        if cw < 8 or ch < 8 or context.renderer.measure_text(self.title, 20) > width-32:
+        if cw < 8 or ch < 8 or measure(context.renderer,self.title,heading) > width-32:
             raise ValueError('Heatmap viewport is too small')
-        if any(context.renderer.measure_text(t, 14) > cw-4 for t in self.x_labels):
+        if any(measure(context.renderer,t,axis) > cw-4 for t in self.x_labels):
             raise ValueError('Heatmap column labels overlap')
         scale=self.colors or ColorScale()
         styles=getattr(skin,'resolved_styles',None)
@@ -255,28 +259,28 @@ class Heatmap:
                 return continuous_colour(styles,value,*bounds)
             return scale.color(value,bounds)
         bounds = scale.domain or domain([v for row in self.values for v in row if v is not None])
-        items = [Rectangle(0, 0, width, height, skin.chart_skin().background), Text(16, 16, self.title, skin.ink, 20)]
+        items = [Rectangle(0, 0, width, height, skin.chart_skin().background), styled_text(16,16,self.title,skin.ink,heading)]
         for j, row in enumerate(self.values):
-            items.append(Text(left-10, top+(j+.5)*ch-7, self.y_labels[j], skin.ink, anchor='end'))
+            items.append(styled_text(left-10,top+(j+.5)*ch-axis['size']/2,self.y_labels[j],skin.ink,axis,anchor='end'))
             for i, value in enumerate(row):
                 fill = colour(value,bounds)
                 items.append(Rectangle(left+i*cw, top+j*ch, cw, ch, fill, 'heatmap-cell'))
                 if self.show_values and value is not None:
                     caption = f'{value:.3g}'
-                    if context.renderer.measure_text(caption, 14) > cw-4 or ch < 20:
+                    if measure(context.renderer,caption,body) > cw-4 or ch < body['size']*body['line_height']:
                         raise ValueError('Heatmap values do not fit cells')
                     luminance = sum(int(fill[k:k+2], 16)*weight for k, weight in zip((1, 3, 5), (.2126, .7152, .0722)))
-                    items.append(Text(left+(i+.5)*cw, top+(j+.5)*ch-7, caption, '#ffffff' if luminance < 140 else '#202638', anchor='middle'))
+                    items.append(styled_text(left+(i+.5)*cw,top+(j+.5)*ch-body['size']/2,caption,'#ffffff' if luminance < 140 else '#202638',body,anchor='middle'))
         for i, text in enumerate(self.x_labels):
-            items.append(Text(left+(i+.5)*cw, bottom+12, text, skin.ink, anchor='middle'))
+            items.append(styled_text(left+(i+.5)*cw,bottom+12,text,skin.ink,axis,anchor='middle'))
         for i in range(64):
             value = scale.value_at(1-i/63,bounds)
             items.append(Rectangle(right+20, top+i*(bottom-top)/64, 18, (bottom-top)/64+0.1, colour(value,bounds)))
         for value, yy in ((bounds[1], top), (bounds[0], bottom-14)):
-            items.append(Text(right+44, yy, f'{value:.3g}', skin.ink))
+            items.append(styled_text(right+44,yy,f'{value:.3g}',skin.ink,legend))
         if scale.midpoint is not None:
             yy=top+(1-scale.fraction(scale.midpoint,bounds))*(bottom-top)
-            items.append(Text(right+44,yy-7,f'{scale.midpoint:g}',skin.ink))
+            items.append(styled_text(right+44,yy-legend['size']/2,f'{scale.midpoint:g}',skin.ink,legend))
         return tuple(items)
 
 

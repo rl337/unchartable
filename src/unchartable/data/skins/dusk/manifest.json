@@ -830,6 +830,10 @@
       "diagram": {
         "family": "serif",
         "size": 21
+      },
+      "card": {
+        "family": "serif",
+        "size": 21
       }
     },
     "palette": {

@@ -410,13 +410,14 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
   svg.appendChild(g);
   const titleClipId = `skin-title-clip-${family}-${name}-${++_titleClipSeq}`;
   let titleClipPath = null;
+  let titleClipDefs = null;
 
   function ensureTitleClip(w, clipH) {
     if (!titleClipPath) {
-      const defs = svg.querySelector('defs') || svg.insertBefore(el('defs'), svg.firstChild);
+      titleClipDefs=el('defs');svg.insertBefore(titleClipDefs,svg.firstChild);
       titleClipPath = el('clipPath', { id: titleClipId, clipPathUnits: 'userSpaceOnUse' });
       titleClipPath.appendChild(el('rect', { x: 0, y: 0, width: w, height: clipH }));
-      defs.appendChild(titleClipPath);
+      titleClipDefs.appendChild(titleClipPath);
     } else {
       const rect = titleClipPath.querySelector('rect');
       if (rect) {
@@ -508,7 +509,7 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
     );
   }
 
-  try { paint(width, height); } catch(error) {g.remove();defs.release();throw error;}
+  try { paint(width, height); } catch(error) {g.remove();defs.release();titleClipDefs?.remove();throw error;}
 
   const instance = {
     element: g,
@@ -531,7 +532,8 @@ export function createInstance(svg, pack, family, name, { width = 100, height = 
       g.remove();
       defs.release();
       if (titleClipPath) {
-        titleClipPath.remove();
+        titleClipDefs.remove();
+        titleClipDefs=null;
         titleClipPath = null;
       }
     },

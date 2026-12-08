@@ -2,6 +2,12 @@
 
 ## Unreleased — skin contract candidate
 
+- Add a five-window interactive desktop gallery with state-preserving skin selection and per-skin Chromium captures.
+- Preserve browser title clipping through repaints, align vertical pointer mapping with typography, and keep active titles and code emphasis marks readable.
+
+- Upgrade neutral, aqua and flowchart-basic to full desktop/instrument coverage, preserving legacy chrome.
+- Consume shared Socials card leading, title typography, selection, caption background, radial fills and code gutter metrics; apply Cartesian and TextBlock typography roles.
+
 - Exclude the provisional BiscuitBox skin from bundled resources, discovery and release archives.
 
 - Gate built-in profiles with a CI compliance report and actual-size control sheets; correct squashed title-control artwork in ten packs and their bakers.

@@ -23,6 +23,10 @@
       "diagram": {
         "family": "sans-serif",
         "size": 21
+      },
+      "card": {
+        "family": "sans-serif",
+        "size": 21
       }
     },
     "palette": {
@@ -60,6 +64,10 @@
         "family": "sans-serif"
       },
       "diagram": {
+        "family": "sans-serif",
+        "size": 21
+      },
+      "card": {
         "family": "sans-serif",
         "size": 21
       }
@@ -101,6 +109,10 @@
       "diagram": {
         "family": "serif",
         "size": 22
+      },
+      "card": {
+        "family": "serif",
+        "size": 22
       }
     },
     "palette": {
@@ -138,6 +150,10 @@
         "family": "serif"
       },
       "diagram": {
+        "family": "serif",
+        "size": 21
+      },
+      "card": {
         "family": "serif",
         "size": 21
       }

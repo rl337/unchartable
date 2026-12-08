@@ -39,12 +39,15 @@ jobs:
           cd js/svg-skin-pack
           npx playwright-core install --with-deps chromium
           node browser-font-check.mjs ../../build/font-verification
+          node browser-playground-check.mjs ../../build/site
       - name: Save browser font evidence
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         uses: actions/upload-artifact@v4
         with:
           name: browser-font-evidence
-          path: build/font-verification/verification/
+          path: |
+            build/font-verification/verification/
+            build/site/verification/
       - run: python -m build --outdir build/dist
       - run: python scripts/check_distribution.py --dist build/dist
       - name: Check distribution metadata

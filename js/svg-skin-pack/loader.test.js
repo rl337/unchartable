@@ -149,3 +149,27 @@ test('compact indicators preserve unavailable and disabled artwork',()=>{
  widget.update({...model,value:1,mode:'disabled'});assert.equal(lamp().getAttribute('data-state'),'disabled');
  widget.update({...model,value:1});assert.equal(lamp().getAttribute('data-state'),'active');widget.dispose();
 });
+
+test('window title clipping survives state changes and resizing',()=>{
+ for(const id of ['neutral','aqua','flowchart-basic','benthic','skittles','watercolor','dusk']){
+  const root=svg(),instance=createInstance(root,pack(id),'chrome','window',{width:400,height:240});
+  const verify=()=>{const clips=[...instance.element.querySelectorAll('[clip-path]')];assert.ok(clips.length);for(const n of clips){const id=n.getAttribute('clip-path').slice(5,-1);assert.ok(root.querySelector('#'+id),id);}};
+  verify();instance.setState('active');verify();instance.resize(500,300);verify();instance.setState('normal');verify();instance.dispose();assert.equal(root.childNodes.length,0);
+ }
+});
+
+test('vertical proposals use artwork height after typography reserve',()=>{
+ const p=pack();p.manifest.styles={typography:{caption:{size:24},body:{size:30}}};
+ const events=[],widget=createWidget(svg(),p,{id:'level',kind:'numeric',presentation:'slider',orientation:'vertical',minimum:0,maximum:100,value:0,step:1,mode:'interactive'},{width:120,height:200,onEvent:e=>events.push(e)});
+ widget.element.getScreenCTM=()=>({inverse:()=>({})});globalThis.DOMPoint=class{constructor(x,y){this.x=x;this.y=y;}matrixTransform(){return this;}};
+ const e=new window.Event('pointerdown');Object.defineProperties(e,{clientX:{value:10},clientY:{value:66}});widget.element.dispatchEvent(e);
+ assert.equal(events.at(-1).value,50);assert.equal(widget.model.value,0);widget.dispose();delete globalThis.DOMPoint;
+});
+
+test('active window titles retain contrast against state artwork',async()=>{
+ const {createWindow}=await import('./windows.js'),{resolveStyles,contrast}=await import('./styles.js');
+ for(const id of ['neutral','aqua','benthic','skittles','watercolor','dusk']){
+  const p=pack(id),root=svg(),win=createWindow(root,p,{id:'window',title:'Readable title',width:400,height:240,active:true});
+  assert.ok(contrast(win.element.querySelector('text').getAttribute('fill'),p.manifest.states.chrome.active.fill)>=4.5,id);win.dispose();
+ }
+});

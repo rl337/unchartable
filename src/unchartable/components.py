@@ -374,7 +374,8 @@ class TextBlock:
     Parameters and behaviour
     ------------------------
     text is a single-line string; words are wrapped at whitespace. font_size
-    defaults to 16 and must be 8–72. Text uses the widget ink colour. measure()
+    overrides the skin role size (8–72); without a pack the default is 16.
+    role defaults to body and selects portable family, weight, style and leading. Text uses the widget ink colour. measure()
     returns preferred dimensions. Oversized words or insufficient height raise
     ValueError. For multiple styles or explicit newlines use RichText.
 
@@ -385,35 +386,55 @@ class TextBlock:
     'image/svg+xml'
     """
     text: str
-    font_size: int = 16
+    font_size: int | None = None
+    role: str = "body"
 
     def __post_init__(self):
         label(self.text)
-        if type(self.font_size) is not int or not 8 <= self.font_size <= 72:
+        from .skin_styles import TEXT_ROLES
+        if self.role not in TEXT_ROLES:raise ValueError("Unknown text role")
+        if self.font_size is not None and (type(self.font_size) is not int or not 8 <= self.font_size <= 72):
             raise ValueError('Text size must be between 8 and 72')
+
+    def _spec(self, context):
+        from .typography import role_spec
+        spec=dict(role_spec(context.skin,self.role,16))
+        if self.font_size is not None:spec['size']=self.font_size
+        return spec
+
+    def _step(self, context):
+        spec=self._spec(context)
+        return spec['size']*spec['line_height'] if getattr(context.skin,'resolved_styles',None) else spec['size']+8
 
     def measure(self, context, width):
         lines = self.arrange(context, width, float('inf'))
-        return width, len(lines)*(self.font_size+8)
+        return width, len(lines)*self._step(context)
 
     def arrange(self, context, width, height):
+        from .typography import measure, text
+        spec=self._spec(context)
         lines = []
         current = ''
         for word in self.text.split():
-            if context.renderer.measure_text(word, self.font_size) > width:
+            if measure(context.renderer,word,spec) > width:
                 raise ValueError('A word does not fit the text viewport')
             candidate = f'{current} {word}' if current else word
-            if context.renderer.measure_text(candidate, self.font_size) > width:
+            if measure(context.renderer,candidate,spec) > width:
                 lines.append(current)
                 current = word
             else:
                 current = candidate
         if current:
             lines.append(current)
-        step = self.font_size+8
+        step = self._step(context)
         if len(lines)*step > height:
             raise ValueError('Text needs a taller viewport')
-        return tuple(Text(0, i*step, line, context.skin.ink, self.font_size) for i,line in enumerate(lines))
+        styles=getattr(context.skin,'resolved_styles',None)
+        ink=context.skin.ink
+        if styles and self.role in ('source','caption'):
+            from .skin_styles import readable
+            ink=readable(styles['palette']['muted'],styles['palette']['canvas'])
+        return tuple(text(0,i*step,line,ink,spec) for i,line in enumerate(lines))
 
 
 @dataclass(frozen=True)

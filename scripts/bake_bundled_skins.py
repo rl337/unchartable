@@ -49,7 +49,46 @@ def write_pack(name, config, *, palette=None, os_style=None):
     validate_skin_pack(dest)
 
 
+def upgrade_basic(destination):
+    """Extend legacy artwork with the complete vocabulary without changing its geometry.
+
+    Existing window slices, button and optional flowchart symbols remain authoritative.
+    Running this again is deterministic, including on an already upgraded pack.
+    """
+    dest=Path(destination)
+    original=json.loads((dest/'manifest.json').read_text())
+    old_tree=ET.parse(dest/'skin-defs.svg')
+    def retained(symbol):
+        name=symbol.get('id','')
+        return name.startswith('chrome-window') or name=='chrome-button' or name.startswith('flowchart-')
+    artwork=[node for node in old_tree.getroot().iter() if node.tag.endswith('symbol') and retained(node)]
+    window=original['families']['chrome']['window']
+    inset=window['content_inset'];slices=window['nine_slice']
+    config=SkinPackConfig(original['id'],**original['tokens'],
+        title_height=inset['top']-inset['bottom'],padding=inset['bottom'],
+        nine_slice_corner=slices['corner'],nine_slice_edge=slices['edge'])
+    bake_desktop_skin_pack(config,dest,style='analogue' if original['id']=='aqua' else 'digital')
+    manifest=json.loads((dest/'manifest.json').read_text())
+    for name in ('window','button'):
+        manifest['families']['chrome'][name]=original['families']['chrome'][name]
+    if 'flowchart' in original['families']:
+        manifest['families']['flowchart']=original['families']['flowchart']
+    for key in ('palette','styles'):
+        if key in original:manifest[key]=original[key]
+    tree=ET.parse(dest/'skin-defs.svg')
+    defs=next(n for n in tree.getroot().iter() if n.tag.endswith('defs'))
+    for node in list(defs):
+        if retained(node):defs.remove(node)
+    defs.extend(artwork)
+    ET.register_namespace('','http://www.w3.org/2000/svg')
+    tree.write(dest/'skin-defs.svg',encoding='unicode')
+    (dest/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    return validate_skin_pack(dest)
+
+
 def main():
+    for name in ("neutral","aqua","flowchart-basic"):
+        upgrade_basic(ROOT/name)
     for name,(canvas,text,grid,series) in NAMED_PALETTES.items():
         write_pack(name,SkinPackConfig(name,canvas,text,series[0],selected=series[1],edge_idle=grid,edge_live=series[3],title_fill=canvas),palette=dict(canvas=canvas,text=text,grid=grid,series=list(series)))
     for name,style in OS_SKINS.items():

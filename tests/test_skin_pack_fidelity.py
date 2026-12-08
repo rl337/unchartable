@@ -544,7 +544,7 @@ class SkinPackBugbotRegressionTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / 'js/svg-skin-pack/loader.js'
         ).read_text(encoding='utf-8')
         self.assertIn('_titleClipSeq', source)
-        self.assertIn('titleClipPath.remove()', source)
+        self.assertIn('titleClipDefs.remove()', source)
         self.assertIn('nine_slice with content_inset requires intrinsic height', source)
         self.assertIn('placedH', source)
 

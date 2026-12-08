@@ -14,7 +14,7 @@ Browser: import `resolveStyles`, `continuousColour`, and `syntaxAliases` from
 `js/loader.js`. Pass the loaded manifest. Both return the same resolved role map;
 unknown fields fail. Missing optional roles use shared defaults, never a named
 skin's styling. `skin_pack_palette(pack)` supplies resolved styles to native
-code figures, typed diagram paint/typography, heat maps and numeric text.
+code figures, typed diagrams, Cartesian charts, heat maps, text blocks and numeric text.
 
 A pack can add a partial `styles` object, for example:
 
@@ -54,6 +54,26 @@ fixed advances and rejects incompatible glyphs. Serif supports weights 400/700;
 code roles require regular upright monospace. Browser hosts await
 `loadPortableFonts()` and apply the corresponding portable family strings before
 measurement. An explicit `CodeFigure(font_size=...)` overrides its role default.
+
+The native role consumers include:
+
+| Setting | Consumer |
+|---|---|
+| `card` size/family/weight/style/line height | Class, interface and provider cards; measured before routing |
+| `title` | Typed diagram, code, Cartesian and heatmap headings |
+| `caption` | Edge labels and diagram boundary headings; Cartesian annotations |
+| `axis` / `legend` | Cartesian and heatmap labels; measurement and drawing share metrics |
+| `code` / `line_number` | Fixed source cells / independently measured code gutter and row spacing |
+| Any typography role | `TextBlock(role=...)`; explicit font size overrides the role size |
+| `diagram.selection` | Border of `DiagramNode(selected=True)`; host-owned selection does not alter topology |
+| `diagram.label_background` | Measured edge-caption backing plate |
+| `diagram.fills.region` | Outline regions in paired and radial layouts |
+| `palette.muted` / `emphasis` | Source/caption text blocks / Cartesian annotation markers |
+
+Single-line roles do not create extra lines: their leading is used where a layout
+reserves line spacing. Browser hosts consume the same resolved roles and remain
+responsible for applying them to their own text/diagram layout. A resolver result
+alone is not proof that a downstream painter consumes every role.
 
 Syntax roles are text/comment/keyword/string/number/operator/name/constant/error;
 entity aliases name and punctuation aliases operator. Unknown token roles become

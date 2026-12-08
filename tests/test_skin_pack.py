@@ -203,7 +203,7 @@ class SkinPackBakeTests(unittest.TestCase):
 
     def test_packaged_family_packs_validate(self):
         expectations = {
-            'flowchart-basic': ('chrome-basic', {'chrome', 'flowchart'}),
+            'flowchart-basic': ('desktop-instruments-v1', {'chrome', 'instrument', 'flowchart'}),
             'bubble-trouble': ('desktop-instruments-v1', {'chrome', 'instrument', 'glyph', 'flowchart', 'terrain'}),
         }
         for pack_id, (profile, families) in expectations.items():

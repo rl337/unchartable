@@ -82,6 +82,7 @@ def resolve_skin_styles(manifest):
     for k,v in syn.items():
         for c in (v.values() if k=='roles' else (v,)):colour(c)
     for role in ('line_number','continuation'):syn['emphasis_'+role]=readable(syn[role],syn['emphasis_background'])
+    syn['emphasis_marker']=readable(syn['emphasis'],syn['emphasis_background'])
     syn['emphasis_roles']={r:readable(c,syn['emphasis_background']) for r,c in syn['roles'].items()}
     syn['roles']={r:readable(c,syn['background']) for r,c in syn['roles'].items()}
     for role in ('line_number','continuation','emphasis'):syn[role]=readable(syn[role],syn['background'])

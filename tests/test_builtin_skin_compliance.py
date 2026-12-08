@@ -34,6 +34,8 @@ class BuiltinComplianceTests(unittest.TestCase):
             pack=root/'neostudio-macos';shutil.copytree(ROOT/'src/unchartable/data/skins/neostudio-macos',pack)
             report=validator.check_pack(pack,'chrome-basic')
             self.assertEqual(report['errors'][0]['check'],'schema/profile')
+            downgraded=validator.validate(root,{'neostudio-macos':'chrome-basic'},root/'report')
+            self.assertTrue(any('requires full' in error for error in downgraded['errors']))
 
     def test_fresh_baker_produces_compliant_controls_and_contrast_is_checked(self):
         from unchartable import bake_desktop_skin_pack,SkinPackConfig

@@ -1,6 +1,6 @@
 # Discover bundled and project-owned skins
 
-Unchartable ships 15 named packs. The complete desktop/instrument packs are:
+Unchartable ships 14 named packs, all with the complete `desktop-instruments-v1` vocabulary:
 
 | Source appearance | Bundled IDs |
 |---|---|
@@ -9,9 +9,12 @@ Unchartable ships 15 named packs. The complete desktop/instrument packs are:
 | NeoStudio application chrome | `neostudio-vscode`, `neostudio-lm-studio` |
 | Socials chart palettes | `benthic`, `skittles`, `watercolor`, `dusk` |
 | Bubble-biome desktop and instruments | `bubble-trouble` |
+| General desktop and flowchart | `neutral`, `aqua`, `flowchart-basic` |
 | General instruments | `studio-digital`, `studio-analogue` |
 
-Legacy `neutral`, `aqua`, `flowchart-basic` remain available with their declared partial profiles.
+`neutral`, `aqua` and `flowchart-basic` retain their original window/button artwork
+and insets while adding the complete desktop/instrument vocabulary. The optional
+flowchart symbols remain in `flowchart-basic`.
 OS colours, pointer geometry, title treatments and application surfaces were
 recreated from NeoStudio's simulator resources. Commands, motion, actual
 application content and scene layout remain with the host. Portable fonts ship

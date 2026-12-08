@@ -87,11 +87,13 @@ class GalleryTests(unittest.TestCase):
             svg = ET.parse(output / 'assets' / f'{example.slug}.svg').getroot()
             self.assertTrue(svg.tag.endswith('svg'))
             self.assertGreater(len(list(svg.iter())), 10)
+        self.assertTrue((output/'skin-playground.js').is_file())
+        self.assertIn('id="desktop"',(output/'skin-playground.html').read_text())
         for html_path in output.glob('*.html'):
             text = html_path.read_text()
             parser = Links()
             parser.feed(text)
-            if not html_path.name.startswith('api'):
+            if not html_path.name.startswith('api') and html_path.name!='skin-playground.html':
                 self.assertTrue(parser.alts, html_path.name)
             self.assertTrue(all(parser.alts))
             for target in parser.targets:

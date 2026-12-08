@@ -42,11 +42,11 @@ content = MeasuredColumn((RichText((Span('A measured report\\n',size=28),Span('S
 figure = Figure(Window('Report controls',content),800,380)
 ''')
 
-add('skin-pack-chrome','skins','SVG skin pack chrome','Window and button chrome from a packaged SVG Skin Pack (chrome-basic).','SkinPack','''
+add('skin-pack-chrome','skins','SVG skin pack chrome','Window and button chrome from a packaged SVG Skin Pack (desktop-instruments-v1).','SkinPack','''
 from unchartable import Figure, Window, Button, TextBlock, Column, Row, Sized
 from unchartable.skin_pack.builtin import load_packaged_skin_pack
 pack = load_packaged_skin_pack('neutral')
-assert pack.manifest.profile == 'chrome-basic'
+assert pack.manifest.profile == 'desktop-instruments-v1'
 content = Column((TextBlock('Pack id: '+pack.manifest.id), Sized(Row((Button('Export'), Button('Share'))), 48)))
 figure = Figure(Window('Skin pack chrome', content), 720, 320)
 ''')
@@ -156,3 +156,9 @@ add('external-neostudio-vscode', 'skins', 'neostudio-vscode', 'Bundled external 
 add('external-neostudio-lm-studio', 'skins', 'neostudio-lm-studio', 'Bundled external artwork selected by ID.', 'SkinRegistry', "from unchartable import Figure, Row, SkinPanel, NumericWidget, NumericValue, ChartConfig, create_figure_service, load_skin_pack, skin_pack_palette\nclass Config(ChartConfig):\n    def get_skin_pack(self):\n        return load_skin_pack('neostudio-lm-studio')\n    def get_widget_skin(self):\n        return skin_pack_palette(self.get_skin_pack())\ncontent = Row((SkinPanel(NumericWidget('gain', NumericValue(-3.25, -60, 0, .25, 'dB'), 'knob', 'Gain'), 'Input'), SkinPanel(NumericWidget('level', NumericValue(-12, -60, 0, .1, 'dBFS'), 'meter', 'Level'), 'Output')))\nfigure = create_figure_service(Config).layout(Figure(content, 900, 320))")
 
 add('external-bubble-trouble', 'skins', 'bubble-trouble', 'Bundled external artwork selected by ID.', 'SkinRegistry', "from unchartable import Figure, Row, SkinPanel, NumericWidget, NumericValue, ChartConfig, create_figure_service, load_skin_pack, skin_pack_palette\nclass Config(ChartConfig):\n    def get_skin_pack(self):\n        return load_skin_pack('bubble-trouble')\n    def get_widget_skin(self):\n        return skin_pack_palette(self.get_skin_pack())\ncontent = Row((SkinPanel(NumericWidget('gain', NumericValue(-3.25, -60, 0, .25, 'dB'), 'knob', 'Gain'), 'Input'), SkinPanel(NumericWidget('level', NumericValue(-12, -60, 0, .1, 'dBFS'), 'meter', 'Level'), 'Output')))\nfigure = create_figure_service(Config).layout(Figure(content, 900, 320))")
+
+add('external-neutral', 'skins', 'neutral', 'Bundled external artwork selected by ID.', 'SkinRegistry', "from unchartable import Figure, Row, SkinPanel, NumericWidget, NumericValue, ChartConfig, create_figure_service, load_skin_pack, skin_pack_palette\nclass Config(ChartConfig):\n    def get_skin_pack(self):\n        return load_skin_pack('neutral')\n    def get_widget_skin(self):\n        return skin_pack_palette(self.get_skin_pack())\ncontent = Row((SkinPanel(NumericWidget('gain', NumericValue(-3.25, -60, 0, .25, 'dB'), 'knob', 'Gain'), 'Input'), SkinPanel(NumericWidget('level', NumericValue(-12, -60, 0, .1, 'dBFS'), 'meter', 'Level'), 'Output')))\nfigure = create_figure_service(Config).layout(Figure(content, 900, 320))")
+
+add('external-aqua', 'skins', 'aqua', 'Bundled external artwork selected by ID.', 'SkinRegistry', "from unchartable import Figure, Row, SkinPanel, NumericWidget, NumericValue, ChartConfig, create_figure_service, load_skin_pack, skin_pack_palette\nclass Config(ChartConfig):\n    def get_skin_pack(self):\n        return load_skin_pack('aqua')\n    def get_widget_skin(self):\n        return skin_pack_palette(self.get_skin_pack())\ncontent = Row((SkinPanel(NumericWidget('gain', NumericValue(-3.25, -60, 0, .25, 'dB'), 'knob', 'Gain'), 'Input'), SkinPanel(NumericWidget('level', NumericValue(-12, -60, 0, .1, 'dBFS'), 'meter', 'Level'), 'Output')))\nfigure = create_figure_service(Config).layout(Figure(content, 900, 320))")
+
+add('external-flowchart-basic', 'skins', 'flowchart-basic', 'Bundled external artwork selected by ID.', 'SkinRegistry', "from unchartable import Figure, Row, SkinPanel, NumericWidget, NumericValue, ChartConfig, create_figure_service, load_skin_pack, skin_pack_palette\nclass Config(ChartConfig):\n    def get_skin_pack(self):\n        return load_skin_pack('flowchart-basic')\n    def get_widget_skin(self):\n        return skin_pack_palette(self.get_skin_pack())\ncontent = Row((SkinPanel(NumericWidget('gain', NumericValue(-3.25, -60, 0, .25, 'dB'), 'knob', 'Gain'), 'Input'), SkinPanel(NumericWidget('level', NumericValue(-12, -60, 0, .1, 'dBFS'), 'meter', 'Level'), 'Output')))\nfigure = create_figure_service(Config).layout(Figure(content, 900, 320))")

@@ -34,6 +34,7 @@ export function resolveStyles(raw){
  }
  const syn=result.syntax;for(const [k,v]of Object.entries(syn))(k==='roles'?Object.values(v):[v]).forEach(colour);
  for(const role of ['line_number','continuation'])syn['emphasis_'+role]=readable(syn[role],syn.emphasis_background);
+ syn.emphasis_marker=readable(syn.emphasis,syn.emphasis_background);
  syn.emphasis_roles=Object.fromEntries(Object.entries(syn.roles).map(([r,c])=>[r,readable(c,syn.emphasis_background)]));
  syn.roles=Object.fromEntries(Object.entries(syn.roles).map(([r,c])=>[r,readable(c,syn.background)]));
  for(const r of ['line_number','continuation','emphasis'])syn[r]=readable(syn[r],syn.background);

@@ -1,5 +1,5 @@
 /** Controlled window composition. No application state is mutated by gestures. */
-import {resolveStyles} from './styles.js';
+import {resolveStyles,contrast} from './styles.js';
 import {createInstance} from './loader.js';
 import {portableSans,portableMono,portableSerif} from './fonts.js';
 export function windowLayout(manifest,state){
@@ -26,7 +26,9 @@ export function createWindow(svg,pack,initial,{onEvent=()=>{}}={}){
   const part=(name,w,h,x=0,y=0,state='normal')=>{const c=createInstance(svg,pack,'chrome',name,{width:w,height:h,state});owned.push(c);c.element.setAttribute('transform',`translate(${x} ${y})`);element.appendChild(c.element);return c.element;};
   if(p.content_visible)part('window',p.width,p.height);part('toolbar',p.width,s.title_height,0,0,model.active?'active':'inactive');
   const text=document.createElementNS(ns,'text'),font=styles.typography.menu;
-  text.textContent=model.title||'';for(const[k,v]of Object.entries({x:p.title.x,y:p.title.y+font.size,'font-size':font.size,'font-family':{'sans-serif':portableSans,monospace:portableMono,serif:portableSerif}[font.family],'font-weight':font.weight,'font-style':font.style,fill:pack.manifest.tokens.ink}))text.setAttribute(k,v);element.appendChild(text);
+  const titleBackground=pack.manifest.states?.chrome?.[model.active?'active':'inactive']?.fill||styles.palette.canvas;
+  const titleInk=contrast(pack.manifest.tokens.ink,titleBackground)>=4.5?pack.manifest.tokens.ink:contrast('#ffffff',titleBackground)>contrast('#000000',titleBackground)?'#ffffff':'#000000';
+  text.textContent=model.title||'';for(const[k,v]of Object.entries({x:p.title.x,y:p.title.y+font.size,'font-size':font.size,'font-family':{'sans-serif':portableSans,monospace:portableMono,serif:portableSerif}[font.family],'font-weight':font.weight,'font-style':font.style,fill:titleInk}))text.setAttribute(k,v);element.appendChild(text);
   if(text.getComputedTextLength&&text.getComputedTextLength()>p.title.width||font.size>p.title.height)throw new Error('Window title exceeds measured bounds');
   for(const c of p.controls){
    const button=part(c.symbol,c.width,c.height,c.x,c.y,c.enabled?'normal':'disabled');button.setAttribute('role','button');button.setAttribute('aria-label',c.intent);button.setAttribute('aria-disabled',String(!c.enabled));button.setAttribute('tabindex',c.enabled?'0':'-1');button.dataset.controlId=c.id;

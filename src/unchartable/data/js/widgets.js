@@ -38,7 +38,7 @@ export function numericFraction(model,value=model.value) {
   return (value-lo)/(hi-lo);
 }
 export function createWidget(svg,pack,initial,{width=180,height=140,onEvent=()=>{}}={}) {
-  let model=validateModel(initial), instances=[], dragging=false;
+  let model=validateModel(initial), instances=[], dragging=false, artworkHeight=0;
   const element=document.createElementNS(NS,'g');svg.appendChild(element);
   const emit=(type,value)=>{const exact=model.kind==='numeric'&&value!==null?numericProposal(value,model.minimum,model.maximum,model.exact_step??model.step??1,model.step_origin??model.minimum):null;onEvent({type,id:model.id,value:exact?exact.value:value,...(exact?{exact:exact.exact,tick:exact.tick,endpoint:exact.endpoint,step:String(model.exact_step??model.step??1),origin:String(model.step_origin??model.minimum)}:{})});};
   const editable=()=>model.mode==='interactive' && !(model.kind==='numeric' && ['meter','segmented','gauge','indicator'].includes(model.presentation));
@@ -50,7 +50,7 @@ export function createWidget(svg,pack,initial,{width=180,height=140,onEvent=()=>
     if(!Number.isFinite(width) || !Number.isFinite(height) || width<(model.show_text===false?1:48) || height<(model.show_text===false?1:64))throw new SkinPackError('Widget requires at least 48 x 64');
     instances.forEach(i=>i.dispose());instances=[];element.replaceChildren();
     const typography=resolveStyles(pack.manifest).typography,caption=typography.caption,readout=typography.body;
-    const disabled=model.mode==='disabled', body=model.show_text===false?height:height-Math.max(40,caption.size+readout.size+14);if(body<1)throw new SkinPackError('Numeric labels leave no artwork area');
+    const disabled=model.mode==='disabled', body=model.show_text===false?height:height-Math.max(40,caption.size+readout.size+14);if(body<1)throw new SkinPackError('Numeric labels leave no artwork area');artworkHeight=body;
     const zone=value=>{let state='active';for(const [boundary,s] of model.thresholds||[])if(value>=boundary)state=s;return state;};const active=model.value===null?'inactive':zone(model.value);
     const state=disabled?'disabled':(model.value===null?'unavailable':model.state||'normal');
     if(model.kind==='numeric') {
@@ -92,7 +92,7 @@ export function createWidget(svg,pack,initial,{width=180,height=140,onEvent=()=>
     if(model.kind==='numeric') {
       const matrix=element.getScreenCTM();if(!matrix)return;
       const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-      emit(type,proposed(model.orientation==='vertical'?1-point.y/(height-40):point.x/width));
+      emit(type,proposed(model.orientation==='vertical'?1-point.y/artworkHeight:point.x/width));
     }
   }
   const listeners={

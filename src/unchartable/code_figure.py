@@ -137,12 +137,24 @@ class CodeFigure:
         styles=getattr(context.skin,'resolved_styles',None)
         return styles['typography']['code']['line_height'] if styles else 1.6
 
+    def _prefix_size(self, context):
+        styles=getattr(context.skin,'resolved_styles',None)
+        return styles['typography']['line_number']['size'] if styles else self._font_size(context)
+
+    def _row_height(self, context):
+        styles=getattr(context.skin,'resolved_styles',None)
+        prefix=self._prefix_size(context)*(styles['typography']['line_number']['line_height'] if styles else 1.6) if self.line_numbers or self.wrap else 0
+        return max(self._font_size(context)*self._line_height(context),prefix)
+
     def rows(self, context, width):
         cell=context.renderer.measure_text('M',self._font_size(context),'monospace')
         for char in set(self.source)-{'\n','\t'}:
             if abs(context.renderer.measure_text(char,self._font_size(context),'monospace')-cell)>.001:
                 raise ValueError('Selected font does not provide a fixed-width cell for every source character')
         gutter=(len(str(len(self.source.split('\n'))))+2 if self.line_numbers else 2 if self.wrap else 0)*cell
+        if self.line_numbers or self.wrap:
+            prefix='9'*len(str(len(self.source.split('\n')))) if self.line_numbers else '>'
+            gutter=context.renderer.measure_text(prefix,self._prefix_size(context),'monospace')+2*cell
         colwidth=(width-32-(self.columns-1)*32)/self.columns
         capacity=math.floor((colwidth-gutter)/cell)
         if capacity<1: raise ValueError('Code columns have no usable cells')
@@ -161,7 +173,7 @@ class CodeFigure:
 
     def preferred_height(self, context, width):
         rows,*_=self.rows(context,width)
-        return math.ceil(32+self._title_height(context)+math.ceil(len(rows)/self.columns)*self._font_size(context)*self._line_height(context))
+        return math.ceil(32+self._title_height(context)+math.ceil(len(rows)/self.columns)*self._row_height(context))
 
     def arrange(self, context, width, height):
         rows,cell,gutter,colwidth=self.rows(context,width)
@@ -187,18 +199,18 @@ class CodeFigure:
         font_path=getattr(getattr(context.renderer,'options',None),'font_path',None)
         metrics=shaper.shape('Mg',self._font_size(context),'monospace',font_path=font_path)
         for index,(number,continued,cells) in enumerate(rows):
-            column,row=divmod(index,per_column); x=16+column*(colwidth+32); y=top+row*self._font_size(context)*self._line_height(context)
+            column,row=divmod(index,per_column); x=16+column*(colwidth+32); y=top+row*self._row_height(context)
             prefix='>' if continued else str(number) if self.line_numbers else ''
             if number in self.emphasis_lines:
-                if styles:items.append(Rectangle(x,y,colwidth,self._font_size(context)*self._line_height(context),syntax['emphasis_background']))
-                items.append(Rectangle(x-7,y,3,self._font_size(context)*1.3,syntax['emphasis'] if styles else colours['keyword']))
+                if styles:items.append(Rectangle(x,y,colwidth,self._row_height(context),syntax['emphasis_background']))
+                items.append(Rectangle(x-7,y,3,self._font_size(context)*1.3,syntax['emphasis_marker'] if styles else colours['keyword']))
             if prefix:
                 name='continuation' if continued else 'line_number'
                 if styles and number in self.emphasis_lines:name='emphasis_'+name
-                items.append(Text(x,y,prefix,syntax[name] if styles else colours['comment'],self._font_size(context),family='monospace'))
+                items.append(Text(x,y,prefix,syntax[name] if styles else colours['comment'],self._prefix_size(context),family='monospace'))
             for i,(char,role,offset) in enumerate(cells):
                 run=shaper.shape(char,self._font_size(context),'monospace',font_path=font_path)
                 items.append(Text(x+gutter+i*cell,y-metrics.top+run.top,char,(syntax['emphasis_roles'][ALIASES.get(role,role)] if styles and number in self.emphasis_lines else colours[role]),self._font_size(context),family='monospace'))
                 if any(a<=offset<b for a,b in self.emphasis_ranges):
-                    items.append(Polyline(((x+gutter+i*cell,y+self._font_size(context)*1.25),(x+gutter+(i+1)*cell,y+self._font_size(context)*1.25)),colours['keyword'],1))
+                    items.append(Polyline(((x+gutter+i*cell,y+self._font_size(context)*1.25),(x+gutter+(i+1)*cell,y+self._font_size(context)*1.25)),(syntax['emphasis_roles']['keyword'] if styles and number in self.emphasis_lines else colours['keyword']),1))
         return tuple(items)

@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_SOURCE = ('scripts/check_builtin_skins.py', 'tests/fixtures/builtin-skin-profiles.json', 'LICENSE', 'README.md', 'run_checks.sh', 'scripts/run_checks.py',
-                   'scripts/build_site.py', 'examples/site_gallery.py', 'site/index.html',
+                   'scripts/build_site.py', 'examples/site_gallery.py', 'site/index.html', 'site/skin-playground.html', 'site/skin-playground.js', 'js/svg-skin-pack/browser-playground-check.mjs',
                    'docs/reference/charts/heatmap.rst',
                    'tests/fixtures/consumers/socials-panels.json',
                    'tests/fixtures/skin_pack/chrome_basic_valid/manifest.json',

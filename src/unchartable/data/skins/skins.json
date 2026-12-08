@@ -4,7 +4,7 @@
     {
       "id": "aqua",
       "href": "aqua/",
-      "profile": "chrome-basic"
+      "profile": "desktop-instruments-v1"
     },
     {
       "id": "benthic",
@@ -24,7 +24,7 @@
     {
       "id": "flowchart-basic",
       "href": "flowchart-basic/",
-      "profile": "chrome-basic"
+      "profile": "desktop-instruments-v1"
     },
     {
       "id": "neostudio-linux",
@@ -49,7 +49,7 @@
     {
       "id": "neutral",
       "href": "neutral/",
-      "profile": "chrome-basic"
+      "profile": "desktop-instruments-v1"
     },
     {
       "id": "skittles",

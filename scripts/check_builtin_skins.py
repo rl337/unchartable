@@ -108,6 +108,7 @@ def validate(root,inventory,output):
         if catalog.get('schema')!='svg-skin-catalog/v1' or not isinstance(entries,list) or any(not isinstance(e,dict) or not isinstance(e.get('id'),str) for e in entries):raise ValueError('Invalid skin catalogue schema/entries')
     except (OSError,ValueError,TypeError,KeyError) as exc:
         report['errors'].append('Catalogue: '+str(exc));entries=[]
+    if any(profile!='desktop-instruments-v1' for profile in inventory.values()):report['errors'].append('Release inventory requires full desktop-instruments-v1 coverage for every bundled skin')
     ids=[e['id'] for e in entries]
     actual={p.parent.name for p in root.glob('*/manifest.json')}
     if len(set(ids))!=len(ids) or set(ids)!=set(inventory) or actual!=set(inventory):report['errors'].append('Catalogue, directories and locked inventory must contain identical unique IDs')
@@ -115,7 +116,7 @@ def validate(root,inventory,output):
         if entry['id'] not in inventory:continue
         if entry.get('profile')!=inventory[entry['id']] or entry.get('href')!=entry['id']+'/':report['errors'].append('Catalogue identity/profile mismatch: '+entry['id'])
     for name,profile in inventory.items():report['skins'].append(check_pack(root/name,profile,output))
-    report['not_certified']=['Full desktop/instrument vocabulary for limited-profile packs','Exhaustive style-field consumption across every renderer and consumer scene','Production browser screenshots and human visual acceptance (CON-14)']
+    report['not_certified']=['Exhaustive style-field consumption across every renderer and consumer scene','Production browser screenshots and human visual acceptance (CON-14)']
     report['passed']=not report['errors'] and all(not s['errors'] for s in report['skins'])
     (output/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     return report

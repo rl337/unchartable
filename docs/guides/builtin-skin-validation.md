@@ -7,8 +7,9 @@ when the distribution suite runs outside the checkout.
 
 The reviewed inventory is `tests/fixtures/builtin-skin-profiles.json`. Adding or
 changing a built-in pack requires an explicit inventory change. Catalogue IDs,
-profiles and on-disk pack directories must agree; changing a manifest to a smaller
-profile cannot hide incomplete coverage.
+profiles and on-disk pack directories must agree; changing a manifest or inventory to a smaller
+profile cannot hide incomplete coverage. Every bundled release pack must use the
+full desktop/instrument profile.
 
 The validator checks schema/capabilities, every declared appearance in SVG/PNG,
 directory/ZIP resource equality, portable typography and syntax contrast. Full
@@ -31,9 +32,6 @@ been reviewed. Finish those checks before declaring complete replacement.
 - Qualify unmodified NeoStudio workstation scenes, Socials production diagrams/code,
   and Submediant equipment scenes against the same immutable candidate.
 - Expand automated checks whenever these reviews expose a missing invariant.
-- Decide whether the three limited-profile packs should remain explicitly limited
-  or be upgraded to the desktop/instrument vocabulary. They currently pass only
-  their declared profiles; this report does not certify them as full OS skins.
 - Keep mobile parity outside the current desktop release claim.
 
 The full suite also tests exact proposals, state isolation, styles, routing and
@@ -41,4 +39,43 @@ resource loading. These shared renderer tests complement per-pack checks rather
 than being repeated for every resource file.
 
 BiscuitBox is excluded from the release inventory, rather than being a limited
-bundled skin. The release contains 14 packs: 11 full and three limited profiles.
+bundled skin. The release contains 14 packs, all with the full `desktop-instruments-v1` profile.
+
+## Completed release batches
+
+Batch 1 upgrades `neutral`, `aqua` and `flowchart-basic` without replacing their
+original chrome or flowchart artwork. A repeatable baker test verifies preserved
+symbols/insets and deterministic rebaking. The reviewed inventory requires the
+full desktop/instrument vocabulary for all bundled packs.
+
+Batch 2 covers `benthic`, `skittles`, `watercolor` and `dusk`. Shared native
+consumers apply card size/leading, title fonts, selection borders, edge widths,
+caption backgrounds, radial fills, line-number size/leading, Cartesian
+axis/legend/title metrics and text roles. Mutation tests compare actual SVG/PNG
+output. These tests complement the syntax contrast, palette and routing tests;
+they do not replace downstream production acceptance.
+
+`DiagramNode(selected=True)` uses `diagram.selection` for its border without
+changing topology or geometry. Edge labels use `typography.caption` and
+`diagram.label_background`; their shaped bounds remain routing obstacles.
+`TextBlock(role='source')` (or any defined typography role) uses that role's
+portable font and line spacing. An explicit `font_size` wins over the pack size.
+Code line-number typography is independent of the fixed source-cell metrics;
+the gutter and row height grow to accommodate it without altering the source.
+
+## Interactive desktop comparison
+
+The built site includes `skin-playground.html`, linked from the skin gallery.
+Serve `build/site` over HTTP after `python scripts/build_site.py`. The selector
+swaps all 14 packs on the same five-window workspace, retaining numeric values,
+window positions, open/minimized state and active selection. Reset restores the
+fixed fixture. Title bars drag; window controls and resize grips propose actions
+to the page's host model. The gain control updates an independent observer.
+
+The scene covers filesystem chrome, tables, syntax text, diagram cards and
+connectors, an explicit-domain plot, palette swatches, controls and independent
+stereo/missing/zero indicators. It uses only the public browser runtime and
+pack resources. CI's real Chromium job cycles every skin, checks state retention,
+exercises controls and saves a screenshot per pack. The browser fixture is
+`js/svg-skin-pack/browser-playground-check.mjs`; screenshots remain review evidence,
+not an automatic declaration of production parity.

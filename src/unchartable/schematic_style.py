@@ -38,6 +38,8 @@ class SchematicStyle:
     edge_colour: str | None = None
     corner_radius: float = 5
     separator: str | None = None
+    label_background: str | None = None
+    selection: str | None = None
 
     def __post_init__(self):
         Skin(background=self.background, text=self.foreground, grid=self.border)
