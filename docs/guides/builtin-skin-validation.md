@@ -92,3 +92,15 @@ skin's translucent centre show through rather than adding a solid content fill.
 Regression coverage checks both runtime state-group handling, failed browser
 repaint rollback, maximize/restore, title contrast and bubble tile bounds.
 These batches still require consumer review of the immutable release candidate.
+
+Batch 5 qualifies `studio-digital` and `studio-analogue`. Digital uses chamfered
+console panels, octagonal encoders, square lamps and a cyan technical grid.
+Analogue uses cream scale plates, fluted brown knobs, thin needles, rounded
+readouts and a restrained wood-coloured desktop. Both include authored title
+bars, square resize grips, complete state art and reproducible resource baking.
+Their scalar models, units and event contracts remain shared.
+
+See [skin identity guide](skin-identities.md) for the distinction between
+intentional palette siblings and separate artwork identities. Regression probes
+remove colour literals before comparing important shapes; this detects accidental
+geometry clones without pretending that every palette needs a new widget model.

@@ -91,3 +91,11 @@ Check inactive/disabled and maximize/restore artwork, stateful tiles, and failed
 window repaint rollback. Keep Bubble Trouble's pixel grid and specular highlights;
 let its native wallpaper and translucent window centre compose without opaque
 host backplates. Validate batches 3–4 without claiming consumer visual sign-off.
+
+When reviewing visual identity, compare the fixed desktop scene and actual-size
+instrument controls, including colour-stripped geometry probes. Preserve semantic
+state and OS control ordering. Keep intentional palette siblings documented in
+`docs/guides/skin-identities.md`; distinguish separate console/application designs
+through authored shapes and materials, not only accent changes. Rebake both Studio
+packs through `studio_bake.py` and verify bundled bytes, state rendering and
+Python/browser output before calling the final skin batch complete.

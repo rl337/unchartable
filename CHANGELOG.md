@@ -2,6 +2,10 @@
 
 ## Unreleased — skin contract candidate
 
+- Complete Studio Digital/Analogue qualification with distinct console and physical-instrument artwork, authored states, title bars and square resize grips.
+- Differentiate Flowchart Basic, VS Code and LM Studio through drafting, square code-workspace and rounded violet chrome; document intentional palette siblings.
+- Preserve authored title/control state colours and stable pointer targets; bound per-instance SVG definitions to their referenced artwork.
+
 - Add a five-window interactive desktop gallery with state-preserving skin selection and per-skin Chromium captures.
 - Preserve browser title clipping through repaints, align vertical pointer mapping with typography, and keep active titles and code emphasis marks readable.
 
@@ -36,7 +40,7 @@
 - Validate browser artwork, isolate resource IDs and state, and dispose owned definitions.
 - Add complete digital/analogue external packs and controlled widget snapshots/adapters.
 - Package browser runtime with the wheel and export standalone packs.
-- Track four-consumer release acceptance and remaining equipment migration explicitly.
+- Track three-consumer release acceptance and remaining equipment migration explicitly.
 
 
 ## Unreleased — planned 0.4.0

@@ -251,8 +251,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "group": {
         "symbol": "chrome-group",
@@ -261,8 +260,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "toolbar": {
         "symbol": "chrome-toolbar",
@@ -291,8 +289,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "tab_panel": {
         "symbol": "chrome-tab_panel",
@@ -301,8 +298,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "list": {
         "symbol": "chrome-list",
@@ -381,8 +377,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "text_area": {
         "symbol": "chrome-text_area",
@@ -510,10 +505,28 @@
         "symbol": "chrome-title_bar",
         "fit": "stretch",
         "intrinsic": {
+          "width": 320,
+          "height": 44
+        },
+        "state_group": "identity_art"
+      },
+      "readout": {
+        "symbol": "chrome-readout",
+        "fit": "stretch",
+        "intrinsic": {
           "width": 120,
           "height": 32
         },
-        "state_group": "window_controls"
+        "state_group": "identity_art"
+      },
+      "numeric_field": {
+        "symbol": "chrome-numeric_field",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "state_group": "identity_art"
       }
     },
     "instrument": {
@@ -898,6 +911,44 @@
       "disconnected": {
         "stroke": "#555b66"
       }
+    },
+    "identity_art": {
+      "normal": {
+        "stroke": "#c9cbd0"
+      },
+      "hover": {
+        "stroke": "#c9cbd0"
+      },
+      "pressed": {
+        "stroke": "#c9cbd0"
+      },
+      "focused": {
+        "stroke": "#c9cbd0"
+      },
+      "disabled": {
+        "stroke": "#c9cbd0"
+      },
+      "selected": {
+        "stroke": "#c9cbd0"
+      },
+      "checked": {
+        "stroke": "#c9cbd0"
+      },
+      "unavailable": {
+        "stroke": "#c9cbd0"
+      },
+      "active": {
+        "stroke": "#c9cbd0"
+      },
+      "inactive": {
+        "stroke": "#c9cbd0"
+      },
+      "connected": {
+        "stroke": "#c9cbd0"
+      },
+      "disconnected": {
+        "stroke": "#c9cbd0"
+      }
     }
   },
   "styles": {
@@ -908,8 +959,8 @@
         "minimize",
         "maximize"
       ],
-      "title_background": "#2c3038",
-      "active_title_background": "#2c3038",
+      "title_background": "#302940",
+      "active_title_background": "#302940",
       "title_height": 44,
       "margin": 12.0
     }

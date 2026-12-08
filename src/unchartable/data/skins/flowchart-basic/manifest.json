@@ -106,13 +106,12 @@
       },
       "desktop": {
         "symbol": "chrome-desktop",
-        "fit": "stretch",
+        "fit": "tile",
         "intrinsic": {
-          "width": 120,
-          "height": 32
+          "width": 64,
+          "height": 64
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "taskbar": {
         "symbol": "chrome-taskbar",
@@ -191,8 +190,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "group": {
         "symbol": "chrome-group",
@@ -201,8 +199,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "toolbar": {
         "symbol": "chrome-toolbar",
@@ -231,8 +228,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "tab_panel": {
         "symbol": "chrome-tab_panel",
@@ -241,8 +237,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "list": {
         "symbol": "chrome-list",
@@ -321,8 +316,7 @@
           "width": 120,
           "height": 32
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "text_area": {
         "symbol": "chrome-text_area",
@@ -445,6 +439,33 @@
         },
         "min_width": 1,
         "min_height": 1
+      },
+      "title_bar": {
+        "symbol": "chrome-title_bar",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 320,
+          "height": 44
+        },
+        "state_group": "identity_art"
+      },
+      "readout": {
+        "symbol": "chrome-readout",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "state_group": "identity_art"
+      },
+      "numeric_field": {
+        "symbol": "chrome-numeric_field",
+        "fit": "stretch",
+        "intrinsic": {
+          "width": 120,
+          "height": 32
+        },
+        "state_group": "identity_art"
       }
     },
     "instrument": {
@@ -475,8 +496,7 @@
           "width": 100,
           "height": 100
         },
-        "min_width": 1,
-        "min_height": 1
+        "state_group": "identity_art"
       },
       "dial_pointer": {
         "symbol": "instrument-dial_pointer",
@@ -833,6 +853,52 @@
         "fill": "#8994aa",
         "stroke": "#253048"
       }
+    },
+    "identity_art": {
+      "normal": {
+        "stroke": "#253048"
+      },
+      "hover": {
+        "stroke": "#253048"
+      },
+      "pressed": {
+        "stroke": "#253048"
+      },
+      "focused": {
+        "stroke": "#253048"
+      },
+      "disabled": {
+        "stroke": "#253048"
+      },
+      "selected": {
+        "stroke": "#253048"
+      },
+      "checked": {
+        "stroke": "#253048"
+      },
+      "unavailable": {
+        "stroke": "#253048"
+      },
+      "active": {
+        "stroke": "#253048"
+      },
+      "inactive": {
+        "stroke": "#253048"
+      },
+      "connected": {
+        "stroke": "#253048"
+      },
+      "disconnected": {
+        "stroke": "#253048"
+      }
+    }
+  },
+  "styles": {
+    "window": {
+      "title_background": "#dbe7f4",
+      "active_title_background": "#dbe7f4",
+      "title_height": 44,
+      "margin": 12
     }
   }
 }

@@ -114,4 +114,6 @@ See [portable UI fonts and browser verification](docs/guides/portable-ui-fonts.m
 
 [Consumer contract APIs and examples](docs/guides/consumer-skin-contract.md) cover semantic styles, exact edits, observation overflow, window intents, signed polar responses and PNG materials.
 
+Compare the [skin identities and intentional palette families](docs/guides/skin-identities.md).
+
 Built-in skin checks and coverage limits: [validation guide](docs/guides/builtin-skin-validation.md).
